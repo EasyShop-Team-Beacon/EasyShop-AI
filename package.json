@@ -1,0 +1,14 @@
+{
+  "name": "easyshop-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI foundations for EasyShop by Team Beacon",
+  "type": "commonjs",
+  "scripts": {
+    "check": "node --check ai/config/models.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
