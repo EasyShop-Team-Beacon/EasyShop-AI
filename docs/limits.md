@@ -7,10 +7,10 @@ contain credentials.
 
 ## Groq
 
-**Owner:** AI Track Lead (Adedoyin Samson)  
+**Owner:** AI Track
 **Status:** Verified against the Groq **Limits**, **Models**, and **Rate Limits**
 pages  
-**Verified by / date / time (Africa/Lagos):** Adedoyin Samson / 2026-10-12 /
+**Verified by / date / time (Africa/Lagos):** AI Track / 2026-10-12 /
 00:03 WAT
 
 ### Speech-to-text model
