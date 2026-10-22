@@ -5,8 +5,12 @@
   "description": "AI foundations for EasyShop by Team Beacon",
   "type": "commonjs",
   "scripts": {
-    "check": "node --check ai/config/models.js",
-    "test": "node --test"
+    "check": "node --check ai/config/models.js && node --check ai/test-connection.js",
+    "test": "node --test",
+    "test:connection": "node --env-file=.env ai/test-connection.js"
+  },
+  "dependencies": {
+    "openai": "^7.43.0"
   },
   "engines": {
     "node": ">=20"

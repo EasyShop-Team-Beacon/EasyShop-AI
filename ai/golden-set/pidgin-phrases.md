@@ -1,0 +1,67 @@
+# Nigerian Pidgin phrase reference
+
+This Day 1 reference supports golden-set labelling and later prompt design. It
+does not replace entity validation, confidence handling, read-back, or explicit
+confirmation.
+
+## Intent triggers
+
+| Intent | Example Nigerian Pidgin triggers |
+| --- | --- |
+| `LIST_PRODUCT` | `I wan list…`, `Put this one for my shop`, `Add new product` |
+| `RECORD_SALE` | `I don sell…`, `Customer buy…`, `I sell two` |
+| `RECORD_CREDIT_SALE` | `Give am on credit`, `E go pay next week`, `Write am for debt` |
+| `MARK_DEBT_PAID` | `X don pay`, `E don clear the debt`, `Mark am paid` |
+| `RECORD_SUPPLIER_PURCHASE` | `I buy stock from…`, `Supplier bring…`, `Record wetin I buy` |
+| `RECORD_EXPENSE` | `I pay… for delivery`, `Record this expense`, `Money comot for…` |
+| `RECORD_COST_UPDATE` | `Update cost price`, `Cost don change`, `Change wetin I buy am` |
+| `DAILY_REPORT` | `How market be?`, `How today sales be?`, `Give me today report` |
+| `STOCK_QUERY` | `Wetin remain?`, `How many I get?`, `Check stock` |
+| `DEBT_QUERY` | `Who still owe me?`, `Show me debt`, `How much dem never pay?` |
+| `CUSTOMER_QUERY` | `Find this customer`, `Show me X details`, `Check X for me` |
+| `CUSTOMER_HISTORY` | `Wetin X don buy before?`, `Show X history`, `X dey buy which things?` |
+| `EDIT_PRODUCT` | `Update am`, `Change the price`, `Rename this product` |
+| `ADD_STOCK` | `Add more stock`, `I receive ten more`, `Increase am by five` |
+| `HIDE_PRODUCT` | `Comot am from catalogue`, `Hide this product`, `No show am again` |
+| `SET_FLOOR_PRICE` | `Lowest price na…`, `My last price na…`, `No go below…` |
+| `SET_TARGET_MARGIN` | `Make my margin…`, `Set target margin`, `I want … percent profit` |
+| `SET_DELIVERY_FEE` | `Delivery fee for X na…`, `Charge … for delivery`, `Set delivery money` |
+| `MARK_DISPATCHED` | `Order don dispatch`, `Rider don carry am`, `Mark am sent` |
+| `PAUSE_REMINDER` | `Pause reminder`, `No remind am till…`, `Hold the reminder` |
+| `SEND_FLYER` | `Send flyer give customers`, `Share new-arrivals flyer`, `Send promo` |
+| `DASHBOARD_LINK` | `Send my dashboard link`, `Give me dashboard`, `Where my dashboard dey?` |
+| `APPROVE_PRICE_CHANGE` | `Approve the new price`, `Price change correct`, `Use that suggested price` |
+| `CONFIRM` | `Yes`, `Correct`, `Na so`, `Go ahead` |
+| `DENY` | `No`, `No be so`, `E no correct`, `No save am` |
+| `CANCEL` | `Cancel am`, `Stop wetin I dey do`, `Leave am` |
+| `HELP` | `Abeg help me`, `Wetin I fit do?`, `How I go use am?` |
+| `UNKNOWN` | Unclear phrases with no recoverable action, such as `Do that thing` |
+
+## Numbers and money
+
+| Phrase | Interpretation |
+| --- | --- |
+| `two bags for 70k` | Quantity `2`; total amount `70000` Naira |
+| `fifty thousand` | Amount `50000` Naira when the context expects money |
+| `5k` | Amount `5000` Naira |
+| `₦45,000` | Amount `45000` Naira |
+| `ten packs` | Quantity `10`; preserve `packs` as the unit |
+| `one` | Quantity `1` when the context expects a count |
+
+`k` means thousand. Preserve whether a stated price is per item or a total.
+Ask a clarifying question when the message contains several possible amounts or
+when the context does not show whether a bare number is money or quantity.
+
+## Politeness markers
+
+- `Abeg` softens a request and does not change the intent.
+- `Small small` asks for patience, moderation, or gradual action; use the rest
+  of the message to determine the intent.
+- `No wahala` signals agreement or reassurance but is `CONFIRM` only when a
+  pending read-back exists.
+
+## Native-speaker review record
+
+Before commit, the designated native Nigerian Pidgin speaker must read the
+phrase list and all 24 Pidgin messages aloud. Record the reviewer, review date,
+and any corrections in `../docs/pidgin-label-review.md`.

@@ -1,0 +1,27 @@
+# Pidgin golden-set label review
+
+## Structured cross-check
+
+- File reviewed: `ai/golden-set/pidgin-messages.csv`
+- Rows reviewed: 24 (`PG-001` through `PG-024`)
+- Intent reference: PRD 17.2 intent list supplied in the Day 1 task
+- Entity reference: PRD 17.3 formats supplied in the Day 1 task
+- Result: all 24 intent labels match the requested action in the message.
+- Result: every `entities` field is valid JSON and contains only values stated
+  or directly normalised from the message.
+- Result: the required patterns, five code-switching examples, one `UNKNOWN`,
+  and one 0.70–0.89 candidate are present.
+- Corrections to send: none after the structured cross-check.
+
+## Native-speaker read-aloud gate
+
+| Field | Status |
+| --- | --- |
+| Designated reviewer | AI Track native Pidgin speaker |
+| Phrase list read aloud | Confirmed |
+| All 24 messages read aloud | Confirmed |
+| Tone confirmed | Approved as natural |
+| Corrections sent | Not applicable unless the reviewer requests changes |
+| Review date | 2026-10-22 (Africa/Lagos) |
+
+The native-speaker gate is complete. No tone corrections were requested.
