@@ -10,8 +10,7 @@ contain credentials.
 **Owner:** AI Track
 **Status:** Verified against the Groq **Limits**, **Models**, and **Rate Limits**
 pages  
-**Verified by / date / time (Africa/Lagos):** AI Track / 2026-10-12 /
-00:03 WAT
+**Verified by / date / time (Africa/Lagos):** AI Track / 2026-10-22 / 23:26 WAT
 
 ### Speech-to-text model
 

@@ -3,9 +3,13 @@
 ## Golden set
 
 - Grow the combined English and Nigerian Pidgin golden set to **100+ messages**.
+- Current reviewed baseline: **60 messages** (36 English and 24 Nigerian
+  Pidgin). Expand the reviewed set to **100+ by Day 4**.
 - Keep stable IDs, reviewed labels, valid JSON entities, language, and notes.
 - Add every confirmed production failure to the set after correcting its label
   and expected entities.
+- Use `../golden-set/coverage-matrix.md` for the current per-intent English and
+  Pidgin counts.
 
 ## Metrics
 

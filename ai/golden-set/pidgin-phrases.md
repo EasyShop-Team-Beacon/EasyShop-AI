@@ -60,8 +60,22 @@ when the context does not show whether a bare number is money or quantity.
 - `No wahala` signals agreement or reassurance but is `CONFIRM` only when a
   pending read-back exists.
 
+### Day 3 code-switching examples
+
+| Intent | Example |
+| --- | --- |
+| `LIST_PRODUCT` | `I wan list blue slippers, 8 pairs, sell am 12k, cost na 7k.` |
+| `CONFIRM` | `Yes, update am.` |
+| `DENY` | `No be so, no save am.` |
+| `EDIT_PRODUCT` | `Make the heels price 50k.` |
+| `ADD_STOCK` | `Put 5 heels join stock.` |
+
 ## Native-speaker review record
 
 Before commit, the designated native Nigerian Pidgin speaker must read the
-phrase list and all 24 Pidgin messages aloud. Record the reviewer, review date,
+phrase list and every Pidgin message aloud. Record the reviewer, review date,
 and any corrections in `../docs/pidgin-label-review.md`.
+
+The AI Track native Pidgin speaker read the six Day 3 additions (`PG-025`
+through `PG-030`) and all six Day 3 prompts aloud on 2026-10-23
+(Africa/Lagos). The tone was confirmed as natural and approved.

@@ -25,3 +25,11 @@
 | Review date | 2026-10-22 (Africa/Lagos) |
 
 The native-speaker gate is complete. No tone corrections were requested.
+
+## Day 3 additions
+
+- Rows `PG-025` through `PG-030` pass structural label/entity review.
+- The AI Track native Pidgin speaker read all six Day 3 prompt files and rows
+  `PG-025` through `PG-030` aloud on 2026-10-23 (Africa/Lagos).
+- The English and Nigerian Pidgin tone was confirmed as natural and approved.
+- Day 3 native-speaker review gate: **Approved**.

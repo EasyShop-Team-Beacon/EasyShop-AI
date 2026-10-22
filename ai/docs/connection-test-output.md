@@ -11,6 +11,27 @@ seconds)
 
 No API key or authorization header appears in this evidence.
 
+## Day 2 verification rerun
+
+**Run date/time (Africa/Lagos):** 2026-10-22 23:21 WAT
+
+**Result:** PASS
+
+```text
+[text] model=openai/gpt-oss-20b latency_ms=1099
+[text] raw_response={"id":"chatcmpl-3e34cc7c-84f4-4ed1-9aaa-851f728ad675","object":"chat.completion","created":1792707669,"model":"openai/gpt-oss-20b","choices":[{"index":0,"message":{"role":"assistant","content":"{\"intent\":\"STOCK_QUERY\",\"product\":\"black shirts\"}","reasoning":"The user says: \"Return only JSON with intent STOCK_QUERY and product black shirts.\" They want a JSON output. The intent is STOCK_QUERY, product is black shirts. So we need to output JSON with keys: intent and product. Probably something like {\"intent\":\"STOCK_QUERY\",\"product\":\"black shirts\"}. They said \"Return only JSON\". So no explanation. Just JSON. Ensure it's valid JSON. Probably no extra keys. So output that."},"logprobs":null,"finish_reason":"stop"}],"usage":{"queue_time":0.064328575,"prompt_tokens":83,"prompt_time":0.005550754,"completion_tokens":113,"completion_time":0.118765974,"total_tokens":196,"total_time":0.124316728,"completion_tokens_details":{"reasoning_tokens":92}},"usage_breakdown":null,"system_fingerprint":"fp_565badff47","x_groq":{"id":"req_01m5jv8bgqekjajjsyk7hp070h","seed":173765804},"service_tier":"on_demand"}
+[audio] model=whisper-large-v3-turbo latency_ms=1055
+[audio] raw_response={"text":" How many black shirts do I have left?"}
+[429 handler: simulated deterministic handler check] Retry after 2 second(s) when allowed.
+[429 handler] Otherwise use capped exponential backoff with jitter, then the rule-based fallback.
+[malformed] raw_error={"status":400,"name":"Error","message":"400 'messages' : minimum number of items is 1"}
+[fallback] enabled=true mode=rule-based
+[fallback] malformed or invalid provider requests are not retried.
+```
+
+This rerun used the same reviewed script and OGG/Opus asset. No credential or
+authorization header appears in the captured responses.
+
 ## Captured output
 
 ```text

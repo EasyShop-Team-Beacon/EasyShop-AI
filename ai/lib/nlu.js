@@ -1,0 +1,173 @@
+'use strict';
+
+const OpenAI = require('openai');
+const MODEL_CONFIG = require('../config/models');
+const { parseMoney, parseQuantity } = require('./parsers');
+
+const INTENTS = Object.freeze(['LIST_PRODUCT','RECORD_SALE','RECORD_CREDIT_SALE','MARK_DEBT_PAID','RECORD_SUPPLIER_PURCHASE','RECORD_EXPENSE','RECORD_COST_UPDATE','DAILY_REPORT','STOCK_QUERY','DEBT_QUERY','CUSTOMER_QUERY','CUSTOMER_HISTORY','EDIT_PRODUCT','ADD_STOCK','HIDE_PRODUCT','SET_FLOOR_PRICE','SET_TARGET_MARGIN','SET_DELIVERY_FEE','MARK_DISPATCHED','PAUSE_REMINDER','SEND_FLYER','DASHBOARD_LINK','APPROVE_PRICE_CHANGE','CONFIRM','DENY','CANCEL','HELP','UNKNOWN']);
+const DAY3_INTENTS = new Set(['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK', 'CONFIRM', 'DENY']);
+const INTENT_GUIDE = 'LIST_PRODUCT=create a catalogue item; RECORD_SALE=completed sale; RECORD_CREDIT_SALE=sale to be paid later; MARK_DEBT_PAID=customer repaid debt; RECORD_SUPPLIER_PURCHASE=bought stock from supplier; RECORD_EXPENSE=business expense; RECORD_COST_UPDATE=change cost price; DAILY_REPORT=today business report; STOCK_QUERY=stock remaining; DEBT_QUERY=who owes; CUSTOMER_QUERY=customer details; CUSTOMER_HISTORY=past purchases; EDIT_PRODUCT=edit catalogue field other than cost-only update; ADD_STOCK=increase stock; HIDE_PRODUCT=remove from catalogue view; SET_FLOOR_PRICE=lowest bargaining price; SET_TARGET_MARGIN=profit margin target; SET_DELIVERY_FEE=delivery charge; MARK_DISPATCHED=order sent; PAUSE_REMINDER=hold reminder; SEND_FLYER=send flyer; DASHBOARD_LINK=request dashboard URL; APPROVE_PRICE_CHANGE=approve suggested change; CONFIRM=yes; DENY=no; CANCEL=stop current flow; HELP=capability help; UNKNOWN=unrecoverable action.';
+
+function languageOf(text) {
+  return /\b(?:abeg|dey|don|wetin|wan|am|na so|no be so|e correct|join stock|make the)\b/i.test(text) ? 'Nigerian Pidgin' : 'English';
+}
+
+function fallbackIntent(text) {
+  const value = String(text).toLowerCase().trim();
+  if (/^(yes|correct|na so|e correct|go ahead)(\b|,)/i.test(value)) return ['CONFIRM', 0.96];
+  if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
+  if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
+  if (/\b(add|put)\b.*\b(?:stock|join)\b|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', 0.92];
+  if (/\b(change|rename|update|make)\b.*\b(?:price|name|description|category|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', 0.91];
+  if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
+  if (/\bhow market be\b/i.test(value)) return ['DAILY_REPORT', 0.91];
+  if (/\bi don sell\b/i.test(value)) return ['RECORD_SALE', 0.9];
+  if (/\bdon pay\b/i.test(value)) return ['MARK_DEBT_PAID', 0.9];
+  if (/\bwetin remain\b/i.test(value)) return ['STOCK_QUERY', 0.9];
+  if (/\blowest price\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.9];
+  if (/\bhelp\b|wetin i fit do/i.test(value)) return ['HELP', 0.9];
+  return ['UNKNOWN', 0.45];
+}
+
+function cleanName(value) {
+  return value?.trim().replace(/^(?:the|this)\s+/i, '').replace(/[,:.]$/, '') || null;
+}
+
+function extractEntities(text, intent) {
+  const value = String(text);
+  if (intent === 'CONFIRM') return { confirmation: true };
+  if (intent === 'DENY') return { confirmation: false };
+  if (intent === 'ADD_STOCK') {
+    const quantityMatch = value.match(/(?:add|put|received?)\s+([\w-]+|\d+)\s+(?:more\s+)?(?:packs?\s+of\s+)?(.+?)(?:\s+(?:to|join)\s+(?:my\s+)?stock|[.;]|$)/i);
+    const product = quantityMatch ? cleanName(quantityMatch[2]) : cleanName(value.match(/of\s+(.+?)(?:;|,|$)/i)?.[1]);
+    const quantity = parseQuantity(quantityMatch?.[1] ?? value);
+    return Object.fromEntries(Object.entries({ product_name: product, quantity }).filter(([, item]) => item !== null));
+  }
+  if (intent === 'EDIT_PRODUCT') {
+    const rename = value.match(/rename\s+(.+?)\s+to\s+(.+?)[.]?$/i);
+    if (rename) return { product_name: cleanName(rename[1]), field: 'name', new_value: cleanName(rename[2]) };
+    const price = value.match(/(?:change|make|update)\s+(?:the\s+)?(.+?)\s+(?:selling\s+)?price(?:\s+of\s+.+?)?\s+(?:to\s+)?(.+?)[.]?$/i)
+      ?? value.match(/(.+?),?\s*update am to\s+(.+?)[.]?$/i);
+    if (price) return { product_name: cleanName(price[1]), field: 'selling_price', new_value: parseMoney(price[2]) };
+    return {};
+  }
+  if (intent === 'LIST_PRODUCT') {
+    const start = value.match(/(?:i wan list|list|put)\s+(?:this\s+|the\s+)?(.+?)(?=[:,]|\s+\d+\s+(?:pairs?|pieces?|packs?)|\s+ten\s+(?:pairs?|pieces?|packs?)|\s+selling|\s+sell am|$)/i);
+    const selling = value.match(/(?:selling(?:\s+price)?|sell am|sell)\s*(?:for|is|na)?\s*([^,.;]+)/i);
+    const cost = value.match(/cost(?:\s+price)?\s*(?:is|na)?\s*([^,.;]+)/i);
+    const quantityText = value.match(/(?:[:,]\s*|have\s+)(\d+|[a-z-]+)\s+(pairs?|pieces?|packs?|units?)/i);
+    const category = value.match(/\bcategory\s*(?:is|na|:)?\s*([^,.;]+)/i);
+    const description = value.match(/\bdescription\s*(?:is|na|:)?\s*([^,.;]+)/i);
+    const result = {
+      product_name: cleanName(start?.[1]),
+      selling_price_ngn: parseMoney(selling?.[1] ?? '', { listingContext: true }),
+      cost_price_ngn: parseMoney(cost?.[1] ?? '', { listingContext: true }),
+      quantity: parseQuantity(quantityText?.[1] ?? ''),
+      category: cleanName(category?.[1]),
+      description: cleanName(description?.[1]),
+    };
+    return Object.fromEntries(Object.entries(result).filter(([, item]) => item !== null));
+  }
+  return {};
+}
+
+function validateDay3(intent, entities, context = {}) {
+  const issues = [];
+  if (intent === 'LIST_PRODUCT') {
+    for (const field of ['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity']) if (!entities[field]) issues.push(`missing_${field}`);
+    if ((entities.selling_price_ngn ?? 0) <= 0 || (entities.cost_price_ngn ?? 0) <= 0) issues.push('amount_missing_zero_or_negative');
+    if ((entities.quantity ?? 0) <= 0) issues.push('quantity_missing_zero_or_negative');
+    if (entities.cost_price_ngn > entities.selling_price_ngn) issues.push('cost_above_selling_price_warning');
+    if (!context.photoProvided) issues.push('photo_missing_warning');
+  }
+  if (['EDIT_PRODUCT', 'ADD_STOCK'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
+  if (['EDIT_PRODUCT', 'ADD_STOCK'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
+  if (intent === 'ADD_STOCK' && context.availableStock != null && entities.quantity > context.availableStock) issues.push('quantity_exceeds_available_stock');
+  return { valid: !issues.some((issue) => !issue.endsWith('_warning')), issues };
+}
+
+function confidenceAction(confidence) {
+  if (confidence >= MODEL_CONFIG.CONFIDENCE_HIGH) return 'READ_BACK_AND_CONFIRM';
+  if (confidence >= MODEL_CONFIG.CONFIDENCE_MEDIUM) return 'CLARIFY_THEN_CONFIRM';
+  return 'REPEAT_REPHRASE_OR_TYPE';
+}
+
+function fallbackClassify(text, context = {}) {
+  const [intent, confidence] = fallbackIntent(text);
+  const entities = extractEntities(text, intent);
+  return { intent, confidence, entities, language: languageOf(text), source: 'rule-based', action: confidenceAction(confidence), validation: validateDay3(intent, entities, context) };
+}
+
+function createClient(apiKey = process.env.GROQ_API_KEY) {
+  return new OpenAI({ apiKey, baseURL: MODEL_CONFIG.PROVIDER_BASE_URL, timeout: 30000, maxRetries: 0 });
+}
+
+function safeJson(text) {
+  return JSON.parse(String(text).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+}
+
+function normalizeProviderResult(parsed) {
+  const entities = { ...(parsed.entities ?? {}) };
+  if (parsed.intent === 'CONFIRM') entities.confirmation = true;
+  if (parsed.intent === 'DENY') entities.confirmation = false;
+  if (parsed.intent === 'EDIT_PRODUCT') {
+    if (entities.field === 'selling_price_ngn') entities.field = 'selling_price';
+    if (entities.field === 'cost_price_ngn') entities.field = 'cost_price';
+    if (entities.new_value == null && entities.selling_price_ngn != null) entities.new_value = entities.selling_price_ngn;
+    if (['selling_price', 'cost_price'].includes(entities.field) && typeof entities.new_value === 'string') entities.new_value = parseMoney(entities.new_value);
+    delete entities.selling_price_ngn;
+  }
+  return { ...parsed, entities };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withProviderBackoff(operation, { attempts = 3 } = {}) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try { return await operation(); } catch (error) {
+      lastError = error;
+      if (error?.status !== 429 || attempt === attempts) throw error;
+      const retryAfter = Number(error?.headers?.get?.('retry-after') ?? error?.headers?.['retry-after']);
+      const baseMs = Number.isFinite(retryAfter) ? retryAfter * 1000 : 2 ** (attempt - 1) * 1000;
+      await sleep(Math.min(baseMs + Math.floor(Math.random() * 250), 8000));
+    }
+  }
+  throw lastError;
+}
+
+async function classifyWithProvider(text, { client = null, context = {}, logger = () => {} } = {}) {
+  const started = performance.now();
+  const deterministic = fallbackClassify(text, context);
+  if (['CONFIRM', 'DENY', 'CANCEL'].includes(deterministic.intent) && deterministic.confidence >= MODEL_CONFIG.CONFIDENCE_HIGH) {
+    const result = { ...deterministic, source: 'rule-based-deterministic' };
+    await logger({ event: 'nlu_extraction', model: null, source: result.source, latency_ms: Math.round(performance.now() - started), tokens: 0, confidence: result.confidence, intent: result.intent });
+    return result;
+  }
+  try {
+    const providerClient = client ?? createClient();
+    const response = await withProviderBackoff(() => providerClient.chat.completions.create({
+      model: MODEL_CONFIG.LLM_MODEL,
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. CONFIRM/DENY use boolean confirmation. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
+        { role: 'user', content: text },
+      ],
+    }));
+    const parsed = normalizeProviderResult(safeJson(response.choices[0]?.message?.content));
+    if (!INTENTS.includes(parsed.intent) || !Number.isFinite(parsed.confidence)) throw new Error('Invalid NLU response');
+    const result = { intent: parsed.intent, confidence: parsed.confidence, entities: parsed.entities ?? {}, language: languageOf(text), source: 'provider', action: confidenceAction(parsed.confidence), validation: validateDay3(parsed.intent, parsed.entities ?? {}, context), usage: response.usage ?? null };
+    await logger({ event: 'nlu_extraction', model: MODEL_CONFIG.LLM_MODEL, source: result.source, latency_ms: Math.round(performance.now() - started), tokens: response.usage?.total_tokens ?? null, confidence: result.confidence, intent: result.intent });
+    return result;
+  } catch (error) {
+    if (!MODEL_CONFIG.FALLBACK_ENABLED) throw error;
+    const result = fallbackClassify(text, context);
+    await logger({ event: 'nlu_fallback', model: MODEL_CONFIG.LLM_MODEL, source: result.source, status: error?.status ?? null, error_name: error?.name ?? 'Error', error_message: error?.message ?? 'Unknown provider error', intent: result.intent, confidence: result.confidence });
+    return result;
+  }
+}
+
+module.exports = { DAY3_INTENTS, INTENTS, classifyWithProvider, confidenceAction, extractEntities, fallbackClassify, fallbackIntent, languageOf, validateDay3, withProviderBackoff };

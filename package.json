@@ -5,9 +5,11 @@
   "description": "AI foundations for EasyShop by Team Beacon",
   "type": "commonjs",
   "scripts": {
-    "check": "node --check ai/config/models.js && node --check ai/test-connection.js",
+    "check": "node --check ai/config/models.js && node --check ai/test-connection.js && node --check ai/test-intent.js && node --check ai/test-prompts.js && node --check ai/lib/messages.js && node --check ai/lib/parsers.js && node --check ai/lib/nlu.js && node --check ai/lib/transcription.js && node --check ai/lib/list-flow.js && node --check ai/lib/quota.js && node --check ai/lib/dedupe.js && node --check ai/lib/nlu-log.js && node --check ai/lib/service.js",
     "test": "node --test",
-    "test:connection": "node --env-file=.env ai/test-connection.js"
+    "test:connection": "node --env-file=.env ai/test-connection.js",
+    "test:intent": "node --env-file=.env ai/test-intent.js",
+    "test:prompts": "node --env-file=.env ai/test-prompts.js"
   },
   "dependencies": {
     "openai": "^7.43.0"

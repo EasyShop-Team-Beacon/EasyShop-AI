@@ -16,10 +16,12 @@ documentation, and provider connectivity checks.
 - `test-assets/` — small, non-sensitive test inputs such as the approved audio
   clip used by the provider connection test.
 
-## Day 1 boundaries
+## Current scope
 
-Day 1 establishes the environment and evaluation foundation. Do not add
-production prompts, intent implementations, or entity-extraction logic yet.
+Day 1 and Day 2 established the environment and evaluation foundation. Day 3
+adds the LIST transcription, classification, extraction, validation,
+confirmation, persistence-interface, caption, and fallback paths. Backend owns
+the real Products, photo, flyer, and WhatsApp integrations.
 
 ## Configuration rules
 

@@ -42,3 +42,19 @@ All relative dates use the `Africa/Lagos` timezone.
 
 If a credit sale has no due date, EasyShop asks the seller for one before the
 confirmation read-back.
+
+## Nigerian Pidgin patterns
+
+These PRD 17.3 patterns are recognised alongside English and code-switched
+messages. They identify a likely intent but do not bypass entity validation or
+explicit confirmation.
+
+| Pattern | Expected interpretation |
+| --- | --- |
+| `How market be?` | `DAILY_REPORT` |
+| `I don sell…` | `RECORD_SALE` |
+| `<customer> don pay` | `MARK_DEBT_PAID` |
+| `Wetin remain?` | `STOCK_QUERY` |
+| `Abeg` | Politeness marker; infer the intent from the rest of the message. |
+| `lowest price na…` | `SET_FLOOR_PRICE` |
+| `update am` | `EDIT_PRODUCT`; clarify the product or field when ambiguous. |
