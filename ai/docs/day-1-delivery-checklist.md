@@ -29,7 +29,7 @@ sharing remain unchecked until those actions actually happen.
   `ai/docs/pidgin-label-review.md`; no corrections were found.
 - [x] No correction was applied directly to the Pidgin file during review.
 - [x] Final AI Track review/sign-off recorded on 2026-10-22.
-- [ ] Files committed and shared remotely.
+- [x] Files committed and shared remotely on 2026-10-22.
 
 ## Prompt style guide and Pidgin materials
 
@@ -55,7 +55,7 @@ sharing remain unchecked until those actions actually happen.
 - [x] Native Nigerian Pidgin speaker read the phrase list and all 24 messages
   aloud and confirmed the tone on 2026-10-22.
 - [x] Final AI Track review/sign-off recorded on 2026-10-22.
-- [ ] Files committed and shared remotely.
+- [x] Files committed and shared remotely on 2026-10-22.
 
 ## Pipeline, evaluation, edge cases, and connection test
 
@@ -90,7 +90,7 @@ sharing remain unchecked until those actions actually happen.
 - [x] Code scan found no model ID literal in JavaScript outside
   `ai/config/models.js`.
 - [x] Final AI Track review/sign-off recorded on 2026-10-22.
-- [ ] Files committed and shared remotely.
+- [x] Files committed and shared remotely on 2026-10-22.
 
 ## Validation summary
 
@@ -112,6 +112,8 @@ sharing remain unchecked until those actions actually happen.
 | Code checks and tests | Pass |
 | Potential exposed Groq keys | 0 |
 
-## Remaining gates
+## Completion status
 
-1. Commit and push the reviewed files so they are shared with the team.
+All Day 1 AI Track delivery gates in this checklist are complete. Backend still
+owns the pending Meta WhatsApp, Cloudinary, and Render entries in
+`docs/limits.md`.
