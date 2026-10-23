@@ -1,0 +1,29 @@
+id,language,text,intent,entities,notes
+PG-001,PG,I wan list heels,LIST_PRODUCT,"{""product_name"": ""heels""}",Basic listing
+PG-002,PG,Designer heels dey sell for 45k cost 30k I get 10 pairs,LIST_PRODUCT,"{""product_name"": ""heels"", ""selling_price"": 45000, ""cost_price"": 30000, ""quantity"": 10}",Standard PRD example
+PG-003,PG,Add bag for my shop,LIST_PRODUCT,"{""product_name"": ""bag""}",Code-switched
+PG-004,PG,I don sell two bags for 70k,RECORD_SALE,"{""product"": ""bags"", ""quantity"": 2, ""total_amount"": 70000}",Standard PRD pattern
+PG-005,PG,I sell 3 shoes for forty-five thousand,RECORD_SALE,"{""product"": ""shoes"", ""quantity"": 3, ""total_amount"": 45000}",Number format
+PG-006,PG,Tunde dey owe me 15k e go pay end of month,RECORD_CREDIT_SALE,"{""customer_name"": ""Tunde"", ""amount"": 15000, ""due_date"": ""end of month""}",Code-switched
+PG-007,PG,Chidi owes 8k he go pay next week,RECORD_CREDIT_SALE,"{""customer_name"": ""Chidi"", ""amount"": 8000, ""due_date"": ""next week""}",Code-switched
+PG-008,PG,Tunde don pay,MARK_DEBT_PAID,"{""customer_name"": ""Tunde""}",Standard PRD pattern
+PG-009,PG,Bought 20 bags from Alaba Bags at 12k each I owe 100k,RECORD_SUPPLIER_PURCHASE,"{""supplier"": ""Alaba Bags"", ""product"": ""bags"", ""quantity"": 20, ""cost_per_unit"": 12000, ""amount_owed"": 100000}",Mixed English/Pidgin
+PG-010,PG,I don spend 5k for transport today,RECORD_EXPENSE,"{""amount"": 5000, ""item"": ""transport""}",Standard Pidgin
+PG-011,PG,"I buy these shoes again at 34,000",RECORD_COST_UPDATE,"{""product"": ""shoes"", ""new_cost_price"": 34000}",Standard Pidgin
+PG-012,PG,How market be today,DAILY_REPORT,{},Standard PRD pattern
+PG-013,PG,Wetin dey happen today,DAILY_REPORT,{},Variant
+PG-014,PG,Wetin remain,STOCK_QUERY,{},Standard PRD pattern
+PG-015,PG,How many heels remain,STOCK_QUERY,"{""product"": ""heels""}",Mixed
+PG-016,PG,Who owe me money,DEBT_QUERY,{},Standard Pidgin
+PG-017,PG,Who be my best customer,CUSTOMER_QUERY,{},Standard Pidgin
+PG-018,PG,Wetin Tunde buy,CUSTOMER_HISTORY,"{""customer_name"": ""Tunde""}",Standard Pidgin
+PG-019,PG,Make the heels price 50k,EDIT_PRODUCT,"{""product"": ""heels"", ""field"": ""selling_price"", ""new_value"": 50000}",Standard Pidgin
+PG-020,PG,Put 5 heels join,ADD_STOCK,"{""product"": ""heels"", ""quantity"": 5}",Standard Pidgin
+PG-021,PG,Lowest price for the heels na 32k,SET_FLOOR_PRICE,"{""product"": ""heels"", ""floor_price"": 32000}",Standard PRD pattern
+PG-022,PG,"Yes, update am",APPROVE_PRICE_CHANGE,{},Pending suggestion
+PG-023,PG,Na so,CONFIRM,{},Standard Pidgin confirm
+PG-024,PG,No be so,DENY,{},Standard Pidgin deny
+PG-025,PG,Abeg stop reminding Tunde,PAUSE_REMINDER,"{""customer_name"": ""Tunde""}",Standard Pidgin
+PG-026,PG,Send flyer for the heels,SEND_FLYER,"{""product"": ""heels""}",Mixed
+PG-027,PG,I want to buy something nice for myself,UNKNOWN,{},Deliberately unclear
+PG-028,PG,I wan sell my shoes for maybe 50k or 60k,UNKNOWN,"{""product"": ""shoes""}",Likely 0.70-0.89 band

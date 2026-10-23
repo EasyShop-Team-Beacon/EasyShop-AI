@@ -1,0 +1,25 @@
+{
+  "name": "easyshop-ai",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EasyShop-Team-Beacon/EasyShop-AI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/EasyShop-Team-Beacon/EasyShop-AI/issues"
+  },
+  "homepage": "https://github.com/EasyShop-Team-Beacon/EasyShop-AI#readme",
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "openai": "^7.43.0"
+  }
+}
