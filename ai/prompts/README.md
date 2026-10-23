@@ -14,3 +14,13 @@ Day 3 review record: the AI Track native Pidgin speaker read all six production
 prompt files and `PG-025` through `PG-030` aloud on 2026-10-23
 (Africa/Lagos). The English and Nigerian Pidgin tone was confirmed as natural
 and approved. Day 3 native-speaker review gate: **Approved**.
+
+Day 4 review record: the AI Track native Pidgin speaker read `PG-031` through
+`PG-036` aloud on 2026-10-23 (Africa/Lagos). The tone was natural and approved.
+
+Day 5 review record: the AI Track native Pidgin speaker read the Pidgin
+examples in `BUYER_OFFER.prompt.md`, `BUYER_ACCEPT.prompt.md`,
+`BUYER_UNKNOWN.prompt.md`, and `SET_FLOOR_PRICE.prompt.md`; the Buyer phrases
+section; and `PG-BUY-001` through `PG-BUY-012` aloud on 2026-10-23
+(Africa/Lagos). The English and Pidgin tone was confirmed as natural and
+approved. Day 5 native-speaker review gate: **Approved**.

@@ -12,3 +12,15 @@
 M2–M5 match the PRD copy supplied with the Day 3/4 tasks. The supplied task
 sheet names M17 and M18 but does not include their verbatim PRD 10.8 wording;
 those two lines require comparison with the source PRD before release.
+
+## Day 5 M6–M10 copy QA
+
+| Code | Recipient | English | Nigerian Pidgin |
+| --- | --- | --- | --- |
+| M6 | Buyer | `Best I can do is N{counter}. Do you want it?` | `I fit do N{counter}. You want am?` |
+| M7 | Buyer | `Deal! N{price}. Complete your order here: {checkout_url}` | `Deal! N{price}. Finish your order here: {checkout_url}` |
+| M8 | Buyer | `Let me check with the seller. They will reply you soon.` | `Make I check with the seller. Dem go reply you soon.` |
+| M9 | Seller only | `{buyer} offered N{offer} for {product} (your lowest is N{floor}). Reply with a price or 'No'.` | `{buyer} offer N{offer} for {product} (your lowest na N{floor}). Reply with price or 'No'.` |
+| M10 | Seller | `New order #{id}: {qty} × {product} at N{price}. Waiting for payment.` | `New order #{id}: {qty} × {product} for N{price}. We dey wait for payment.` |
+
+These lines match the Day 5 task's PRD 10.8 copy exactly. Backend owns M6–M10. M9 may show the seller their own floor, but must never be routed to a buyer. The AI interpreter does not send any of these messages.

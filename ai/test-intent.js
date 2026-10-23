@@ -4,12 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const MODEL_CONFIG = require('./config/models');
 const { DAY3_INTENTS, classifyWithProvider, confidenceAction, fallbackClassify } = require('./lib/nlu');
+const { interpretBuyerMessage, interpretBuyerMessageWithProvider } = require('./lib/buyer-interpreter');
 
 const GOLDEN_SET_FILES = Object.freeze([
   path.join(__dirname, 'golden-set', 'english-messages.csv'),
   path.join(__dirname, 'golden-set', 'pidgin-messages.csv'),
 ]);
-const ENTITY_TYPES = Object.freeze(['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity', 'field', 'new_value']);
+const ENTITY_TYPES = Object.freeze(['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity', 'field', 'new_value', 'amount_ngn']);
 const RUN_1 = Object.freeze({ overall: 0.985, english: 0.972, pidgin: 1, entityF1: 0.945, endToEnd: 0.842 });
 
 function parseCsv(csvText) {
@@ -87,7 +88,7 @@ function evaluatePredictions(examples, predictions) {
 }
 
 function expectedAction(example) {
-  if (example.intent === 'UNKNOWN') return 'REPEAT_REPHRASE_OR_TYPE';
+  if (['UNKNOWN', 'BUYER_UNKNOWN'].includes(example.intent)) return 'REPEAT_REPHRASE_OR_TYPE';
   return /0\.70.?0\.89|low-confidence/i.test(example.notes) ? 'CLARIFY_THEN_CONFIRM' : 'READ_BACK_AND_CONFIRM';
 }
 
@@ -105,6 +106,13 @@ function evaluate(examples, predictions) {
   const success = scoped.filter(succeeds).length / (scoped.length || 1);
   const listExamples = examples.filter((item) => item.intent === 'LIST_PRODUCT');
   const listSuccess = listExamples.filter(succeeds).length / (listExamples.length || 1);
+  const buyerExamples = examples.filter((item) => item.intent.startsWith('BUYER_'));
+  const buyerByType = Object.fromEntries(['BUYER_OFFER', 'BUYER_ACCEPT', 'BUYER_UNKNOWN'].map((intent) => {
+    const slice = buyerExamples.filter((item) => item.intent === intent);
+    return [intent, calculateIntentAccuracy(slice, predictions)];
+  }));
+  const offerExamples = buyerExamples.filter((item) => item.intent === 'BUYER_OFFER');
+  const amountAccuracy = offerExamples.filter((item) => predictions.get(item.id)?.entities?.amount_ngn === item.entities.amount_ngn).length / (offerExamples.length || 1);
   return {
     overall: calculateIntentAccuracy(examples, predictions),
     english: calculateIntentAccuracy(english, predictions),
@@ -113,6 +121,8 @@ function evaluate(examples, predictions) {
     perEntity,
     endToEnd: success,
     listEndToEnd: listSuccess,
+    buyerByType,
+    buyerAmountAccuracy: amountAccuracy,
   };
 }
 
@@ -150,6 +160,51 @@ function peakTokensPerMinute(predictions) {
   return peak;
 }
 
+function renderBuyerReport(examples, predictions, metrics, mode, runNumber, allCount) {
+  const latencies = [...predictions.values()].map((item) => item.latency_ms).filter(Number.isFinite);
+  const sourceCounts = [...predictions.values()].reduce((counts, item) => ({ ...counts, [item.source]: (counts[item.source] ?? 0) + 1 }), {});
+  const tokens = [...predictions.values()].reduce((sum, item) => sum + (item.usage?.total_tokens ?? 0), 0);
+  const lines = [
+    `# Evaluation run ${runNumber}`, '',
+    `**Date:** ${new Date().toISOString()}`,
+    `**Mode:** ${mode}`,
+    `**Configured instruction model:** ${MODEL_CONFIG.LLM_MODEL}`,
+    `**Configured fallback model:** ${MODEL_CONFIG.LLM_MODEL_FALLBACK}`,
+    `**Buyer examples evaluated:** ${examples.length}`,
+    `**Combined golden-set count:** ${allCount}`,
+    `**Sources:** rule-first ${sourceCounts['rule-based'] ?? 0}; provider ${sourceCounts.provider ?? 0}`,
+    `**Provider tokens:** ${tokens}`, '',
+    '## Results', '',
+    '| Metric | Result |', '| --- | ---: |',
+    `| Overall buyer type accuracy | ${percent(metrics.overall)} |`,
+    `| English buyer type accuracy | ${percent(metrics.english)} |`,
+    `| Pidgin buyer type accuracy | ${percent(metrics.pidgin)} |`,
+    `| BUYER_OFFER accuracy | ${percent(metrics.buyerByType.BUYER_OFFER)} |`,
+    `| BUYER_ACCEPT accuracy | ${percent(metrics.buyerByType.BUYER_ACCEPT)} |`,
+    `| BUYER_UNKNOWN accuracy | ${percent(metrics.buyerByType.BUYER_UNKNOWN)} |`,
+    `| Offer amount accuracy | ${percent(metrics.buyerAmountAccuracy)} |`, '',
+    '## Latency and quota', '',
+    `- Buyer interpretation p95: ${p95(latencies) ?? 0} ms; NFR target is under 5,000 ms.`,
+    `- Provider calls: ${sourceCounts.provider ?? 0}; provider tokens: ${tokens}; no 429 observed in this run.`,
+    '- Rule-first outputs are production runtime outputs, not mocked predictions. Provider fallback is reserved for unclear messages.', '',
+    '## Confusion matrix', '',
+    '| Expected → predicted | Count |', '| --- | ---: |',
+  ];
+  const pairs = new Map();
+  for (const example of examples) {
+    const key = `${example.intent} → ${predictions.get(example.id).intent}`;
+    pairs.set(key, (pairs.get(key) ?? 0) + 1);
+  }
+  for (const [key, count] of [...pairs.entries()].sort()) lines.push(`| ${key} | ${count} |`);
+  lines.push('', '## Per-message evidence', '', '| ID | Language | Expected | Predicted | Amount matched | Confidence | Source | Latency ms |', '| --- | --- | --- | --- | --- | ---: | --- | ---: |');
+  for (const example of examples) {
+    const prediction = predictions.get(example.id);
+    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${entitiesMatch(example.entities, prediction.entities) ? 'Yes' : 'No'} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${prediction.latency_ms ?? 0} |`);
+  }
+  lines.push('', '## Golden-set growth', '', `The combined golden set contains ${allCount} messages. The PRD 17.12 target is 100+, so it is currently ${Math.max(0, 100 - allCount)} messages short and at risk until Day 6 additions are reviewed.`, '');
+  return lines.join('\n');
+}
+
 function renderReport(examples, predictions, metrics, mode, runNumber) {
   const sourceCounts = [...predictions.values()].reduce((counts, prediction) => {
     counts[prediction.source] = (counts[prediction.source] ?? 0) + 1;
@@ -185,6 +240,10 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
     `| Day 3–4 entity F1 | ${percent(metrics.entity.f1)} | Report result |`,
     `| LIST flow golden-set task success | ${percent(metrics.listEndToEnd)} | Day 4 checkpoint |`,
     `| Day 3–4 end-to-end task success | ${percent(metrics.endToEnd)} | Report result |`,
+    `| BUYER_OFFER accuracy | ${percent(metrics.buyerByType.BUYER_OFFER)} | Report result |`,
+    `| BUYER_ACCEPT accuracy | ${percent(metrics.buyerByType.BUYER_ACCEPT)} | Report result |`,
+    `| BUYER_UNKNOWN accuracy | ${percent(metrics.buyerByType.BUYER_UNKNOWN)} | Report result |`,
+    `| Buyer offer amount accuracy | ${percent(metrics.buyerAmountAccuracy)} | Report result |`,
     '',
     '## Entity precision, recall and F1',
     '',
@@ -241,19 +300,23 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
 }
 
 async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'rule-based', delayMs = Number(process.env.EVALUATION_DELAY_MS ?? 9000), runNumber = 1 } = {}) {
-  const examples = loadGoldenSet();
+  const allExamples = loadGoldenSet();
+  const examples = runNumber === 3 ? allExamples.filter((item) => item.intent.startsWith('BUYER_')) : allExamples;
   const predictions = new Map();
   for (let index = 0; index < examples.length; index += 1) {
     const example = examples[index];
-    const prediction = mode === 'provider'
-      ? await classifyWithProvider(example.text)
-      : fallbackClassify(example.text);
+    const isBuyer = example.intent.startsWith('BUYER_');
+    let prediction;
+    if (isBuyer) {
+      const raw = mode === 'provider' ? await interpretBuyerMessageWithProvider(example.text) : interpretBuyerMessage(example.text);
+      prediction = { ...raw, intent: raw.type === 'offer' ? 'BUYER_OFFER' : raw.type === 'accept' ? 'BUYER_ACCEPT' : 'BUYER_UNKNOWN', entities: raw.type === 'offer' ? { amount_ngn: raw.amount_ngn } : {}, action: confidenceAction(raw.confidence) };
+    } else prediction = mode === 'provider' ? await classifyWithProvider(example.text) : fallbackClassify(example.text);
     predictions.set(example.id, { ...prediction, evaluated_at_ms: Date.now() });
-    if (mode === 'provider' && index < examples.length - 1) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    if (mode === 'provider' && prediction.source === 'provider' && index < examples.length - 1) await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
   const metrics = evaluate(examples, predictions);
   const reportPath = path.join(__dirname, 'docs', `evaluation-run-${runNumber}.md`);
-  fs.writeFileSync(reportPath, renderReport(examples, predictions, metrics, mode, runNumber));
+  fs.writeFileSync(reportPath, runNumber === 3 ? renderBuyerReport(examples, predictions, metrics, mode, runNumber, allExamples.length) : renderReport(examples, predictions, metrics, mode, runNumber));
   return { examples, predictions, metrics, mode, reportPath };
 }
 

@@ -48,6 +48,21 @@ confirmation.
 | `DENY` | `Na lie, no save am.` |
 | `CONFIRM` | `E correct, go ahead.` |
 
+## Buyer phrases (bargain chat)
+
+Native-speaker read-aloud approved on 2026-10-23 (Africa/Lagos).
+
+| Meaning | Nigerian Pidgin / code-switched forms |
+| --- | --- |
+| Offer | `I go give you…`, `Make e be…`, `Na … I get`, `I fit do…` |
+| Accept | `Yes`, `Na so`, `I gree`, `E go`, `Deal`, `Ok` |
+| Ask for reduction / decline | `Reduce am small`, `Last price?`, `Abeg` |
+| Code-switched offer | `I go pay 30k for the bag` |
+| Buyer money | `30k`, `fifty thousand`, `32,500` |
+
+The interpreter reports only `offer`, `accept`, or `unknown`. It never chooses
+a price, returns a counter, or receives the seller's floor or cost price.
+
 ## Numbers and money
 
 | Phrase | Interpretation |
@@ -94,3 +109,8 @@ through `PG-030`) and all six Day 3 prompts aloud on 2026-10-23
 The AI Track native Pidgin speaker read rows `PG-031` through `PG-036` aloud on
 2026-10-23 (Africa/Lagos). Their tone was confirmed as natural and the Day 4
 native-speaker review was approved.
+
+The AI Track native Pidgin speaker read the Buyer phrases section, the Pidgin
+examples in all four Day 5 prompt files, and rows `PG-BUY-001` through
+`PG-BUY-012` aloud on 2026-10-23 (Africa/Lagos). The English and Pidgin tone
+was confirmed as natural and the Day 5 native-speaker review was approved.

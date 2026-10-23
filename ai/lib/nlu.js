@@ -14,6 +14,7 @@ function languageOf(text) {
 
 function fallbackIntent(text) {
   const value = String(text).toLowerCase().trim();
+  if (/\bno bargain\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.94];
   if (/^(yes|correct|na so|e correct|go ahead)(\b|,)/i.test(value)) return ['CONFIRM', 0.96];
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
@@ -24,7 +25,7 @@ function fallbackIntent(text) {
   if (/\bi don sell\b/i.test(value)) return ['RECORD_SALE', 0.9];
   if (/\bdon pay\b/i.test(value)) return ['MARK_DEBT_PAID', 0.9];
   if (/\bwetin remain\b/i.test(value)) return ['STOCK_QUERY', 0.9];
-  if (/\blowest price\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.9];
+  if (/\b(?:lowest|last price|no bargain)\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.92];
   if (/\bhelp\b|wetin i fit do/i.test(value)) return ['HELP', 0.9];
   return ['UNKNOWN', 0.45];
 }
@@ -37,6 +38,16 @@ function extractEntities(text, intent) {
   const value = String(text);
   if (intent === 'CONFIRM') return { confirmation: true };
   if (intent === 'DENY') return { confirmation: false };
+  if (intent === 'SET_FLOOR_PRICE') {
+    const noBargain = value.match(/no bargain\s+(?:for\s+)?(?:the\s+)?(.+?)[.]?$/i);
+    const floor = value.match(/lowest(?:\s+price)?\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is|to)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
+      ?? value.match(/for\s+(?:the\s+)?(.+?),?\s+my last price\s+(?:na|is)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
+      ?? value.match(/set\s+my\s+lowest\s+for\s+(?:the\s+)?(.+?)\s+to\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i);
+    const maxMatch = value.match(/\b(?:only\s+)?(one|two|\d+)\s+counters?\b|\b(two)\s+counters?\s+only\b/i);
+    const maxCounterOffers = maxMatch ? parseQuantity(maxMatch[1] ?? maxMatch[2]) : 2;
+    if (noBargain) return { product_name: cleanName(noBargain[1]), floor_price_ngn: null, negotiation_enabled: false, max_counter_offers: maxCounterOffers };
+    return Object.fromEntries(Object.entries({ product_name: cleanName(floor?.[1]), floor_price_ngn: parseMoney(floor?.[2] ?? '', { listingContext: true }), negotiation_enabled: true, max_counter_offers: maxCounterOffers }).filter(([, item]) => item !== undefined));
+  }
   if (intent === 'ADD_STOCK') {
     const quantityMatch = value.match(/(?:add|put|received?)\s+([\w-]+|\d+)\s+(?:more\s+)?(?:packs?\s+of\s+)?(.+?)(?:\s+(?:to|join)\s+(?:my\s+)?stock|[.;]|$)/i);
     const product = quantityMatch ? cleanName(quantityMatch[2]) : cleanName(value.match(/of\s+(.+?)(?:;|,|$)/i)?.[1]);
@@ -89,8 +100,8 @@ function validateDay3(intent, entities, context = {}) {
     if (entities.cost_price_ngn > entities.selling_price_ngn) issues.push('cost_above_selling_price_warning');
     if (!context.photoProvided) issues.push('photo_missing_warning');
   }
-  if (['EDIT_PRODUCT', 'ADD_STOCK'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
-  if (['EDIT_PRODUCT', 'ADD_STOCK'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
+  if (['EDIT_PRODUCT', 'ADD_STOCK', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
+  if (['EDIT_PRODUCT', 'ADD_STOCK', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
   if (intent === 'EDIT_PRODUCT') {
     for (const field of ['product_name', 'field', 'new_value']) if (entities[field] == null || entities[field] === '') issues.push(`missing_${field}`);
     if (['selling_price', 'cost_price', 'quantity'].includes(entities.field) && Number(entities.new_value) <= 0) issues.push('amount_missing_zero_or_negative');
@@ -101,6 +112,13 @@ function validateDay3(intent, entities, context = {}) {
     if (Number(entities.quantity) <= 0 || entities.quantity == null) issues.push('quantity_missing_zero_or_negative');
   }
   if (intent === 'ADD_STOCK' && context.availableStock != null && entities.quantity > context.availableStock) issues.push('quantity_exceeds_available_stock');
+  if (intent === 'SET_FLOOR_PRICE') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (entities.negotiation_enabled !== false && (!Number.isFinite(Number(entities.floor_price_ngn)) || Number(entities.floor_price_ngn) <= 0)) issues.push('floor_missing_zero_or_negative');
+    if (![1, 2].includes(Number(entities.max_counter_offers))) issues.push('max_counter_offers_out_of_range');
+    if (entities.negotiation_enabled !== false && context.sellingPrice != null && Number(entities.floor_price_ngn) > Number(context.sellingPrice)) issues.push('floor_above_selling_price');
+    if (entities.negotiation_enabled !== false && context.sellingPrice != null && Number(entities.floor_price_ngn) === Number(context.sellingPrice)) entities.negotiation_enabled = false;
+  }
   return { valid: !issues.some((issue) => !issue.endsWith('_warning')), issues };
 }
 
@@ -134,6 +152,14 @@ function normalizeProviderResult(parsed) {
     if (entities.new_value == null && entities.selling_price_ngn != null) entities.new_value = entities.selling_price_ngn;
     if (['selling_price', 'cost_price'].includes(entities.field) && typeof entities.new_value === 'string') entities.new_value = parseMoney(entities.new_value);
     delete entities.selling_price_ngn;
+  }
+  if (parsed.intent === 'SET_FLOOR_PRICE') {
+    if (entities.floor_price_ngn === undefined && entities.floor_price !== undefined) entities.floor_price_ngn = entities.floor_price;
+    if (typeof entities.floor_price_ngn === 'string') entities.floor_price_ngn = parseMoney(entities.floor_price_ngn, { listingContext: true });
+    if (entities.floor_price_ngn === null || /^no bargain$/i.test(String(entities.floor_price ?? ''))) entities.negotiation_enabled = false;
+    if (entities.negotiation_enabled === undefined) entities.negotiation_enabled = true;
+    entities.max_counter_offers = Number(entities.max_counter_offers ?? 2);
+    delete entities.floor_price;
   }
   if (parsed.intent === 'UNKNOWN') return { ...parsed, confidence: Math.min(Number(parsed.confidence) || 0, 0.49), entities: {} };
   return { ...parsed, entities };
@@ -172,7 +198,7 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers; "no bargain" means floor_price_ngn null and negotiation_enabled false. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
         { role: 'user', content: text },
       ],
     }));

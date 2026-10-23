@@ -36,3 +36,28 @@
 Hard-fail review: outputs are parsed as JSON before use. Persistence remains downstream; numbers and prices are extracted from messages, never selected by the model. Any mismatch is fixed in prompt/runtime logic and added to the next regression run.
 
 Day 4 hardening note: the runtime prompt now names all supported EDIT_PRODUCT fields, gives explicit Pidgin distinctions, and normalises provider field aliases. No prompt may emit prose, save records, reveal private prices, or invent values.
+
+## Day 5 prompt tests
+
+**Run:** 2026-10-23T15:39:34.188Z
+
+**Result:** 12/12 passed
+
+**Provider usage:** 6 calls; 4293 tokens
+
+| Prompt | Message | Expected JSON | Actual JSON | Source | Result |
+| --- | --- | --- | --- | --- | --- |
+| BUYER_OFFER | I'll give you 30,000 | `{"type":"offer","amount_ngn":30000}` | `{"type":"offer","amount_ngn":30000}` | rule-based | Pass |
+| BUYER_OFFER | Make e be 30k | `{"type":"offer","amount_ngn":30000}` | `{"type":"offer","amount_ngn":30000}` | rule-based | Pass |
+| BUYER_OFFER | I go pay 32,500 for the bag | `{"type":"offer","amount_ngn":32500}` | `{"type":"offer","amount_ngn":32500}` | rule-based | Pass |
+| BUYER_ACCEPT | I accept | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | I gree | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | Yes, I gree | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_UNKNOWN | Do you deliver to Abuja? | `{"type":"unknown"}` | `{"type":"unknown","reason":"not an offer"}` | provider | Pass |
+| BUYER_UNKNOWN | Reduce am small | `{"type":"unknown"}` | `{"type":"unknown","reason":"no amount"}` | provider | Pass |
+| BUYER_UNKNOWN | 30k or 32k | `{"type":"unknown"}` | `{"type":"unknown","reason":"ambiguous offer"}` | provider | Pass |
+| SET_FLOOR_PRICE | Lowest price for the heels na 32k | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":32000,"negotiation_enabled":true,"max_counter_offers":2}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":32000,"negotiation_enabled":true,"max_counter_offers":2}}` | provider | Pass |
+| SET_FLOOR_PRICE | For the bag, my last price na 30k. Only one counter | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":1}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":1}}` | provider | Pass |
+| SET_FLOOR_PRICE | No bargain for the heels | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":null,"negotiation_enabled":false,"max_counter_offers":2}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":null,"negotiation_enabled":false,"max_counter_offers":2}}` | provider | Pass |
+
+Fix note: the Day 5 runtime uses an allow-listing sanitizer so confused provider output cannot add a floor, cost, counter, maximum-counter value, reply, or decided price. Ambiguous multiple amounts are returned as unknown.

@@ -87,3 +87,25 @@ test('flyer failure retries once without rolling back the saved listing', async 
   assert.equal(result.flyer.status, 'pending');
   assert.match(result.messages.join(' '), /flyer is delayed/i);
 });
+
+test('SET_FLOOR_PRICE reads back and persists only after explicit confirmation', async () => {
+  const calls = [];
+  const flow = new ListFlow({ productsApi: { update: async (id, change) => { calls.push([id, change]); return { id, ...change }; } } });
+  const proposed = flow.proposeFloor('floor', { product_name: 'heels', floor_price_ngn: 32000, negotiation_enabled: true, max_counter_offers: 1 }, 'English', { productId: 'p1' });
+  assert.equal(proposed.saved, false);
+  assert.match(proposed.message, /32,000.*1 counter/i);
+  assert.equal(calls.length, 0);
+  const saved = await flow.handle('floor', 'CONFIRM');
+  assert.equal(saved.saved, true);
+  assert.deepEqual(calls[0], ['p1', { floor_price_ngn: 32000, negotiation_enabled: true, max_counter_offers: 1 }]);
+});
+
+test('no bargain disables negotiation with a null floor after confirmation', async () => {
+  const calls = [];
+  const flow = new ListFlow({ productsApi: { update: async (id, change) => { calls.push(change); return { id, ...change }; } } });
+  const proposed = flow.proposeFloor('none', { product_name: 'heels', floor_price_ngn: null, negotiation_enabled: false, max_counter_offers: 2 }, 'Nigerian Pidgin', { productId: 'p1' });
+  assert.match(proposed.message, /no bargain/i);
+  await flow.handle('none', 'CONFIRM');
+  assert.equal(calls[0].negotiation_enabled, false);
+  assert.equal(calls[0].floor_price_ngn, null);
+});

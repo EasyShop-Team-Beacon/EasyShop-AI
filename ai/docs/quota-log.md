@@ -19,10 +19,19 @@ remaining headroom is 20% or lower.
 | 2026-10-23 | 30-second voice latency test | Speech-to-text | 1 | n.a. | 30.0065 | 1,604 ms, under the 10-second NFR target | No |
 | 2026-10-23 | Final completeness-audit evaluation | Instruction | 62 provider calls; 10 deterministic routes | 50,009 total | 0 | Stricter entity-diff report; no 429 observed | No |
 | 2026-10-23 | Final token-window-measured evaluation | Instruction | 62 provider calls; 10 deterministic routes | 50,339 total | 0 | Peak 18,484 tokens/60 s exceeded documented 8,000; future pacing raised to 9 s | **Yes** |
+| 2026-10-23 | Day 5 buyer evaluation run 3 | Instruction + rules | 4 provider calls; 20 rule-first routes | 1,964 total | 0 | No 429; small addition to known daily usage | No |
+| 2026-10-23 | Final Day 5 prompt audit | Instruction + rules | 6 provider calls; 6 rule-first routes | 4,293 total | 0 | 12/12 passed; no 429 | No |
 
 Earlier development and prompt-test calls on the same date predate complete
 token aggregation. Treat the console as the authority for account-wide daily
 remaining quota; do not subtract only this table from the cap.
+
+## Day 5 buyer latency
+
+Evaluation run 3 measured buyer interpretation at p95 1,073 ms across 24
+English/Pidgin messages, passing the under-5,000-ms text target. Twenty common
+offers/acceptances took the production rule-first path; four unclear messages
+used the configured instruction provider (1,964 tokens total). No 429 occurred.
 
 The known Day 4 work above added 296 instruction-provider requests/attempts and
 one speech request. Together with earlier audited traffic, at least 471 of the

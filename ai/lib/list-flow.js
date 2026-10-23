@@ -22,6 +22,10 @@ class ListFlow {
     if (state.type === 'ADD_STOCK') {
       return renderMessage('STOCK_READBACK', { name: state.entities.product_name, qty: state.entities.quantity }, state.language);
     }
+    if (state.type === 'SET_FLOOR_PRICE') {
+      const code = state.entities.negotiation_enabled === false ? 'NO_BARGAIN_READBACK' : 'FLOOR_READBACK';
+      return renderMessage(code, { name: state.entities.product_name, ...state.entities }, state.language);
+    }
     const message = renderMessage('M2', { name: state.entities.product_name, price: state.entities.selling_price_ngn, cost: state.entities.cost_price_ngn, qty: state.entities.quantity }, state.language);
     return state.warnings.includes('cost_above_selling_price_warning') ? `${message} ${renderMessage('COST_WARNING', {}, state.language)}` : message;
   }
@@ -42,6 +46,10 @@ class ListFlow {
 
   proposeAddStock(sellerId, entities, language = 'English', context = {}) {
     return this.store(sellerId, { type: 'ADD_STOCK', entities, language, context });
+  }
+
+  proposeFloor(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'SET_FLOOR_PRICE', entities, language, context });
   }
 
   applyCorrection(sellerId, text) {
@@ -99,6 +107,16 @@ class ListFlow {
       const product = await this.productsApi.addStock(state.context.productId, state.entities.quantity);
       this.pending.delete(sellerId);
       return { saved: true, operation: state.type, product, message: renderMessage('STOCK_SAVED', { name: state.entities.product_name, qty: state.entities.quantity }, state.language) };
+    }
+    if (state.type === 'SET_FLOOR_PRICE') {
+      const change = {
+        floor_price_ngn: state.entities.floor_price_ngn,
+        negotiation_enabled: state.entities.negotiation_enabled,
+        max_counter_offers: state.entities.max_counter_offers ?? 2,
+      };
+      const product = await this.productsApi.update(state.context.productId, change);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, product, message: renderMessage('FLOOR_SAVED', { name: state.entities.product_name }, state.language) };
     }
 
     const product = await this.productsApi.create(state.entities);

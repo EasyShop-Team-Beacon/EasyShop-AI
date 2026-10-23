@@ -27,7 +27,7 @@ class EasyShopAiService {
     const responseLanguage = language ?? nlu.language ?? 'English';
     let result;
     if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent)) result = await this.flow.handle(sellerId, nlu.intent);
-    else if (this.flow.hasPending(sellerId) && !['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK'].includes(nlu.intent)) {
+    else if (this.flow.hasPending(sellerId) && !['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK', 'SET_FLOOR_PRICE'].includes(nlu.intent)) {
       const answer = await this.answerInterruption({ nlu, text, language: responseLanguage, context });
       result = { saved: false, parked: true, message: `${answer} ${renderMessage('CONTINUE_PENDING', {}, responseLanguage)}`, nlu };
     }
@@ -40,6 +40,8 @@ class EasyShopAiService {
       result = { ...this.flow.proposeEdit(sellerId, nlu.entities, responseLanguage, context), nlu };
     } else if (nlu.intent === 'ADD_STOCK') {
       result = { ...this.flow.proposeAddStock(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'SET_FLOOR_PRICE') {
+      result = { ...this.flow.proposeFloor(sellerId, nlu.entities, responseLanguage, context), nlu };
     } else result = { saved: false, message: renderMessage('M17', {}, responseLanguage), nlu };
     return this.dedupe.remember(messageId, result);
   }
@@ -53,6 +55,9 @@ class EasyShopAiService {
   validationMessage(issues, entities, context = {}) {
     if (issues.includes('product_ambiguous')) return 'Which product do you mean? Please choose one.';
     if (issues.includes('product_not_found')) return `I cannot find ${entities.product_name ?? 'that product'}. Say 'list' to add it.`;
+    if (issues.includes('floor_missing_zero_or_negative')) return 'Please provide a floor price greater than zero.';
+    if (issues.includes('max_counter_offers_out_of_range')) return 'Counter offers must be 1 or 2. Please choose one.';
+    if (issues.includes('floor_above_selling_price') && context.existingFloorPrice == null) return 'The lowest price cannot be above the selling price. Please enter another amount.';
     if (issues.some((item) => item.includes('amount_missing') || item.startsWith('missing_'))) return 'Please provide the missing positive amount or listing detail.';
     if (issues.includes('quantity_exceeds_available_stock')) return `That quantity is above the available stock. You can add up to ${context.availableStock}.`;
     if (issues.includes('floor_above_selling_price')) return `The selling price cannot be below the existing floor price of N${Number(context.existingFloorPrice).toLocaleString('en-NG')}. Please enter another amount.`;

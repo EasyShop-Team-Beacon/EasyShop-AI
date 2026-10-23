@@ -20,7 +20,12 @@ owned by later flows remain empty.
 | Payment fails | Keep the order unpaid and provide a safe retry path; never mark payment successful. | Backend |  |
 | Wrong delivery code | Block fulfilment and ask for the correct delivery code. | Backend |  |
 | Reservation expired before payment | Block payment against the expired reservation and ask the buyer to start again. | Backend |  |
-| Buyer message about anything but the negotiation | Do not treat it as an offer; use the approved off-topic or seller-handover response. | AI/ML |  |
+| Buyer message about anything but the negotiation | Return `unknown` with reason `off-topic`; Backend sends the M8-equivalent. | AI/ML | Automated buyer interpreter test |
+| Buyer offer above listed price | Return the stated offer unchanged; Backend accepts at `min(offer, listed)`. | AI/ML + Backend | Interpreter tested; Backend integration pending |
+| Buyer offers below floor, then accepts counter | Return `offer`, then `accept`; AI never sees floor or counter. | AI/ML + Backend | Interpreter sequence tested; Backend integration pending |
+| Buyer message contains multiple amounts | Return the first clearly attached offer or `unknown` when ambiguous; `30k or 32k` is unknown. | AI/ML | Automated buyer interpreter test |
+| Buyer code-switches mid-message | Interpret the offer/acceptance without changing stated amount. | AI/ML | Automated buyer interpreter test |
+| Buyer acceptance without pending counter | Return `accept`; Backend handles the nothing-pending state. | AI/ML + Backend | Interpreter tested; Backend integration pending |
 
 ## Failure-mode map
 
@@ -42,6 +47,12 @@ owned by later flows remain empty.
 | Wrong delivery code | Block action |
 | Reservation expired before payment | Block action |
 | Buyer message about anything but the negotiation | Fall back to an approved template |
+| Buyer offer above listed price | Return stated offer; Backend caps accepted price |
+| Buyer offers below floor, then accepts counter | Interpret only; Backend applies state machine |
+| Buyer message contains multiple amounts | Ask/hand over when ambiguous |
+| Buyer code-switches mid-message | Interpret normally |
+| Buyer acceptance without pending counter | Backend blocks acceptance with no pending state |
 
-The Days 3–4 rows are exercised by the unit/service suite. Payment, delivery,
-reservation and buyer-negotiation rows intentionally remain for later windows.
+The Days 3–5 AI-owned rows are exercised by the unit/service/security suite.
+Payment, delivery, reservation, and live bargain-session behaviour remain
+Backend integration work.

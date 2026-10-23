@@ -206,3 +206,18 @@ test('service enforces medium and low confidence before creating pending state',
   assert.equal(instance.flow.hasPending('confidence'), false);
   assert.equal(saves(), 0);
 });
+
+test('SET_FLOOR_PRICE completes extract, validate, read-back and save-on-Yes through the service', async () => {
+  const updates = [];
+  const { instance } = service({ productsApi: {
+    create: async () => { throw new Error('not used'); },
+    update: async (id, change) => { updates.push([id, change]); return { id, ...change }; },
+  } });
+  const proposal = await instance.handleText({ messageId: 'floor-service-1', sellerId: 'floor-service', text: 'Lowest price for the heels na 32k. Only one counter', context: { productMatches: 1, productId: 'p1', sellingPrice: 45000 } });
+  assert.equal(proposal.saved, false);
+  assert.match(proposal.message, /32,000.*1 counter/i);
+  assert.equal(updates.length, 0);
+  const saved = await instance.handleText({ messageId: 'floor-service-2', sellerId: 'floor-service', text: 'Yes' });
+  assert.equal(saved.saved, true);
+  assert.deepEqual(updates[0], ['p1', { floor_price_ngn: 32000, negotiation_enabled: true, max_counter_offers: 1 }]);
+});

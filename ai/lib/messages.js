@@ -20,6 +20,9 @@ const COPY = Object.freeze({
     FLYER_PENDING: 'Your listing is saved. The flyer is delayed and will follow shortly.',
     EDIT_SAVED: 'Done. {name} was updated.',
     STOCK_SAVED: 'Done. Added {qty} to {name} stock.',
+    FLOOR_READBACK: 'I heard: set the lowest price for {name} to N{floor}, with up to {max_counter_offers} counter offers. Correct? Reply Yes or No.',
+    NO_BARGAIN_READBACK: 'I heard: turn off bargaining for {name}. Correct? Reply Yes or No.',
+    FLOOR_SAVED: 'Done. Bargaining settings for {name} were updated.',
   }),
   pg: Object.freeze({
     M17: 'I no understand that one. Abeg tell me wetin you want do.',
@@ -36,6 +39,9 @@ const COPY = Object.freeze({
     FLYER_PENDING: 'Your listing don save. Flyer delay small and e go follow.',
     EDIT_SAVED: 'Done. I don update {name}.',
     STOCK_SAVED: 'Done. I add {qty} join {name} stock.',
+    FLOOR_READBACK: 'I hear: set the lowest price for {name} to N{floor}, with up to {max_counter_offers} counter offers. E correct? Reply Yes or No.',
+    NO_BARGAIN_READBACK: 'I hear: no bargain for {name}. E correct? Reply Yes or No.',
+    FLOOR_SAVED: 'Done. I don update bargain settings for {name}.',
   }),
 });
 
@@ -47,7 +53,7 @@ function renderMessage(code, data = {}, language = 'English') {
   const key = languageKey(language);
   const price = formatNaira(data.selling_price_ngn ?? data.price ?? 0);
   const cost = formatNaira(data.cost_price_ngn ?? data.cost ?? 0);
-  const values = { ...data, price, cost };
+  const values = { ...data, price, cost, floor: formatNaira(data.floor_price_ngn ?? data.floor ?? 0) };
   const templates = {
     M2: key === 'pg'
       ? 'I hear: {name}, sell N{price}, cost N{cost}, stock {qty}. E correct? Reply Yes or No.'

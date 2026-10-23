@@ -125,3 +125,23 @@ test('provider UNKNOWN cannot invent entities or enter a confirmation branch', a
   assert.deepEqual(result.entities, {});
   assert.equal(result.action, 'REPEAT_REPHRASE_OR_TYPE');
 });
+
+test('extracts and validates SET_FLOOR_PRICE, no-bargain and counter limit', () => {
+  const floor = fallbackClassify('Lowest price for the heels na 32k. Only one counter', { productMatches: 1, sellingPrice: 45000 });
+  assert.equal(floor.intent, 'SET_FLOOR_PRICE');
+  assert.deepEqual(floor.entities, { product_name: 'heels', floor_price_ngn: 32000, negotiation_enabled: true, max_counter_offers: 1 });
+  assert.equal(floor.validation.valid, true);
+  const disabled = fallbackClassify('No bargain for the heels', { productMatches: 1, sellingPrice: 45000 });
+  assert.equal(disabled.entities.negotiation_enabled, false);
+  assert.equal(disabled.entities.floor_price_ngn, null);
+  const above = fallbackClassify('Set my lowest for the shoes to 50k', { productMatches: 1, sellingPrice: 45000 });
+  assert.equal(above.validation.valid, false);
+  assert.ok(above.validation.issues.includes('floor_above_selling_price'));
+});
+
+test('floor equal to selling price disables negotiation and max counters are 1-2', () => {
+  const entities = { product_name: 'heels', floor_price_ngn: 45000, negotiation_enabled: true, max_counter_offers: 2 };
+  assert.equal(validateDay3('SET_FLOOR_PRICE', entities, { productMatches: 1, sellingPrice: 45000 }).valid, true);
+  assert.equal(entities.negotiation_enabled, false);
+  assert.equal(validateDay3('SET_FLOOR_PRICE', { ...entities, max_counter_offers: 3 }, { productMatches: 1, sellingPrice: 45000 }).valid, false);
+});
