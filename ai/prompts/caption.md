@@ -5,12 +5,17 @@ rewrite tone only after code verifies that the price, quantity, and catalogue
 URL are unchanged. The winning templates below are the fallback whenever the
 model is unavailable.
 
-## Approved fallback
+## Final Day 4 winners and approved fallback
 
 - English: `☑ {name} — N{price}. Only {qty} available. Tap link to order: {catalog_url}`
 - Nigerian Pidgin: `☑ {name} — N{price}. {qty} remain. Tap link make you order: {catalog_url}`
 
-## Candidate variants for review
+The exact M5 templates above are the selected English and Nigerian Pidgin
+winners. The same strings are the deterministic fallback. Application code
+substitutes all four placeholders from the saved Backend record and verifies
+that any optional model rewrite preserves every numeric value and URL.
+
+## Archived candidate variants
 
 1. English: `{name} is available for N{price}. {qty} in stock. Order here: {catalog_url}`
    Pidgin: `{name} dey available for N{price}. {qty} remain. Order here: {catalog_url}`
@@ -19,5 +24,4 @@ model is unavailable.
 3. English: `Get {name} for N{price}. Only {qty} available: {catalog_url}`
    Pidgin: `Get {name} for N{price}. Na {qty} remain: {catalog_url}`
 
-Candidate wording is not production copy until Design and AI Track approve it.
-The approved fallback remains the exact M5 copy above.
+These alternatives were considered but are not production copy.

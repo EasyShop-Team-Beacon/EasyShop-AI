@@ -37,6 +37,17 @@ confirmation.
 | `HELP` | `Abeg help me`, `Wetin I fit do?`, `How I go use am?` |
 | `UNKNOWN` | Unclear phrases with no recoverable action, such as `Do that thing` |
 
+### Day 4 editor and confirmation examples
+
+| Intent | Example |
+| --- | --- |
+| `EDIT_PRODUCT` | `Abeg change the cost price of the blue slippers to 8k.` |
+| `EDIT_PRODUCT` | `Make red gown category be evening wear.` |
+| `ADD_STOCK` | `Add 7 more Ankara bags.` |
+| `ADD_STOCK` | `Put ten white shirts join stock.` |
+| `DENY` | `Na lie, no save am.` |
+| `CONFIRM` | `E correct, go ahead.` |
+
 ## Numbers and money
 
 | Phrase | Interpretation |
@@ -79,3 +90,7 @@ and any corrections in `../docs/pidgin-label-review.md`.
 The AI Track native Pidgin speaker read the six Day 3 additions (`PG-025`
 through `PG-030`) and all six Day 3 prompts aloud on 2026-10-23
 (Africa/Lagos). The tone was confirmed as natural and approved.
+
+The AI Track native Pidgin speaker read rows `PG-031` through `PG-036` aloud on
+2026-10-23 (Africa/Lagos). Their tone was confirmed as natural and the Day 4
+native-speaker review was approved.

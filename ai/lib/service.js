@@ -7,24 +7,38 @@ const { classifyWithProvider } = require('./nlu');
 const { transcribeVoiceNote } = require('./transcription');
 
 class EasyShopAiService {
-  constructor({ productsApi, classify = classifyWithProvider, transcribe = transcribeVoiceNote, nluLogger = () => {}, now }) {
+  constructor({ productsApi, classify = classifyWithProvider, transcribe = transcribeVoiceNote, answerInterruption = async ({ language }) => renderMessage('M17', {}, language), nluLogger = () => {}, now }) {
     this.classify = classify;
     this.transcribe = transcribe;
     this.nluLogger = nluLogger;
+    this.answerInterruption = answerInterruption;
     this.flow = new ListFlow({ productsApi, now });
     this.dedupe = new MessageDedupe();
   }
 
   async handleText({ messageId, sellerId, text, language = 'English', context = {} }) {
     if (this.dedupe.has(messageId)) return this.dedupe.get(messageId);
+    const pending = this.flow.getPending(sellerId);
+    if (pending?.awaitingCorrection && !/^\s*(?:yes|no|cancel|na so|e correct|no be so|e no correct)\b/i.test(text)) {
+      const correction = this.flow.applyCorrection(sellerId, text);
+      if (correction) return this.dedupe.remember(messageId, correction);
+    }
     const nlu = await this.classify(text, { context, logger: this.nluLogger });
     let result;
     if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent)) result = await this.flow.handle(sellerId, nlu.intent);
+    else if (this.flow.hasPending(sellerId) && !['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK'].includes(nlu.intent)) {
+      const answer = await this.answerInterruption({ nlu, text, language, context });
+      result = { saved: false, parked: true, message: `${answer} ${renderMessage('CONTINUE_PENDING', {}, language)}`, nlu };
+    }
     else if (nlu.action === 'REPEAT_REPHRASE_OR_TYPE') result = { saved: false, message: renderMessage('M18', {}, language), nlu };
     else if (nlu.action === 'CLARIFY_THEN_CONFIRM') result = { saved: false, message: 'Please clarify the product or missing detail first.', nlu };
     else if (nlu.validation && !nlu.validation.valid) result = { saved: false, message: this.validationMessage(nlu.validation.issues, nlu.entities, context), nlu };
     else if (nlu.intent === 'LIST_PRODUCT') {
-      result = { ...this.flow.propose(sellerId, nlu.entities, language, nlu.validation.issues), nlu, warnings: nlu.validation.issues };
+      result = { ...this.flow.propose(sellerId, nlu.entities, language, nlu.validation.issues, context), nlu, warnings: nlu.validation.issues };
+    } else if (nlu.intent === 'EDIT_PRODUCT') {
+      result = { ...this.flow.proposeEdit(sellerId, nlu.entities, language, context), nlu };
+    } else if (nlu.intent === 'ADD_STOCK') {
+      result = { ...this.flow.proposeAddStock(sellerId, nlu.entities, language, context), nlu };
     } else result = { saved: false, message: renderMessage('M17', {}, language), nlu };
     return this.dedupe.remember(messageId, result);
   }
@@ -40,6 +54,7 @@ class EasyShopAiService {
     if (issues.includes('product_not_found')) return `I cannot find ${entities.product_name ?? 'that product'}. Say 'list' to add it.`;
     if (issues.some((item) => item.includes('amount_missing') || item.startsWith('missing_'))) return 'Please provide the missing positive amount or listing detail.';
     if (issues.includes('quantity_exceeds_available_stock')) return `That quantity is above the available stock. You can add up to ${context.availableStock}.`;
+    if (issues.includes('floor_above_selling_price')) return `The selling price cannot be below the existing floor price of N${Number(context.existingFloorPrice).toLocaleString('en-NG')}. Please enter another amount.`;
     return 'Please correct the listing details before I save anything.';
   }
 }

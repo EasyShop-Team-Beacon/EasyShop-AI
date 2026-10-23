@@ -40,3 +40,46 @@ test('seller-facing warnings are emitted at the correct confirmation stage', asy
   const saved = await flow.handle('seller-warning', 'CONFIRM');
   assert.match(saved.messages.at(-1), /saved without a photo/i);
 });
+
+test('DENY accepts a correction, reads back again and still waits for Yes', async () => {
+  let calls = 0;
+  const flow = new ListFlow({ productsApi: { create: async (input) => { calls += 1; return { ...input, id: 'p1', name: input.product_name, catalog_url: 'https://shop.example/p/1' }; } } });
+  flow.propose('seller-correction', entities);
+  const denied = await flow.handle('seller-correction', 'DENY');
+  assert.match(denied.message, /Which detail is wrong/);
+  assert.equal(calls, 0);
+  const corrected = flow.applyCorrection('seller-correction', 'selling price is 50k');
+  assert.match(corrected.message, /50,000/);
+  assert.equal(calls, 0);
+  const saved = await flow.handle('seller-correction', 'CONFIRM');
+  assert.equal(saved.saved, true);
+  assert.equal(saved.product.selling_price_ngn, 50000);
+  assert.equal(calls, 1);
+});
+
+test('confirmed edits and stock additions use their dedicated API operations', async () => {
+  const calls = [];
+  const flow = new ListFlow({ productsApi: {
+    update: async (id, change) => { calls.push(['update', id, change]); return { id, ...change }; },
+    addStock: async (id, quantity) => { calls.push(['stock', id, quantity]); return { id, quantity }; },
+  } });
+  flow.proposeEdit('edit', { product_name: 'heels', field: 'selling_price', new_value: 50000 }, 'English', { productId: 'p1' });
+  assert.equal((await flow.handle('edit', 'CONFIRM')).saved, true);
+  flow.proposeAddStock('stock', { product_name: 'heels', quantity: 5 }, 'English', { productId: 'p1' });
+  assert.equal((await flow.handle('stock', 'CONFIRM')).saved, true);
+  assert.deepEqual(calls.map((item) => item[0]), ['update', 'stock']);
+});
+
+test('flyer failure retries once without rolling back the saved listing', async () => {
+  let attempts = 0;
+  const flow = new ListFlow({ productsApi: {
+    create: async (input) => ({ ...input, id: 'p1', name: input.product_name, catalog_url: 'https://shop.example/p/1' }),
+    createFlyer: async () => { attempts += 1; throw new Error('offline'); },
+  } });
+  flow.propose('flyer', entities, 'English', [], { photoUrls: [] });
+  const result = await flow.handle('flyer', 'CONFIRM');
+  assert.equal(result.saved, true);
+  assert.equal(attempts, 2);
+  assert.equal(result.flyer.status, 'pending');
+  assert.match(result.messages.join(' '), /flyer is delayed/i);
+});

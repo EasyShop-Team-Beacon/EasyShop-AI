@@ -20,6 +20,21 @@ test('extracts optional LIST category and description when supplied', () => {
   assert.equal(result.entities.description, 'office wear');
 });
 
+test('extracts the exact PRD listing example without an explicit list verb', () => {
+  const result = fallbackClassify('Designer heels, selling for 45k, cost 30k, I have 10 pairs', { photoProvided: true });
+  assert.equal(result.intent, 'LIST_PRODUCT');
+  assert.deepEqual(result.entities, { product_name: 'Designer heels', selling_price_ngn: 45000, cost_price_ngn: 30000, quantity: 10 });
+});
+
+test('extracts and validates Day 4 edit and stock fields', () => {
+  assert.deepEqual(fallbackClassify('Change the price of the heels to 50k.', { productMatches: 1 }).entities, { product_name: 'heels', field: 'selling_price', new_value: 50000 });
+  assert.deepEqual(fallbackClassify('Make the heels cost price 30k.', { productMatches: 1 }).entities, { product_name: 'heels', field: 'cost_price', new_value: 30000 });
+  assert.deepEqual(fallbackClassify('Add 5 more heels.', { productMatches: 1 }).entities, { product_name: 'heels', quantity: 5 });
+  const floorConflict = validateDay3('EDIT_PRODUCT', { product_name: 'heels', field: 'selling_price', new_value: 30000 }, { productMatches: 1, existingFloorPrice: 32000 });
+  assert.equal(floorConflict.valid, false);
+  assert.ok(floorConflict.issues.includes('floor_above_selling_price'));
+});
+
 test('enforces confidence branches without bypassing confirmation', () => {
   assert.equal(confidenceAction(0.9), 'READ_BACK_AND_CONFIRM');
   assert.equal(confidenceAction(0.7), 'CLARIFY_THEN_CONFIRM');
@@ -75,4 +90,16 @@ test('logs deterministic confirmations as NLU extractions', async () => {
   assert.equal(records.length, 1);
   assert.equal(records[0].event, 'nlu_extraction');
   assert.equal(records[0].confidence, 0.96);
+});
+
+test('provider UNKNOWN cannot invent entities or enter a confirmation branch', async () => {
+  const { classifyWithProvider } = require('./nlu');
+  const client = { chat: { completions: { create: async () => ({
+    choices: [{ message: { content: JSON.stringify({ intent: 'UNKNOWN', confidence: 0.99, entities: { product_name: 'invented' } }) } }],
+    usage: { total_tokens: 1 },
+  }) } } };
+  const result = await classifyWithProvider('Do that thing', { client });
+  assert.equal(result.intent, 'UNKNOWN');
+  assert.deepEqual(result.entities, {});
+  assert.equal(result.action, 'REPEAT_REPHRASE_OR_TYPE');
 });

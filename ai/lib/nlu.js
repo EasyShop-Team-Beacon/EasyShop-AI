@@ -17,9 +17,9 @@ function fallbackIntent(text) {
   if (/^(yes|correct|na so|e correct|go ahead)(\b|,)/i.test(value)) return ['CONFIRM', 0.96];
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
-  if (/\b(add|put)\b.*\b(?:stock|join)\b|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', 0.92];
+  if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', 0.92];
   if (/\b(change|rename|update|make)\b.*\b(?:price|name|description|category|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', 0.91];
-  if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
+  if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b|^[^,]+,\s*selling\s+for\s+.+\bcost\b.+\bi have\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
   if (/\bhow market be\b/i.test(value)) return ['DAILY_REPORT', 0.91];
   if (/\bi don sell\b/i.test(value)) return ['RECORD_SALE', 0.9];
   if (/\bdon pay\b/i.test(value)) return ['MARK_DEBT_PAID', 0.9];
@@ -46,13 +46,22 @@ function extractEntities(text, intent) {
   if (intent === 'EDIT_PRODUCT') {
     const rename = value.match(/rename\s+(.+?)\s+to\s+(.+?)[.]?$/i);
     if (rename) return { product_name: cleanName(rename[1]), field: 'name', new_value: cleanName(rename[2]) };
-    const price = value.match(/(?:change|make|update)\s+(?:the\s+)?(.+?)\s+(?:selling\s+)?price(?:\s+of\s+.+?)?\s+(?:to\s+)?(.+?)[.]?$/i)
+    const priceOf = value.match(/(?:change|update|set)\s+(?:the\s+)?(?:(selling|cost)\s+)?price\s+of\s+(.+?)\s+to\s+(.+?)[.]?$/i);
+    if (priceOf) return { product_name: cleanName(priceOf[2]), field: priceOf[1]?.toLowerCase() === 'cost' ? 'cost_price' : 'selling_price', new_value: parseMoney(priceOf[3]) };
+    const productField = value.match(/(?:change|make|update|set)\s+(?:the\s+)?(.+?)\s+(selling\s+price|cost\s+price|price|quantity|name|description|category)\s*(?:to|be|na)?\s*(.+?)[.]?$/i)
       ?? value.match(/(.+?),?\s*update am to\s+(.+?)[.]?$/i);
-    if (price) return { product_name: cleanName(price[1]), field: 'selling_price', new_value: parseMoney(price[2]) };
+    if (productField) {
+      const rawField = productField[2] && productField[3] ? productField[2].toLowerCase().replace(/\s+/g, '_') : 'selling_price';
+      const rawValue = productField[3] ?? productField[2];
+      const field = rawField === 'price' ? 'selling_price' : rawField;
+      const newValue = ['selling_price', 'cost_price'].includes(field) ? parseMoney(rawValue) : field === 'quantity' ? parseQuantity(rawValue) : cleanName(rawValue);
+      return { product_name: cleanName(productField[1]), field, new_value: newValue };
+    }
     return {};
   }
   if (intent === 'LIST_PRODUCT') {
-    const start = value.match(/(?:i wan list|list|put)\s+(?:this\s+|the\s+)?(.+?)(?=[:,]|\s+\d+\s+(?:pairs?|pieces?|packs?)|\s+ten\s+(?:pairs?|pieces?|packs?)|\s+selling|\s+sell am|$)/i);
+    const start = value.match(/(?:i wan list|list|put)\s+(?:this\s+|the\s+)?(.+?)(?=[:,]|\s+\d+\s+(?:pairs?|pieces?|packs?)|\s+ten\s+(?:pairs?|pieces?|packs?)|\s+selling|\s+sell am|$)/i)
+      ?? value.match(/^(.+?)(?=,\s*(?:selling|sell|cost))/i);
     const selling = value.match(/(?:selling(?:\s+price)?|sell am|sell)\s*(?:for|is|na)?\s*([^,.;]+)/i);
     const cost = value.match(/cost(?:\s+price)?\s*(?:is|na)?\s*([^,.;]+)/i);
     const quantityText = value.match(/(?:[:,]\s*|have\s+)(\d+|[a-z-]+)\s+(pairs?|pieces?|packs?|units?)/i);
@@ -82,6 +91,15 @@ function validateDay3(intent, entities, context = {}) {
   }
   if (['EDIT_PRODUCT', 'ADD_STOCK'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
   if (['EDIT_PRODUCT', 'ADD_STOCK'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
+  if (intent === 'EDIT_PRODUCT') {
+    for (const field of ['product_name', 'field', 'new_value']) if (entities[field] == null || entities[field] === '') issues.push(`missing_${field}`);
+    if (['selling_price', 'cost_price', 'quantity'].includes(entities.field) && Number(entities.new_value) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (entities.field === 'selling_price' && context.existingFloorPrice != null && Number(entities.new_value) < Number(context.existingFloorPrice)) issues.push('floor_above_selling_price');
+  }
+  if (intent === 'ADD_STOCK') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (Number(entities.quantity) <= 0 || entities.quantity == null) issues.push('quantity_missing_zero_or_negative');
+  }
   if (intent === 'ADD_STOCK' && context.availableStock != null && entities.quantity > context.availableStock) issues.push('quantity_exceeds_available_stock');
   return { valid: !issues.some((issue) => !issue.endsWith('_warning')), issues };
 }
@@ -117,6 +135,7 @@ function normalizeProviderResult(parsed) {
     if (['selling_price', 'cost_price'].includes(entities.field) && typeof entities.new_value === 'string') entities.new_value = parseMoney(entities.new_value);
     delete entities.selling_price_ngn;
   }
+  if (parsed.intent === 'UNKNOWN') return { ...parsed, confidence: Math.min(Number(parsed.confidence) || 0, 0.49), entities: {} };
   return { ...parsed, entities };
 }
 
@@ -153,14 +172,15 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. CONFIRM/DENY use boolean confirmation. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
         { role: 'user', content: text },
       ],
     }));
     const parsed = normalizeProviderResult(safeJson(response.choices[0]?.message?.content));
     if (!INTENTS.includes(parsed.intent) || !Number.isFinite(parsed.confidence)) throw new Error('Invalid NLU response');
-    const result = { intent: parsed.intent, confidence: parsed.confidence, entities: parsed.entities ?? {}, language: languageOf(text), source: 'provider', action: confidenceAction(parsed.confidence), validation: validateDay3(parsed.intent, parsed.entities ?? {}, context), usage: response.usage ?? null };
-    await logger({ event: 'nlu_extraction', model: MODEL_CONFIG.LLM_MODEL, source: result.source, latency_ms: Math.round(performance.now() - started), tokens: response.usage?.total_tokens ?? null, confidence: result.confidence, intent: result.intent });
+    const latencyMs = Math.round(performance.now() - started);
+    const result = { intent: parsed.intent, confidence: parsed.confidence, entities: parsed.entities ?? {}, language: languageOf(text), source: 'provider', action: confidenceAction(parsed.confidence), validation: validateDay3(parsed.intent, parsed.entities ?? {}, context), usage: response.usage ?? null, latency_ms: latencyMs };
+    await logger({ event: 'nlu_extraction', model: MODEL_CONFIG.LLM_MODEL, source: result.source, latency_ms: latencyMs, tokens: response.usage?.total_tokens ?? null, confidence: result.confidence, intent: result.intent });
     return result;
   } catch (error) {
     if (!MODEL_CONFIG.FALLBACK_ENABLED) throw error;

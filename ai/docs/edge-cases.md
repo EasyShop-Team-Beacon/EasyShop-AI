@@ -1,7 +1,7 @@
 # AI edge-case checklist
 
-`Tested?` names the automated evidence completed for the Day 3 rows. Rows owned
-by later flows remain empty.
+`Tested?` names the automated evidence completed for the Days 3–4 window. Rows
+owned by later flows remain empty.
 
 | Situation | Expected behaviour | Owner | Tested? |
 | --- | --- | --- | --- |
@@ -13,8 +13,8 @@ by later flows remain empty.
 | Quantity exceeds available stock | Block the action and report the available quantity. | Backend | Automated seller-message test includes the maximum |
 | Amount missing, zero, or negative | Ask for a positive amount; do not continue to confirmation. | AI/ML | Automated validation test |
 | Cost price higher than selling price on a listing | Warn the seller and ask them to correct or explicitly review the values before confirmation. | Backend | Automated seller-visible warning test |
-| Floor price above selling price | Reject the floor price and ask for a value at or below the selling price. | Backend |  |
-| "Yes" with nothing pending, or a stale state | Do not save anything; tell the seller there is no current item to confirm. | Backend | Automated state test |
+| Floor price above selling price | Reject the floor price and ask for a value at or below the selling price. | Backend | Automated edit validation and seller-message test |
+| "Yes" with nothing pending, or a stale state | Do not save anything; distinguish nothing pending from an expired request and never save. | Backend | Automated empty and 30-minute-expiry state tests |
 | Voice note longer than 60 seconds | Block model submission and ask for a voice note of 60 seconds or less, or typed text. | Backend | Automated transcription test |
 | Photo missing on listing | Save only after confirmation and warn that a photo helps sales. | Backend | Automated post-save seller-warning test |
 | Payment fails | Keep the order unpaid and provide a safe retry path; never mark payment successful. | Backend |  |
@@ -42,3 +42,6 @@ by later flows remain empty.
 | Wrong delivery code | Block action |
 | Reservation expired before payment | Block action |
 | Buyer message about anything but the negotiation | Fall back to an approved template |
+
+The Days 3–4 rows are exercised by the unit/service suite. Payment, delivery,
+reservation and buyer-negotiation rows intentionally remain for later windows.

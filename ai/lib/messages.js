@@ -13,6 +13,13 @@ const COPY = Object.freeze({
     EXPIRED_CONFIRM: 'That request expired. Please send it again.',
     COST_WARNING: 'Warning: cost is more than the selling price. Please check it carefully before you confirm.',
     PHOTO_WARNING: 'Your listing was saved without a photo. Adding a photo can help it sell.',
+    CORRECTION_QUESTION: 'Which detail is wrong: name, selling price, cost price or quantity?',
+    CANCELLED: 'Cancelled.',
+    CONTINUE_PENDING: 'Your earlier request is still waiting. Would you like to continue?',
+    FLYER_READY: 'Your flyer is ready: {flyer_url}',
+    FLYER_PENDING: 'Your listing is saved. The flyer is delayed and will follow shortly.',
+    EDIT_SAVED: 'Done. {name} was updated.',
+    STOCK_SAVED: 'Done. Added {qty} to {name} stock.',
   }),
   pg: Object.freeze({
     M17: 'I no understand that one. Abeg tell me wetin you want do.',
@@ -22,6 +29,13 @@ const COPY = Object.freeze({
     EXPIRED_CONFIRM: 'That request don expire. Abeg send am again.',
     COST_WARNING: 'Warning: cost pass selling price. Abeg check am well before you confirm.',
     PHOTO_WARNING: 'Your listing save without photo. Photo fit help am sell better.',
+    CORRECTION_QUESTION: 'Which detail no correct: name, selling price, cost price or quantity?',
+    CANCELLED: 'I don cancel am.',
+    CONTINUE_PENDING: 'Your former request still dey wait. You want continue?',
+    FLYER_READY: 'Your flyer don ready: {flyer_url}',
+    FLYER_PENDING: 'Your listing don save. Flyer delay small and e go follow.',
+    EDIT_SAVED: 'Done. I don update {name}.',
+    STOCK_SAVED: 'Done. I add {qty} join {name} stock.',
   }),
 });
 
@@ -47,6 +61,12 @@ function renderMessage(code, data = {}, language = 'English') {
     M5: key === 'pg'
       ? '☑ {name} — N{price}. {qty} remain. Tap link make you order: {catalog_url}'
       : '☑ {name} — N{price}. Only {qty} available. Tap link to order: {catalog_url}',
+    EDIT_READBACK: key === 'pg'
+      ? 'I hear: change {name} {field} to {new_value}. E correct? Reply Yes or No.'
+      : 'I heard: change {name} {field} to {new_value}. Correct? Reply Yes or No.',
+    STOCK_READBACK: key === 'pg'
+      ? 'I hear: add {qty} join {name} stock. E correct? Reply Yes or No.'
+      : 'I heard: add {qty} to {name} stock. Correct? Reply Yes or No.',
     ...COPY[key],
   };
   const template = templates[code];

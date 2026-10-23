@@ -97,3 +97,75 @@ test('model failure still answers through rule-based fallback', async () => {
   assert.ok(result.message);
   assert.equal(result.nlu.source, 'rule-based');
 });
+
+test('exact PRD example with three photos saves, processes photos and returns flyer plus data-safe caption', async () => {
+  const calls = [];
+  const productsApi = {
+    create: async (item) => { calls.push(['create', item]); return { ...item, id: 'p1', name: item.product_name, catalog_url: 'https://shop.example/p/1' }; },
+    addPhotos: async (id, urls) => { calls.push(['photos', id, urls]); return { processed: true, count: urls.length }; },
+    createFlyer: async (id) => { calls.push(['flyer', id]); return { url: 'https://shop.example/f/1.webp' }; },
+  };
+  const { instance } = service({ productsApi, transcribe: async () => ({ ok: true, transcript: 'Designer heels, selling for 45k, cost 30k, I have 10 pairs' }) });
+  const proposal = await instance.handleVoice({ messageId: 'd1', sellerId: 'designer', filePath: 'designer.ogg', durationSeconds: 5, context: { photoProvided: true, photoUrls: ['media://1', 'media://2', 'media://3'] } });
+  assert.match(proposal.message, /Designer heels.*45,000.*30,000.*10/);
+  assert.equal(calls.length, 0);
+  const result = await instance.handleText({ messageId: 'd2', sellerId: 'designer', text: 'Yes' });
+  assert.equal(result.saved, true);
+  assert.deepEqual(calls.map((item) => item[0]), ['create', 'photos', 'flyer']);
+  assert.equal(result.photos.count, 3);
+  assert.match(result.messages.join(' '), /45,000.*10.*https:\/\/shop\.example\/p\/1/);
+  assert.match(result.messages.join(' '), /https:\/\/shop\.example\/f\/1\.webp/);
+  assert.deepEqual(Object.keys(calls[0][1]).sort(), ['cost_price_ngn', 'product_name', 'quantity', 'selling_price_ngn']);
+});
+
+test('EDIT_PRODUCT and ADD_STOCK read back and mutate only after Yes', async () => {
+  const calls = [];
+  const productsApi = {
+    update: async (id, change) => { calls.push(['update', id, change]); return { id, ...change }; },
+    addStock: async (id, quantity) => { calls.push(['stock', id, quantity]); return { id, quantity }; },
+  };
+  const { instance } = service({ productsApi });
+  const edit = await instance.handleText({ messageId: 'e1', sellerId: 'editor', text: 'Change the price of the heels to 50k.', context: { productMatches: 1, productId: 'p1', existingFloorPrice: 30000 } });
+  assert.match(edit.message, /Correct\? Reply Yes or No/);
+  assert.equal(calls.length, 0);
+  await instance.handleText({ messageId: 'e2', sellerId: 'editor', text: 'Yes' });
+  const stock = await instance.handleText({ messageId: 'a1', sellerId: 'stock-editor', text: 'Add 5 more heels.', context: { productMatches: 1, productId: 'p1' } });
+  assert.match(stock.message, /add 5 to heels stock/i);
+  assert.equal(calls.length, 1);
+  await instance.handleText({ messageId: 'a2', sellerId: 'stock-editor', text: 'Yes' });
+  assert.deepEqual(calls.map((item) => item[0]), ['update', 'stock']);
+});
+
+test('mid-flow interruption is answered while the pending confirmation is preserved', async () => {
+  const { instance, saves } = service({
+    classify: async (text, input) => text.includes('stock level')
+      ? { intent: 'STOCK_QUERY', confidence: 0.95, entities: {}, action: 'READ_BACK_AND_CONFIRM', validation: { valid: true, issues: [] } }
+      : fallbackClassify(text, input.context),
+    answerInterruption: async () => 'You have 12 units left.',
+  });
+  await instance.handleText({ messageId: 'i1', sellerId: 'interrupt', text: 'List heels, 2 pairs, selling 45k, cost 30k.', context: { photoProvided: true } });
+  const interruption = await instance.handleText({ messageId: 'i2', sellerId: 'interrupt', text: 'What is my stock level?' });
+  assert.equal(interruption.parked, true);
+  assert.match(interruption.message, /12 units.*still waiting/);
+  const saved = await instance.handleText({ messageId: 'i3', sellerId: 'interrupt', text: 'Yes' });
+  assert.equal(saved.saved, true);
+  assert.equal(saves(), 1);
+});
+
+test('combined transcription and model outage still sends an approved fallback response', async () => {
+  const { instance } = service({
+    transcribe: async () => ({ ok: false, code: 'TRANSCRIPTION_FAILED', message: 'I could not hear that clearly. Please send the voice note again or type your message.' }),
+    classify: async () => { throw new Error('model provider unavailable'); },
+  });
+  const result = await instance.handleVoice({ messageId: 'down1', sellerId: 'down', filePath: 'bad.ogg', durationSeconds: 4 });
+  assert.equal(result.ok, false);
+  assert.match(result.message, /send the voice note again or type/i);
+});
+
+test('floor conflict blocks an edit before confirmation', async () => {
+  const { instance, saves } = service();
+  const result = await instance.handleText({ messageId: 'floor1', sellerId: 'floor', text: 'Change the price of the heels to 30k.', context: { productMatches: 1, productId: 'p1', existingFloorPrice: 32000 } });
+  assert.equal(result.saved, false);
+  assert.match(result.message, /cannot be below.*32,000/i);
+  assert.equal(saves(), 0);
+});
