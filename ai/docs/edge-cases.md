@@ -26,6 +26,12 @@ owned by later flows remain empty.
 | Buyer message contains multiple amounts | Return the first clearly attached offer or `unknown` when ambiguous; `30k or 32k` is unknown. | AI/ML | Automated buyer interpreter test |
 | Buyer code-switches mid-message | Interpret the offer/acceptance without changing stated amount. | AI/ML | Automated buyer interpreter test |
 | Buyer acceptance without pending counter | Return `accept`; Backend handles the nothing-pending state. | AI/ML + Backend | Interpreter tested; Backend integration pending |
+| Buyer gives a range | Return the lower bound when the range is explicit; `between 30 and 32k` becomes N30,000. | AI/ML | Automated interpreter and golden-set test |
+| Buyer makes a conditional offer | Return the stated amount; Backend handles the non-price condition separately. | AI/ML + Backend | Automated interpreter test; Backend handling pending |
+| Buyer uses sarcasm or refusal | Return `unknown`; never treat `30k? Never` as an offer. | AI/ML | Automated interpreter test |
+| Buyer says `maybe` | Return `unknown`, not acceptance. | AI/ML | Automated prompt/interpreter test |
+| Floor equals selling price | Return the stated floor and persist `negotiation_enabled:false` only after confirmation. | AI/ML + Backend | Automated validation/flow test; live Backend pending |
+| Maximum counters outside 1–2 | Reject and ask again; do not create a pending save. | AI/ML | Automated validation test |
 
 ## Failure-mode map
 
@@ -52,6 +58,12 @@ owned by later flows remain empty.
 | Buyer message contains multiple amounts | Ask/hand over when ambiguous |
 | Buyer code-switches mid-message | Interpret normally |
 | Buyer acceptance without pending counter | Backend blocks acceptance with no pending state |
+| Buyer gives a range | Interpret the explicit lower bound |
+| Buyer makes a conditional offer | Interpret amount only; Backend owns conditions |
+| Buyer uses sarcasm or refusal | Return unknown |
+| Buyer says `maybe` | Return unknown |
+| Floor equals selling price | Disable negotiation after seller confirmation |
+| Maximum counters outside 1–2 | Block action and ask again |
 
 The Days 3–5 AI-owned rows are exercised by the unit/service/security suite.
 Payment, delivery, reservation, and live bargain-session behaviour remain

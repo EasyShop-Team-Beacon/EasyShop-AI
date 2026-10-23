@@ -12,6 +12,7 @@ const GOLDEN_SET_FILES = Object.freeze([
 ]);
 const ENTITY_TYPES = Object.freeze(['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity', 'field', 'new_value', 'amount_ngn']);
 const RUN_1 = Object.freeze({ overall: 0.985, english: 0.972, pidgin: 1, entityF1: 0.945, endToEnd: 0.842 });
+const RUN_2 = Object.freeze({ overall: 1, english: 1, pidgin: 1, entityF1: 0.957, endToEnd: 0.88 });
 
 function parseCsv(csvText) {
   const rows = [];
@@ -95,7 +96,7 @@ function expectedAction(example) {
 function evaluate(examples, predictions) {
   const english = examples.filter((item) => item.language === 'English');
   const pidgin = examples.filter((item) => item.language !== 'English');
-  const scoped = examples.filter((item) => DAY3_INTENTS.has(item.intent));
+  const scoped = examples.filter((item) => DAY3_INTENTS.has(item.intent) || item.intent === 'BUYER_OFFER');
   const perEntity = Object.fromEntries(ENTITY_TYPES.map((type) => [type, entityCounts(scoped, predictions, new Set([type]))]));
   const succeeds = (item) => {
     const prediction = predictions.get(item.id);
@@ -113,6 +114,7 @@ function evaluate(examples, predictions) {
   }));
   const offerExamples = buyerExamples.filter((item) => item.intent === 'BUYER_OFFER');
   const amountAccuracy = offerExamples.filter((item) => predictions.get(item.id)?.entities?.amount_ngn === item.entities.amount_ngn).length / (offerExamples.length || 1);
+  const buyerSuccess = buyerExamples.filter(succeeds).length / (buyerExamples.length || 1);
   return {
     overall: calculateIntentAccuracy(examples, predictions),
     english: calculateIntentAccuracy(english, predictions),
@@ -123,6 +125,7 @@ function evaluate(examples, predictions) {
     listEndToEnd: listSuccess,
     buyerByType,
     buyerAmountAccuracy: amountAccuracy,
+    buyerEndToEnd: buyerSuccess,
   };
 }
 
@@ -172,7 +175,7 @@ function renderBuyerReport(examples, predictions, metrics, mode, runNumber, allC
     `**Configured fallback model:** ${MODEL_CONFIG.LLM_MODEL_FALLBACK}`,
     `**Buyer examples evaluated:** ${examples.length}`,
     `**Combined golden-set count:** ${allCount}`,
-    `**Sources:** rule-first ${sourceCounts['rule-based'] ?? 0}; provider ${sourceCounts.provider ?? 0}`,
+    `**Sources:** rule-first ${sourceCounts['rule-based'] ?? 0}; provider ${sourceCounts.provider ?? 0}; provider fallback ${sourceCounts['rule-based-fallback'] ?? 0}`,
     `**Provider tokens:** ${tokens}`, '',
     '## Results', '',
     '| Metric | Result |', '| --- | ---: |',
@@ -185,7 +188,7 @@ function renderBuyerReport(examples, predictions, metrics, mode, runNumber, allC
     `| Offer amount accuracy | ${percent(metrics.buyerAmountAccuracy)} |`, '',
     '## Latency and quota', '',
     `- Buyer interpretation p95: ${p95(latencies) ?? 0} ms; NFR target is under 5,000 ms.`,
-    `- Provider calls: ${sourceCounts.provider ?? 0}; provider tokens: ${tokens}; no 429 observed in this run.`,
+    `- Successful provider calls: ${sourceCounts.provider ?? 0}; provider tokens: ${tokens}; provider fallbacks: ${sourceCounts['rule-based-fallback'] ?? 0}.`,
     '- Rule-first outputs are production runtime outputs, not mocked predictions. Provider fallback is reserved for unclear messages.', '',
     '## Confusion matrix', '',
     '| Expected → predicted | Count |', '| --- | ---: |',
@@ -227,7 +230,7 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
     `**Configured instruction model:** ${MODEL_CONFIG.LLM_MODEL}`,
     `**Configured fallback model:** ${MODEL_CONFIG.LLM_MODEL_FALLBACK}`,
     `**Examples:** ${examples.length}`,
-    `**Prediction sources:** provider ${sourceCounts.provider ?? 0}; deterministic rule route ${sourceCounts['rule-based-deterministic'] ?? 0}; provider-error fallback ${sourceCounts['rule-based'] ?? 0}`,
+    `**Prediction sources:** provider ${sourceCounts.provider ?? 0}; deterministic seller route ${sourceCounts['rule-based-deterministic'] ?? 0}; buyer rule-first route ${sourceCounts['rule-based'] ?? 0}; provider fallback ${sourceCounts['rule-based-fallback'] ?? 0}`,
     `**Provider tokens:** ${totalTokens}`,
     '',
     '## Results',
@@ -237,13 +240,14 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
     `| Intent accuracy overall | ${percent(metrics.overall)} | >90% |`,
     `| Intent accuracy English | ${percent(metrics.english)} | — |`,
     `| Intent accuracy Pidgin | ${percent(metrics.pidgin)} | >80% |`,
-    `| Day 3–4 entity F1 | ${percent(metrics.entity.f1)} | Report result |`,
+    `| Priority + buyer-offer entity F1 | ${percent(metrics.entity.f1)} | Report result |`,
     `| LIST flow golden-set task success | ${percent(metrics.listEndToEnd)} | Day 4 checkpoint |`,
     `| Day 3–4 end-to-end task success | ${percent(metrics.endToEnd)} | Report result |`,
     `| BUYER_OFFER accuracy | ${percent(metrics.buyerByType.BUYER_OFFER)} | Report result |`,
     `| BUYER_ACCEPT accuracy | ${percent(metrics.buyerByType.BUYER_ACCEPT)} | Report result |`,
     `| BUYER_UNKNOWN accuracy | ${percent(metrics.buyerByType.BUYER_UNKNOWN)} | Report result |`,
     `| Buyer offer amount accuracy | ${percent(metrics.buyerAmountAccuracy)} | Report result |`,
+    `| SELL AI-half end-to-end success | ${percent(metrics.buyerEndToEnd)} | 100% worked cases |`,
     '',
     '## Entity precision, recall and F1',
     '',
@@ -251,24 +255,24 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
     '| --- | ---: | ---: | ---: |',
     ...ENTITY_TYPES.map((type) => `| ${type} | ${percent(metrics.perEntity[type].precision)} | ${percent(metrics.perEntity[type].recall)} | ${percent(metrics.perEntity[type].f1)} |`),
     '',
-    '## Comparison with run 1',
+    `## Comparison with run ${runNumber === 3 ? 2 : 1}`,
     '',
-    '| Metric | Run 1 | Run 2 | Change |',
+    `| Metric | Run ${runNumber === 3 ? 2 : 1} | Run ${runNumber} | Change |`,
     '| --- | ---: | ---: | ---: |',
-    `| Intent accuracy overall | ${percent(RUN_1.overall)} | ${percent(metrics.overall)} | ${percent(metrics.overall - RUN_1.overall)} |`,
-    `| Intent accuracy English | ${percent(RUN_1.english)} | ${percent(metrics.english)} | ${percent(metrics.english - RUN_1.english)} |`,
-    `| Intent accuracy Pidgin | ${percent(RUN_1.pidgin)} | ${percent(metrics.pidgin)} | ${percent(metrics.pidgin - RUN_1.pidgin)} |`,
-    `| Entity F1 | ${percent(RUN_1.entityF1)} | ${percent(metrics.entity.f1)} | ${percent(metrics.entity.f1 - RUN_1.entityF1)} |`,
-    `| End-to-end task success | ${percent(RUN_1.endToEnd)} | ${percent(metrics.endToEnd)} | ${percent(metrics.endToEnd - RUN_1.endToEnd)} |`,
+    `| Intent accuracy overall | ${percent((runNumber === 3 ? RUN_2 : RUN_1).overall)} | ${percent(metrics.overall)} | ${percent(metrics.overall - (runNumber === 3 ? RUN_2 : RUN_1).overall)} |`,
+    `| Intent accuracy English | ${percent((runNumber === 3 ? RUN_2 : RUN_1).english)} | ${percent(metrics.english)} | ${percent(metrics.english - (runNumber === 3 ? RUN_2 : RUN_1).english)} |`,
+    `| Intent accuracy Pidgin | ${percent((runNumber === 3 ? RUN_2 : RUN_1).pidgin)} | ${percent(metrics.pidgin)} | ${percent(metrics.pidgin - (runNumber === 3 ? RUN_2 : RUN_1).pidgin)} |`,
+    `| Entity F1 | ${percent((runNumber === 3 ? RUN_2 : RUN_1).entityF1)} | ${percent(metrics.entity.f1)} | ${percent(metrics.entity.f1 - (runNumber === 3 ? RUN_2 : RUN_1).entityF1)} |`,
+    `| End-to-end task success | ${percent((runNumber === 3 ? RUN_2 : RUN_1).endToEnd)} | ${percent(metrics.endToEnd)} | ${percent(metrics.endToEnd - (runNumber === 3 ? RUN_2 : RUN_1).endToEnd)} |`,
     '',
-    'Run 2 changes: six structurally validated labels were added for EDIT_PRODUCT, ADD_STOCK, DENY and CONFIRM; their native-speaker gate was approved on 2026-10-23 (Africa/Lagos). Editor extraction, correction handling, validation, interruptions, fallback rules and the complete LIST orchestration were hardened.',
+    runNumber === 3 ? 'Run 3 changes: buyer ranges, conditional offers, refusals, questions, added acceptance forms, floor/counter boundaries, 12 reviewed-candidate buyer rows, floor security, and the five PRD 17.8 worked cases were added.' : 'Run 2 changes: editor extraction, correction handling, validation, interruptions, fallback rules and the complete LIST orchestration were hardened.',
     '',
     '## Latency and voice evidence',
     '',
     `- Provider text-classification p95: ${p95(providerLatencies) == null ? 'not measured in rule-only mode' : `${p95(providerLatencies)} ms`} (NFR target: under 5,000 ms for 95% of text replies).`,
     `- Observed primary instruction-model peak: ${peakPrimaryTpm} tokens in a rolling 60-second window.`,
-    '- Observed provider fallback-model usage: 0 requests and 0 tokens; rule-based fallback handled provider failures.',
-    '- The labelled voice smoke sample is reported separately in the quota log. A single sample can confirm the path, but is not a statistically sufficient voice-transcription accuracy benchmark.',
+    `- Observed provider fallback-model usage: 0 requests and 0 tokens; rule-based fallback handled ${sourceCounts['rule-based-fallback'] ?? 0} provider failures.`,
+    '- Voice evidence: the labelled smoke sample was exact and the 30-second latency test passed, but one labelled sample is insufficient to substantiate the >85% transcription-accuracy target.',
     '',
     '## Failure analysis',
     '',
@@ -299,9 +303,9 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
   return lines.join('\n');
 }
 
-async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'rule-based', delayMs = Number(process.env.EVALUATION_DELAY_MS ?? 9000), runNumber = 1 } = {}) {
+async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'rule-based', delayMs = Number(process.env.EVALUATION_DELAY_MS ?? 11000), runNumber = 1, buyerOnly = false } = {}) {
   const allExamples = loadGoldenSet();
-  const examples = runNumber === 3 ? allExamples.filter((item) => item.intent.startsWith('BUYER_')) : allExamples;
+  const examples = buyerOnly ? allExamples.filter((item) => item.intent.startsWith('BUYER_')) : allExamples;
   const predictions = new Map();
   for (let index = 0; index < examples.length; index += 1) {
     const example = examples[index];
@@ -312,11 +316,12 @@ async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'r
       prediction = { ...raw, intent: raw.type === 'offer' ? 'BUYER_OFFER' : raw.type === 'accept' ? 'BUYER_ACCEPT' : 'BUYER_UNKNOWN', entities: raw.type === 'offer' ? { amount_ngn: raw.amount_ngn } : {}, action: confidenceAction(raw.confidence) };
     } else prediction = mode === 'provider' ? await classifyWithProvider(example.text) : fallbackClassify(example.text);
     predictions.set(example.id, { ...prediction, evaluated_at_ms: Date.now() });
-    if (mode === 'provider' && prediction.source === 'provider' && index < examples.length - 1) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    const providerWasAttempted = prediction.source === 'provider' || prediction.source === 'rule-based-fallback';
+    if (mode === 'provider' && providerWasAttempted && index < examples.length - 1) await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
   const metrics = evaluate(examples, predictions);
-  const reportPath = path.join(__dirname, 'docs', `evaluation-run-${runNumber}.md`);
-  fs.writeFileSync(reportPath, runNumber === 3 ? renderBuyerReport(examples, predictions, metrics, mode, runNumber, allExamples.length) : renderReport(examples, predictions, metrics, mode, runNumber));
+  const reportPath = path.join(__dirname, 'docs', buyerOnly ? `evaluation-run-${runNumber}-buyer-regression.md` : `evaluation-run-${runNumber}.md`);
+  fs.writeFileSync(reportPath, buyerOnly ? renderBuyerReport(examples, predictions, metrics, mode, runNumber, allExamples.length) : renderReport(examples, predictions, metrics, mode, runNumber));
   return { examples, predictions, metrics, mode, reportPath };
 }
 
@@ -324,16 +329,17 @@ async function main() {
   const runFlag = process.argv.indexOf('--run');
   const runNumber = runFlag >= 0 ? Number(process.argv[runFlag + 1]) : 1;
   if (!Number.isInteger(runNumber) || runNumber < 1) throw new Error('Use --run with a positive integer.');
-  const result = await runEvaluation({ runNumber });
+  const buyerOnly = process.argv.includes('--buyer-only');
+  const result = await runEvaluation({ runNumber, buyerOnly });
   console.table([
     { metric: 'Overall intent accuracy', result: percent(result.metrics.overall) },
     { metric: 'English intent accuracy', result: percent(result.metrics.english) },
     { metric: 'Pidgin intent accuracy', result: percent(result.metrics.pidgin) },
     { metric: 'Day 3–4 entity F1', result: percent(result.metrics.entity.f1) },
-    { metric: 'LIST flow task success', result: percent(result.metrics.listEndToEnd) },
+    { metric: buyerOnly ? 'Buyer amount accuracy' : 'LIST flow task success', result: percent(buyerOnly ? result.metrics.buyerAmountAccuracy : result.metrics.listEndToEnd) },
     { metric: 'End-to-end task success', result: percent(result.metrics.endToEnd) },
   ]);
-  console.log(`[intent-harness] mode=${result.mode} loaded_examples=${result.examples.length} report=${result.reportPath}`);
+  console.log(`[intent-harness] mode=${result.mode} scope=${buyerOnly ? 'buyer' : 'combined'} loaded_examples=${result.examples.length} report=${result.reportPath}`);
 }
 
 if (require.main === module && !process.env.NODE_TEST_CONTEXT) main().catch((error) => { console.error(error.message); process.exitCode = 1; });

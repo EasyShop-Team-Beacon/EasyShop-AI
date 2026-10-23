@@ -26,6 +26,15 @@ test('returns unknown for questions and ambiguous multiple amounts', () => {
   assert.equal(interpretBuyerMessage('30k or 32k').type, 'unknown');
 });
 
+test('hardens ranges, conditional offers, refusals and new acceptance forms', () => {
+  assert.deepEqual(interpretBuyerMessage('Between 30 and 32k'), { type: 'offer', amount_ngn: 30000, confidence: 0.9, source: 'rule-based' });
+  assert.equal(interpretBuyerMessage("I'll pay 30k if you deliver").amount_ngn, 30000);
+  assert.equal(interpretBuyerMessage('30k? Never').type, 'unknown');
+  assert.equal(interpretBuyerMessage('30k? Never o').type, 'unknown');
+  assert.equal(interpretBuyerMessage('Is this still available?').type, 'unknown');
+  for (const message of ['sold', 'no wahala', 'Ok, na so']) assert.equal(interpretBuyerMessage(message).type, 'accept', message);
+});
+
 test('sanitises confused provider output to the public contract', () => {
   assert.deepEqual(sanitizeBuyerResult({ type: 'offer', amount_ngn: 30000, floor_price: 25000, counter: 29000 }), { type: 'offer', amount_ngn: 30000 });
   assert.deepEqual(sanitizeBuyerResult({ type: 'counter', floor_price: 25000 }), { type: 'unknown', reason: 'off-topic' });

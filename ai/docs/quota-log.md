@@ -21,6 +21,12 @@ remaining headroom is 20% or lower.
 | 2026-10-23 | Final token-window-measured evaluation | Instruction | 62 provider calls; 10 deterministic routes | 50,339 total | 0 | Peak 18,484 tokens/60 s exceeded documented 8,000; future pacing raised to 9 s | **Yes** |
 | 2026-10-23 | Day 5 buyer evaluation run 3 | Instruction + rules | 4 provider calls; 20 rule-first routes | 1,964 total | 0 | No 429; small addition to known daily usage | No |
 | 2026-10-23 | Final Day 5 prompt audit | Instruction + rules | 6 provider calls; 6 rule-first routes | 4,293 total | 0 | 12/12 passed; no 429 | No |
+| 2026-10-23 | Day 6 prompt audit | Instruction + rules | 13 provider calls; 10 rule-first routes | 8,211 total | 0 | 23/23 passed; no provider fallback | No |
+| 2026-10-23 | Day 6 evaluation attempt before network diagnosis | Instruction + rules | 37 successful provider calls | 30,921 total | 0 | Partial evidence only; later calls fell back after the local network became unavailable | **Yes** |
+| 2026-10-24 | Day 6 live connection recheck | Instruction | 2 attempts: one successful classification and one intentional malformed request | 196 on the successful request | 0 | Text provider reachable; malformed request correctly returned 400 | No |
+| 2026-10-24 | Day 6 live connection recheck | Speech-to-text | 1 | n.a. | 2.8955 | Exact labelled transcript; provider reachable | No |
+| 2026-10-24 | Final combined evaluation run 3 | Instruction + rules | 70 provider calls; 38 local routes | 59,535 total | 0 | Peak 5,848 tokens/minute; 0 provider fallbacks | No |
+| 2026-10-24 | Post-fix buyer regression | Instruction + rules | 6 provider calls; 30 rule-first routes | 2,635 total | 0 | 36/36 passed; p95 1,317 ms; 0 provider fallbacks | No |
 
 Earlier development and prompt-test calls on the same date predate complete
 token aggregation. Treat the console as the authority for account-wide daily

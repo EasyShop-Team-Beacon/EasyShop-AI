@@ -33,10 +33,10 @@
 | CANCEL | 1 | 1 | 2 |
 | HELP | 1 | 1 | 2 |
 | UNKNOWN | 2 | 1 | 3 |
-| BUYER_OFFER | 7 | 7 | 14 |
-| BUYER_ACCEPT | 3 | 3 | 6 |
-| BUYER_UNKNOWN | 2 | 2 | 4 |
-| **Total** | **48** | **48** | **96** |
+| BUYER_OFFER | 9 | 9 | 18 |
+| BUYER_ACCEPT | 5 | 5 | 10 |
+| BUYER_UNKNOWN | 4 | 4 | 8 |
+| **Total** | **54** | **54** | **108** |
 
 Every PRD 17.2 intent has at least two labelled examples across the combined
 set. The original 60-message baseline, six Day 3 additions, and six Day 4
@@ -44,6 +44,7 @@ additions are structurally validated. The Day 3 additions and Day 4 rows
 `PG-031` through `PG-036` passed native-speaker read-aloud review on 2026-10-23
 (Africa/Lagos).
 
-The Day 5 buyer slice adds 24 messages and brings the set to 96, four short of
-the PRD 17.12 target of 100+. The 12 new Pidgin rows passed the Day 5
-native-speaker read-aloud gate on 2026-10-23 (Africa/Lagos).
+The Day 6 buyer slice adds 12 messages and brings the set to 108, above the PRD
+17.12 target of 100+. English and Pidgin buyer coverage are both 18 messages.
+The six new Day 6 Pidgin rows and `EN-BUY-018` passed native-speaker read-aloud
+review on 2026-10-24 (Africa/Lagos).

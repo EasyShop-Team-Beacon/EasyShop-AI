@@ -85,7 +85,7 @@ test('falls back when provider is unavailable', async () => {
   const { classifyWithProvider } = require('./nlu');
   const client = { chat: { completions: { create: async () => { const error = new Error('offline'); error.status = 503; throw error; } } } };
   const result = await classifyWithProvider('I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', { client, context: { photoProvided: true } });
-  assert.equal(result.source, 'rule-based');
+  assert.equal(result.source, 'rule-based-fallback');
   assert.equal(result.intent, 'LIST_PRODUCT');
 });
 
@@ -101,7 +101,7 @@ test('retries 429 responses and then falls back without dropping the message', a
   } } } };
   const result = await classifyWithProvider('I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', { client, context: { photoProvided: true } });
   assert.equal(attempts, 3);
-  assert.equal(result.source, 'rule-based');
+  assert.equal(result.source, 'rule-based-fallback');
   assert.equal(result.intent, 'LIST_PRODUCT');
 });
 
@@ -144,4 +144,12 @@ test('floor equal to selling price disables negotiation and max counters are 1-2
   assert.equal(validateDay3('SET_FLOOR_PRICE', entities, { productMatches: 1, sellingPrice: 45000 }).valid, true);
   assert.equal(entities.negotiation_enabled, false);
   assert.equal(validateDay3('SET_FLOOR_PRICE', { ...entities, max_counter_offers: 3 }, { productMatches: 1, sellingPrice: 45000 }).valid, false);
+});
+
+test('hardens Pidgin floor words and rejects three counters', () => {
+  const words = fallbackClassify('My last price for the bag na thirty-two thousand', { productMatches: 1, sellingPrice: 45000 });
+  assert.equal(words.entities.floor_price_ngn, 32000);
+  const counters = fallbackClassify('My last price for the bag na 30k. Three counters', { productMatches: 1, sellingPrice: 45000 });
+  assert.equal(counters.entities.max_counter_offers, 3);
+  assert.ok(counters.validation.issues.includes('max_counter_offers_out_of_range'));
 });

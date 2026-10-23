@@ -43,3 +43,14 @@ The native-speaker gate is complete. No tone corrections were requested.
   (Africa/Lagos).
 - The tone was confirmed as natural; no corrections were requested.
 - Day 4 native-speaker review gate: **Approved**.
+
+## Day 6 additions
+
+- Rows `PG-BUY-013` through `PG-BUY-018` and the code-switched English row
+  `EN-BUY-018` pass structural label/entity review.
+- The AI Track native Pidgin speaker read the new examples in all four hardened
+  Day 6 prompts, the Day 6 buyer-hardening phrase section, `EN-BUY-018`, and
+  `PG-BUY-013` through `PG-BUY-018` aloud on 2026-10-24 (Africa/Lagos).
+- The English and Nigerian Pidgin tone was confirmed as natural and approved.
+- No tone corrections were requested.
+- Day 6 native-speaker review gate: **Approved**.

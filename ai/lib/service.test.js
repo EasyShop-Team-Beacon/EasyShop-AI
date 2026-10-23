@@ -114,7 +114,7 @@ test('model failure still answers through rule-based fallback', async () => {
   } });
   const result = await instance.handleText({ messageId: 'f1', sellerId: 's', text: 'I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', context: { photoProvided: true } });
   assert.ok(result.message);
-  assert.equal(result.nlu.source, 'rule-based');
+  assert.equal(result.nlu.source, 'rule-based-fallback');
 });
 
 test('exact PRD example with three photos saves, processes photos and returns flyer plus data-safe caption', async () => {
@@ -220,4 +220,19 @@ test('SET_FLOOR_PRICE completes extract, validate, read-back and save-on-Yes thr
   const saved = await instance.handleText({ messageId: 'floor-service-2', sellerId: 'floor-service', text: 'Yes' });
   assert.equal(saved.saved, true);
   assert.deepEqual(updates[0], ['p1', { floor_price_ngn: 32000, negotiation_enabled: true, max_counter_offers: 1 }]);
+});
+
+test('floor equality disables negotiation while invalid counter limits never enter confirmation', async () => {
+  const updates = [];
+  const { instance } = service({ productsApi: {
+    create: async () => { throw new Error('not used'); },
+    update: async (id, change) => { updates.push([id, change]); return { id, ...change }; },
+  } });
+  const equal = await instance.handleText({ messageId: 'floor-equal-1', sellerId: 'floor-equal', text: 'My last price for the bag na 32k', context: { productMatches: 1, productId: 'p1', sellingPrice: 32000 } });
+  assert.equal(equal.saved, false);
+  await instance.handleText({ messageId: 'floor-equal-2', sellerId: 'floor-equal', text: 'Yes' });
+  assert.equal(updates[0][1].negotiation_enabled, false);
+  const invalid = await instance.handleText({ messageId: 'floor-three-1', sellerId: 'floor-three', text: 'My last price for the bag na 30k. Three counters', context: { productMatches: 1, productId: 'p1', sellingPrice: 45000 } });
+  assert.match(invalid.message, /must be 1 or 2/i);
+  assert.equal(instance.flow.hasPending('floor-three'), false);
 });

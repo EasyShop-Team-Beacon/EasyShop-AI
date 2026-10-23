@@ -6,7 +6,8 @@ const { parseMoney } = require('./parsers');
 const { withProviderBackoff } = require('./nlu');
 
 const OUTPUT_KEYS = new Set(['type', 'amount_ngn', 'reason']);
-const ACCEPTANCE = /^(?:yes|yes[, ]+i gree|i accept(?: am)?|deal|ok(?:ay)?|fine|i(?:'|’)ll take it|send it|na so|i gree|e go)[.! ]*$/i;
+const ACCEPTANCE = /^(?:yes|yes[, ]+i gree|i accept(?: am)?|deal|ok(?:ay)?|ok[, ]+na so|fine|i(?:'|’)ll take it|send it|sold|na so|i gree|e go|no wahala)[.! ]*$/i;
+const EXPLICIT_REFUSAL = /\b(?:never(?:\s+o)?|no way|too much|too expensive)\b/i;
 const OFFER_CUE = /\b(?:give|offer|price|pay|do|make e be|i get|i fit|fit do|for am)\b/i;
 
 function createClient(apiKey = process.env.GROQ_API_KEY) {
@@ -15,7 +16,7 @@ function createClient(apiKey = process.env.GROQ_API_KEY) {
 
 function amountCandidates(text) {
   const source = String(text);
-  const matches = source.match(/(?:₦|N\s*)?\d[\d,]*(?:\.\d+)?\s*k\b|(?:₦|N\s*)?\d[\d,]*\b|\b(?:thirty|fifty)\s+thousand\b/gi) ?? [];
+  const matches = source.match(/(?:₦|\bN\s*)?\d[\d,]*(?:\.\d+)?\s*k\b|(?:₦|\bN\s*)?\d[\d,]*\b|\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+thousand\b/gi) ?? [];
   return matches.map((raw) => ({ raw, value: parseMoney(raw, { listingContext: true }) })).filter((item) => Number.isInteger(item.value) && item.value > 0);
 }
 
@@ -31,7 +32,9 @@ function sanitizeBuyerResult(value) {
 function interpretBuyerMessage(text) {
   const value = String(text).trim();
   if (ACCEPTANCE.test(value)) return { type: 'accept', confidence: 0.97, source: 'rule-based' };
+  if (EXPLICIT_REFUSAL.test(value)) return { type: 'unknown', reason: 'explicit refusal', confidence: 0.4, source: 'rule-based' };
   const amounts = amountCandidates(value);
+  if (/\bbetween\b.+\band\b/i.test(value) && amounts.length >= 2) return { type: 'offer', amount_ngn: Math.min(...amounts.map((item) => item.value)), confidence: 0.9, source: 'rule-based' };
   if (amounts.length > 1 && new Set(amounts.map((item) => item.value)).size > 1) return { type: 'unknown', reason: 'ambiguous multiple amounts', confidence: 0.45, source: 'rule-based' };
   if (amounts.length === 1 && (OFFER_CUE.test(value) || /^(?:(?:₦|N\s*)?\d[\d,]*(?:\s*k)?|(?:thirty|fifty)\s+thousand)[.!? ]*$/i.test(value))) {
     const confidence = /^(?:₦|N\s*)?\d{1,2}[? ]*$/.test(value) ? 0.78 : 0.95;
@@ -47,7 +50,9 @@ function safeJson(text) {
 async function interpretBuyerMessageWithProvider(text, { client = null, context = {}, logger = () => {} } = {}) {
   const started = performance.now();
   const deterministic = interpretBuyerMessage(text);
-  if (deterministic.type !== 'unknown') return { ...deterministic, latency_ms: Math.round(performance.now() - started), usage: null };
+  if (deterministic.type !== 'unknown' || deterministic.reason === 'explicit refusal') {
+    return { ...deterministic, latency_ms: Math.round(performance.now() - started), usage: null };
+  }
   try {
     const safeContext = {
       product_id: context.product_id ?? null,
@@ -78,4 +83,4 @@ function publicBuyerJson(result) {
   return Object.fromEntries(Object.entries(sanitizeBuyerResult(result)).filter(([key]) => OUTPUT_KEYS.has(key)));
 }
 
-module.exports = { ACCEPTANCE, amountCandidates, interpretBuyerMessage, interpretBuyerMessageWithProvider, publicBuyerJson, sanitizeBuyerResult };
+module.exports = { ACCEPTANCE, EXPLICIT_REFUSAL, amountCandidates, interpretBuyerMessage, interpretBuyerMessageWithProvider, publicBuyerJson, sanitizeBuyerResult };

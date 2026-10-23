@@ -42,8 +42,9 @@ function extractEntities(text, intent) {
     const noBargain = value.match(/no bargain\s+(?:for\s+)?(?:the\s+)?(.+?)[.]?$/i);
     const floor = value.match(/lowest(?:\s+price)?\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is|to)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
       ?? value.match(/for\s+(?:the\s+)?(.+?),?\s+my last price\s+(?:na|is)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
+      ?? value.match(/my last price\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only|three counters)|$)/i)
       ?? value.match(/set\s+my\s+lowest\s+for\s+(?:the\s+)?(.+?)\s+to\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i);
-    const maxMatch = value.match(/\b(?:only\s+)?(one|two|\d+)\s+counters?\b|\b(two)\s+counters?\s+only\b/i);
+    const maxMatch = value.match(/\b(?:only\s+)?(one|two|three|\d+)\s+counters?\b|\b(two)\s+counters?\s+only\b/i);
     const maxCounterOffers = maxMatch ? parseQuantity(maxMatch[1] ?? maxMatch[2]) : 2;
     if (noBargain) return { product_name: cleanName(noBargain[1]), floor_price_ngn: null, negotiation_enabled: false, max_counter_offers: maxCounterOffers };
     return Object.fromEntries(Object.entries({ product_name: cleanName(floor?.[1]), floor_price_ngn: parseMoney(floor?.[2] ?? '', { listingContext: true }), negotiation_enabled: true, max_counter_offers: maxCounterOffers }).filter(([, item]) => item !== undefined));
@@ -177,7 +178,7 @@ async function withProviderBackoff(operation, { attempts = 3 } = {}) {
       if (error?.status !== 429 || attempt === attempts) throw error;
       const retryAfter = Number(error?.headers?.get?.('retry-after') ?? error?.headers?.['retry-after']);
       const baseMs = Number.isFinite(retryAfter) ? retryAfter * 1000 : 2 ** (attempt - 1) * 1000;
-      await sleep(Math.min(baseMs + Math.floor(Math.random() * 250), 8000));
+      await sleep(Math.min(baseMs + Math.floor(Math.random() * 250), 60000));
     }
   }
   throw lastError;
@@ -198,7 +199,7 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers; "no bargain" means floor_price_ngn null and negotiation_enabled false. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers; "no bargain" means floor_price_ngn null and negotiation_enabled false. "Lowest price for X", "my last price for X", and "for X, my last price" are SET_FLOOR_PRICE, never RECORD_COST_UPDATE. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
         { role: 'user', content: text },
       ],
     }));
@@ -210,7 +211,11 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
     return result;
   } catch (error) {
     if (!MODEL_CONFIG.FALLBACK_ENABLED) throw error;
-    const result = fallbackClassify(text, context);
+    const result = {
+      ...fallbackClassify(text, context),
+      source: 'rule-based-fallback',
+      provider_error_status: error?.status ?? null,
+    };
     await logger({ event: 'nlu_fallback', model: MODEL_CONFIG.LLM_MODEL, source: result.source, status: error?.status ?? null, error_name: error?.name ?? 'Error', error_message: error?.message ?? 'Unknown provider error', intent: result.intent, confidence: result.confidence });
     return result;
   }

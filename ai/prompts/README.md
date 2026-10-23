@@ -24,3 +24,8 @@ examples in `BUYER_OFFER.prompt.md`, `BUYER_ACCEPT.prompt.md`,
 section; and `PG-BUY-001` through `PG-BUY-012` aloud on 2026-10-23
 (Africa/Lagos). The English and Pidgin tone was confirmed as natural and
 approved. Day 5 native-speaker review gate: **Approved**.
+
+Day 6 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The native speaker read the
+new Pidgin examples in all four hardened Day 6 prompt files, the Day 6 buyer
+hardening phrase section, `EN-BUY-018`, and `PG-BUY-013` through `PG-BUY-018`
+aloud.

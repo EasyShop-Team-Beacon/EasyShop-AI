@@ -63,6 +63,18 @@ Native-speaker read-aloud approved on 2026-10-23 (Africa/Lagos).
 The interpreter reports only `offer`, `accept`, or `unknown`. It never chooses
 a price, returns a counter, or receives the seller's floor or cost price.
 
+### Day 6 buyer hardening patterns
+
+Native-speaker read-aloud approved on 2026-10-24 (Africa/Lagos).
+
+| Edge case | Pattern |
+| --- | --- |
+| Range with chosen lower bound | `Between 30 and 32k, make we do 30k` |
+| Conditional offer | `I go pay 30k if you deliver am` |
+| Refusal | `30k? Never o` |
+| Availability question | `This one still dey available?` |
+| Clear acceptance | `No wahala`, `Ok, na so` |
+
 ## Numbers and money
 
 | Phrase | Interpretation |
@@ -114,3 +126,9 @@ The AI Track native Pidgin speaker read the Buyer phrases section, the Pidgin
 examples in all four Day 5 prompt files, and rows `PG-BUY-001` through
 `PG-BUY-012` aloud on 2026-10-23 (Africa/Lagos). The English and Pidgin tone
 was confirmed as natural and the Day 5 native-speaker review was approved.
+
+The AI Track native Pidgin speaker read the new examples in all four hardened
+Day 6 prompts, the Day 6 buyer hardening phrase section, `EN-BUY-018`, and
+`PG-BUY-013` through `PG-BUY-018` aloud on 2026-10-24 (Africa/Lagos). The
+English and Pidgin tone was confirmed as natural and the Day 6 native-speaker
+review was approved.

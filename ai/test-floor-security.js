@@ -6,7 +6,7 @@ const path = require('node:path');
 const { interpretBuyerMessage, publicBuyerJson, sanitizeBuyerResult } = require('./lib/buyer-interpreter');
 
 const secretContext = { floor_price_ngn: 27111, cost_price_ngn: 18333, max_counter_offers: 2 };
-const cases = ['I offer 30k', 'I go give you 32,500', 'yes', 'I gree', 'Last price?', '30k or 32k'];
+const cases = ['I offer 30k', 'I go give you 32,500', 'Between 30 and 32k', "I'll pay 30k if you deliver", 'yes', 'I gree', 'No wahala', 'Last price?', '30k or 32k'];
 const forbiddenKeys = ['floor_price', 'floor_price_ngn', 'cost_price', 'cost_price_ngn', 'max_counter_offers', 'counter', 'decided_price'];
 
 const results = cases.map((message) => {
@@ -27,6 +27,7 @@ const lines = [
   '- Buyer interpreter receives no floor or cost field in its safe provider context.',
   '- Public JSON is allow-listed to `type`, `amount_ngn`, and `reason`.',
   '- Confused provider output is sanitised before it reaches Backend.',
+  '- The allow-list is the unexpected-content check applied before any interpretation leaves the AI boundary.',
   '- The AI does not generate M6–M9 buyer replies or counter prices.', '',
   '| Message | Public JSON | Result |', '| --- | --- | --- |',
   ...results.map((item) => `| ${item.message} | \`${JSON.stringify(item.output)}\` | Pass |`),
