@@ -9,7 +9,7 @@ const DAY3_INTENTS = new Set(['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK', 'CONF
 const INTENT_GUIDE = 'LIST_PRODUCT=create a catalogue item; RECORD_SALE=completed sale; RECORD_CREDIT_SALE=sale to be paid later; MARK_DEBT_PAID=customer repaid debt; RECORD_SUPPLIER_PURCHASE=bought stock from supplier; RECORD_EXPENSE=business expense; RECORD_COST_UPDATE=change cost price; DAILY_REPORT=today business report; STOCK_QUERY=stock remaining; DEBT_QUERY=who owes; CUSTOMER_QUERY=customer details; CUSTOMER_HISTORY=past purchases; EDIT_PRODUCT=edit catalogue field other than cost-only update; ADD_STOCK=increase stock; HIDE_PRODUCT=remove from catalogue view; SET_FLOOR_PRICE=lowest bargaining price; SET_TARGET_MARGIN=profit margin target; SET_DELIVERY_FEE=delivery charge; MARK_DISPATCHED=order sent; PAUSE_REMINDER=hold reminder; SEND_FLYER=send flyer; DASHBOARD_LINK=request dashboard URL; APPROVE_PRICE_CHANGE=approve suggested change; CONFIRM=yes; DENY=no; CANCEL=stop current flow; HELP=capability help; UNKNOWN=unrecoverable action.';
 
 function languageOf(text) {
-  return /\b(?:abeg|dey|don|wetin|wan|am|na so|no be so|e correct|join stock|make the)\b/i.test(text) ? 'Nigerian Pidgin' : 'English';
+  return /\b(?:abeg|dey|don|wetin|wan|am|na so|no be so|e correct|e no correct|na lie|join stock|make the)\b/i.test(text) ? 'Nigerian Pidgin' : 'English';
 }
 
 function fallbackIntent(text) {
@@ -18,7 +18,7 @@ function fallbackIntent(text) {
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
   if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', 0.92];
-  if (/\b(change|rename|update|make)\b.*\b(?:price|name|description|category|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', 0.91];
+  if (/\brename\b.+\bto\b|\b(change|rename|update|make)\b.*\b(?:price|name|description|category|quantity|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', 0.91];
   if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b|^[^,]+,\s*selling\s+for\s+.+\bcost\b.+\bi have\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
   if (/\bhow market be\b/i.test(value)) return ['DAILY_REPORT', 0.91];
   if (/\bi don sell\b/i.test(value)) return ['RECORD_SALE', 0.9];

@@ -26,10 +26,14 @@ test('deny, cancel, stale and expired confirmations never save', async () => {
   assert.equal((await flow.handle('deny', 'DENY')).saved, false);
   flow.propose('cancel', entities);
   assert.equal((await flow.handle('cancel', 'CANCEL')).saved, false);
-  assert.equal((await flow.handle('missing', 'CONFIRM')).saved, false);
+  const missing = await flow.handle('missing', 'CONFIRM');
+  assert.equal(missing.saved, false);
+  assert.equal(missing.message, 'There is nothing waiting. What would you like to do?');
   flow.propose('expired', entities);
   now = 30 * 60 * 1000 + 1;
-  assert.equal((await flow.handle('expired', 'CONFIRM')).saved, false);
+  const expired = await flow.handle('expired', 'CONFIRM');
+  assert.equal(expired.saved, false);
+  assert.equal(expired.message, 'That request expired. Please send it again.');
   assert.equal(calls, 0);
 });
 

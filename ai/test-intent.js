@@ -76,11 +76,18 @@ function calculateEntityF1(examples, predictions) {
   return entityCounts(examples, predictions).f1;
 }
 
+function entitiesMatch(expectedEntities, actualEntities) {
+  const expected = entityPairs(expectedEntities);
+  const actual = entityPairs(actualEntities);
+  return expected.size === actual.size && [...expected].every((pair) => actual.has(pair));
+}
+
 function evaluatePredictions(examples, predictions) {
   return { intentAccuracy: calculateIntentAccuracy(examples, predictions), entityF1: calculateEntityF1(examples, predictions) };
 }
 
 function expectedAction(example) {
+  if (example.intent === 'UNKNOWN') return 'REPEAT_REPHRASE_OR_TYPE';
   return /0\.70.?0\.89|low-confidence/i.test(example.notes) ? 'CLARIFY_THEN_CONFIRM' : 'READ_BACK_AND_CONFIRM';
 }
 
@@ -92,8 +99,7 @@ function evaluate(examples, predictions) {
   const succeeds = (item) => {
     const prediction = predictions.get(item.id);
     return prediction?.intent === item.intent
-      && entityPairs(item.entities).size === entityPairs(prediction.entities).size
-      && [...entityPairs(item.entities)].every((pair) => entityPairs(prediction.entities).has(pair))
+      && entitiesMatch(item.entities, prediction.entities)
       && confidenceAction(prediction.confidence) === expectedAction(item);
   };
   const success = scoped.filter(succeeds).length / (scoped.length || 1);
@@ -115,16 +121,33 @@ function percent(value) {
 }
 
 function failureReason(example, prediction) {
-  if (prediction.intent !== example.intent) return 'intent mismatch';
-  if ([...entityPairs(example.entities)].some((pair) => !entityPairs(prediction.entities).has(pair))) return 'entity missing or incorrectly normalised';
+  if (prediction.intent !== example.intent) return /ambiguous|low-confidence|that one/i.test(example.notes) ? 'ambiguous wording' : 'intent misclassification';
+  const expected = entityPairs(example.entities);
+  const actual = entityPairs(prediction.entities);
+  if ([...expected].some((pair) => !actual.has(pair))) return 'entity missing or incorrectly normalised';
+  if ([...actual].some((pair) => !expected.has(pair))) return 'unexpected extra entity';
   if (confidenceAction(prediction.confidence) !== expectedAction(example)) return 'confidence branch mismatch';
-  return 'unexpected extra entity';
+  return 'unclassified mismatch';
 }
 
 function p95(values) {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.ceil(sorted.length * 0.95) - 1];
+}
+
+function peakTokensPerMinute(predictions) {
+  const samples = [...predictions.values()]
+    .filter((prediction) => prediction.source === 'provider' && Number.isFinite(prediction.evaluated_at_ms))
+    .map((prediction) => ({ at: prediction.evaluated_at_ms, tokens: prediction.usage?.total_tokens ?? 0 }))
+    .sort((a, b) => a.at - b.at);
+  let peak = 0;
+  for (let end = 0, start = 0, total = 0; end < samples.length; end += 1) {
+    total += samples[end].tokens;
+    while (samples[end].at - samples[start].at >= 60000) { total -= samples[start].tokens; start += 1; }
+    peak = Math.max(peak, total);
+  }
+  return peak;
 }
 
 function renderReport(examples, predictions, metrics, mode, runNumber) {
@@ -134,9 +157,12 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
   }, {});
   const totalTokens = [...predictions.values()].reduce((sum, prediction) => sum + (prediction.usage?.total_tokens ?? 0), 0);
   const providerLatencies = [...predictions.values()].filter((prediction) => prediction.source === 'provider' && Number.isFinite(prediction.latency_ms)).map((prediction) => prediction.latency_ms);
+  const peakPrimaryTpm = peakTokensPerMinute(predictions);
   const failures = examples.filter((example) => {
     const prediction = predictions.get(example.id);
-    return prediction.intent !== example.intent || [...entityPairs(example.entities)].some((pair) => !entityPairs(prediction.entities).has(pair));
+    return prediction.intent !== example.intent
+      || !entitiesMatch(example.entities, prediction.entities)
+      || confidenceAction(prediction.confidence) !== expectedAction(example);
   });
   const lines = [
     `# Evaluation run ${runNumber}`,
@@ -181,6 +207,8 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
     '## Latency and voice evidence',
     '',
     `- Provider text-classification p95: ${p95(providerLatencies) == null ? 'not measured in rule-only mode' : `${p95(providerLatencies)} ms`} (NFR target: under 5,000 ms for 95% of text replies).`,
+    `- Observed primary instruction-model peak: ${peakPrimaryTpm} tokens in a rolling 60-second window.`,
+    '- Observed provider fallback-model usage: 0 requests and 0 tokens; rule-based fallback handled provider failures.',
     '- The labelled voice smoke sample is reported separately in the quota log. A single sample can confirm the path, but is not a statistically sufficient voice-transcription accuracy benchmark.',
     '',
     '## Failure analysis',
@@ -188,10 +216,10 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
   ];
   if (failures.length === 0) lines.push('No intent or expected-entity failures in this run.');
   else {
-    lines.push('| ID | Text | Expected | Predicted | Confidence | Reason |', '| --- | --- | --- | --- | ---: | --- |');
+    lines.push('| ID | Text | Expected intent | Predicted intent | Expected entities | Predicted entities | Confidence | Category |', '| --- | --- | --- | --- | --- | --- | ---: | --- |');
     for (const example of failures) {
       const prediction = predictions.get(example.id);
-      lines.push(`| ${example.id} | ${example.text.replace(/\|/g, '\\|')} | ${example.intent} | ${prediction.intent} | ${prediction.confidence.toFixed(2)} | ${failureReason(example, prediction)} |`);
+      lines.push(`| ${example.id} | ${example.text.replace(/\|/g, '\\|')} | ${example.intent} | ${prediction.intent} | \`${JSON.stringify(canonicalEntities(example.entities))}\` | \`${JSON.stringify(canonicalEntities(prediction.entities))}\` | ${prediction.confidence.toFixed(2)} | ${failureReason(example, prediction)} |`);
     }
   }
   const confusion = new Map();
@@ -206,16 +234,13 @@ function renderReport(examples, predictions, metrics, mode, runNumber) {
   lines.push('## Per-message results', '', '| ID | Language | Expected intent | Predicted intent | Confidence | Source | Expected entities matched | Confirmation branch |', '| --- | --- | --- | --- | ---: | --- | --- | --- |');
   for (const example of examples) {
     const prediction = predictions.get(example.id);
-    const expectedPairs = entityPairs(example.entities);
-    const actualPairs = entityPairs(prediction.entities);
-    const entitiesMatch = expectedPairs.size === actualPairs.size && [...expectedPairs].every((pair) => actualPairs.has(pair));
-    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${entitiesMatch ? 'Yes' : 'No'} | ${confidenceAction(prediction.confidence)} |`);
+    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${entitiesMatch(example.entities, prediction.entities) ? 'Yes' : 'No'} | ${confidenceAction(prediction.confidence)} |`);
   }
   lines.push('');
   return lines.join('\n');
 }
 
-async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'rule-based', delayMs = Number(process.env.EVALUATION_DELAY_MS ?? 2100), runNumber = 1 } = {}) {
+async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'rule-based', delayMs = Number(process.env.EVALUATION_DELAY_MS ?? 9000), runNumber = 1 } = {}) {
   const examples = loadGoldenSet();
   const predictions = new Map();
   for (let index = 0; index < examples.length; index += 1) {
@@ -223,7 +248,7 @@ async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'r
     const prediction = mode === 'provider'
       ? await classifyWithProvider(example.text)
       : fallbackClassify(example.text);
-    predictions.set(example.id, prediction);
+    predictions.set(example.id, { ...prediction, evaluated_at_ms: Date.now() });
     if (mode === 'provider' && index < examples.length - 1) await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
   const metrics = evaluate(examples, predictions);

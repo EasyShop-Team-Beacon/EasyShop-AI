@@ -15,25 +15,30 @@ remaining headroom is 20% or lower.
 | 2026-10-23 | Two Day 4 prompt audits before final counters | Instruction | 32 provider attempts; 16 deterministic routes | Partial; not aggregated by the earlier harness | 0 | No 429 observed; final harness now records totals | No |
 | 2026-10-23 | Final Day 4 evaluation run 2 | Instruction | 62 provider calls; 10 deterministic routes | 52,424 total | 0 | Final run passed; no 429 observed | No |
 | 2026-10-23 | Final strict Day 4 prompt audit | Instruction | 16 provider calls; 8 deterministic routes | 13,389 total | 0 | 24/24 passed; no 429 observed | No |
+| 2026-10-23 | Day 4 fallback-model traffic | Instruction fallback model | 0 | 0 | 0 | Runtime rule fallback was used; configured provider fallback model was not called | No |
 | 2026-10-23 | 30-second voice latency test | Speech-to-text | 1 | n.a. | 30.0065 | 1,604 ms, under the 10-second NFR target | No |
+| 2026-10-23 | Final completeness-audit evaluation | Instruction | 62 provider calls; 10 deterministic routes | 50,009 total | 0 | Stricter entity-diff report; no 429 observed | No |
+| 2026-10-23 | Final token-window-measured evaluation | Instruction | 62 provider calls; 10 deterministic routes | 50,339 total | 0 | Peak 18,484 tokens/60 s exceeded documented 8,000; future pacing raised to 9 s | **Yes** |
 
 Earlier development and prompt-test calls on the same date predate complete
 token aggregation. Treat the console as the authority for account-wide daily
 remaining quota; do not subtract only this table from the cap.
 
-The known Day 4 work above added 172 instruction-provider requests/attempts and
-one speech request. Together with earlier audited traffic, at least 347 of the
-1,000 daily instruction-request allowance was used (34.7%); this is not within
+The known Day 4 work above added 296 instruction-provider requests/attempts and
+one speech request. Together with earlier audited traffic, at least 471 of the
+1,000 daily instruction-request allowance was used (47.1%); this is not within
 20% of the daily cap. The known speech total is 32.902 seconds, far below both
-the 7,200-second hourly and 28,800-second daily caps. Tokens-per-minute is a
-sliding provider window and cannot be reconstructed safely from run totals;
-the live Groq console remains authoritative. No live 429 occurred.
+the 7,200-second hourly and 28,800-second daily caps. Earlier run totals cannot
+reconstruct rolling token usage; the final harness run measured it directly as
+shown below. The live Groq console remains authoritative. No live 429 occurred.
 
 ## Day 4 latency
 
 | Stage | Measurement | Target | Result |
 | --- | ---: | ---: | --- |
-| Text classification | p95 1,288 ms across the final 62 provider calls | p95 under 5,000 ms | Pass |
+| Text classification | p95 1,869 ms across the final measured 62 provider calls | p95 under 5,000 ms | Pass |
+| Primary-model token rate | Peak 18,484 tokens in a rolling 60-second window | 8,000 tokens/minute; alert at 6,400 | Alert; future default spacing increased to 9 seconds |
+| Provider fallback-model token rate | 0 requests and 0 tokens | 8,000 tokens/minute; alert at 6,400 | Pass |
 | Voice transcription | 1,604 ms for a generated 30.0065-second OGG/Opus note | under 10,000 ms | Pass |
 
 The existing 2.8955-second labelled smoke sample was transcribed exactly on its

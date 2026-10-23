@@ -49,7 +49,7 @@ async function main() {
     const actual = await classifyWithProvider(text);
     const expected = { intent: prompt, entities };
     results.push({ prompt, text, expected, actual, passed: matchesExpected(expected, actual) });
-    if (index < CASES.length - 1) await new Promise((resolve) => setTimeout(resolve, Number(process.env.EVALUATION_DELAY_MS ?? 2300)));
+    if (index < CASES.length - 1) await new Promise((resolve) => setTimeout(resolve, Number(process.env.EVALUATION_DELAY_MS ?? 9000)));
   }
   const sourceCounts = results.reduce((counts, item) => {
     counts[item.actual.source] = (counts[item.actual.source] ?? 0) + 1;

@@ -14,6 +14,12 @@ test('extracts Day 3 intents with deterministic fallback', () => {
   assert.equal(fallbackClassify('No be so.').intent, 'DENY');
 });
 
+test('detects English and Day 4 Pidgin denial language', () => {
+  assert.equal(fallbackClassify('Change the price of the heels to 50k.').language, 'English');
+  assert.equal(fallbackClassify('E no correct.').language, 'Nigerian Pidgin');
+  assert.equal(fallbackClassify('Na lie, no save am.').language, 'Nigerian Pidgin');
+});
+
 test('extracts optional LIST category and description when supplied', () => {
   const result = fallbackClassify('List black heels, 10 pairs, selling 45k, cost 30k, category shoes, description office wear.', { photoProvided: true });
   assert.equal(result.entities.category, 'shoes');
@@ -30,9 +36,25 @@ test('extracts and validates Day 4 edit and stock fields', () => {
   assert.deepEqual(fallbackClassify('Change the price of the heels to 50k.', { productMatches: 1 }).entities, { product_name: 'heels', field: 'selling_price', new_value: 50000 });
   assert.deepEqual(fallbackClassify('Make the heels cost price 30k.', { productMatches: 1 }).entities, { product_name: 'heels', field: 'cost_price', new_value: 30000 });
   assert.deepEqual(fallbackClassify('Add 5 more heels.', { productMatches: 1 }).entities, { product_name: 'heels', quantity: 5 });
+  assert.deepEqual(fallbackClassify('Rename small tote bag to Mini Tote.', { productMatches: 1 }).entities, { product_name: 'small tote bag', field: 'name', new_value: 'Mini Tote' });
+  assert.deepEqual(fallbackClassify('Make red gown category be evening wear.', { productMatches: 1 }).entities, { product_name: 'red gown', field: 'category', new_value: 'evening wear' });
+  assert.deepEqual(fallbackClassify('Make red gown description be dinner dress.', { productMatches: 1 }).entities, { product_name: 'red gown', field: 'description', new_value: 'dinner dress' });
+  assert.deepEqual(fallbackClassify('Make heels quantity be 12.', { productMatches: 1 }).entities, { product_name: 'heels', field: 'quantity', new_value: 12 });
   const floorConflict = validateDay3('EDIT_PRODUCT', { product_name: 'heels', field: 'selling_price', new_value: 30000 }, { productMatches: 1, existingFloorPrice: 32000 });
   assert.equal(floorConflict.valid, false);
   assert.ok(floorConflict.issues.includes('floor_above_selling_price'));
+});
+
+test('rule fallback covers all six approved Day 4 Pidgin rows', () => {
+  const cases = [
+    ['Abeg change the cost price of the blue slippers to 8k.', 'EDIT_PRODUCT'],
+    ['Make red gown category be evening wear.', 'EDIT_PRODUCT'],
+    ['Add 7 more Ankara bags.', 'ADD_STOCK'],
+    ['Put ten white shirts join stock.', 'ADD_STOCK'],
+    ['Na lie, no save am.', 'DENY'],
+    ['E correct, go ahead.', 'CONFIRM'],
+  ];
+  for (const [message, intent] of cases) assert.equal(fallbackClassify(message, { productMatches: 1 }).intent, intent);
 });
 
 test('enforces confidence branches without bypassing confirmation', () => {

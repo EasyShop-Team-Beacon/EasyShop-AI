@@ -17,7 +17,7 @@ function service(options = {}) {
 
 test('LIST happy path requires Yes and returns caption after save', async () => {
   const { instance, saves } = service();
-  const proposal = await instance.handleText({ messageId: '1', sellerId: 's', text: 'I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', context: { photoProvided: true } });
+  const proposal = await instance.handleText({ messageId: '1', sellerId: 's', text: 'I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', language: 'English', context: { photoProvided: true } });
   assert.match(proposal.message, /Correct\? Reply Yes or No/);
   assert.equal(saves(), 0);
   const saved = await instance.handleText({ messageId: '2', sellerId: 's', text: 'Yes' });
@@ -28,7 +28,7 @@ test('LIST happy path requires Yes and returns caption after save', async () => 
 
 test('voice transcript enters the LIST flow and still waits for Yes', async () => {
   const { instance, saves } = service({ transcribe: async () => ({ ok: true, transcript: 'I wan list black heels, 10 pairs, selling price 45k, cost price 30k.' }) });
-  const proposal = await instance.handleVoice({ messageId: 'v1', sellerId: 'voice', filePath: 'injected-test.ogg', durationSeconds: 3, context: { photoProvided: true } });
+  const proposal = await instance.handleVoice({ messageId: 'v1', sellerId: 'voice', filePath: 'injected-test.ogg', durationSeconds: 3, language: 'English', context: { photoProvided: true } });
   assert.match(proposal.message, /Correct\? Reply Yes or No/);
   assert.equal(saves(), 0);
   const saved = await instance.handleText({ messageId: 'v2', sellerId: 'voice', text: 'Yes' });
@@ -48,7 +48,26 @@ test('duplicate message ID returns the first result and never repeats work', asy
 test('Pidgin LIST happy path works with rule fallback', async () => {
   const { instance } = service();
   const proposal = await instance.handleText({ messageId: 'pg1', sellerId: 'pg', text: 'I wan list blue slippers, 8 pairs, sell am 12k, cost na 7k.', language: 'Nigerian Pidgin', context: { photoProvided: true } });
+  assert.match(proposal.message, /blue slippers.*12,000.*7,000.*8/);
   assert.match(proposal.message, /E correct\?/);
+});
+
+test('detected Pidgin controls the reply when the caller supplies no language', async () => {
+  const { instance } = service();
+  const proposal = await instance.handleText({ messageId: 'pg-auto-1', sellerId: 'pg-auto', text: 'I wan list blue slippers, 8 pairs, sell am 12k, cost na 7k.', context: { photoProvided: true } });
+  assert.equal(proposal.nlu.language, 'Nigerian Pidgin');
+  assert.match(proposal.message, /E correct\?/);
+});
+
+test('ambiguous, missing and invalid editor details return safe seller guidance', async () => {
+  const { instance, saves } = service();
+  const ambiguous = await instance.handleText({ messageId: 'v-ambiguous', sellerId: 'v1', text: 'Change the price of the heels to 50k.', context: { productMatches: 2 } });
+  assert.match(ambiguous.message, /Which product do you mean/i);
+  const missing = await instance.handleText({ messageId: 'v-missing', sellerId: 'v2', text: 'Add 5 more heels.', context: { productMatches: 0 } });
+  assert.match(missing.message, /cannot find heels.*say 'list'/i);
+  const invalid = await instance.handleText({ messageId: 'v-invalid', sellerId: 'v3', text: 'Change the price of the heels to 0.', context: { productMatches: 1 } });
+  assert.match(invalid.message, /positive amount/i);
+  assert.equal(saves(), 0);
 });
 
 test('Pidgin voice transcript completes the confirmation and save path', async () => {
@@ -64,7 +83,7 @@ test('Pidgin voice transcript completes the confirmation and save path', async (
 
 test('a missing photo warns but does not bypass confirmation or block the save', async () => {
   const { instance, saves } = service();
-  const proposal = await instance.handleText({ messageId: 'p1', sellerId: 'photo', text: 'I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', context: { photoProvided: false } });
+  const proposal = await instance.handleText({ messageId: 'p1', sellerId: 'photo', text: 'I wan list black heels, 10 pairs, selling price 45k, cost price 30k.', language: 'English', context: { photoProvided: false } });
   assert.ok(proposal.warnings.includes('photo_missing_warning'));
   assert.equal(saves(), 0);
   const saved = await instance.handleText({ messageId: 'p2', sellerId: 'photo', text: 'Yes' });
@@ -167,5 +186,23 @@ test('floor conflict blocks an edit before confirmation', async () => {
   const result = await instance.handleText({ messageId: 'floor1', sellerId: 'floor', text: 'Change the price of the heels to 30k.', context: { productMatches: 1, productId: 'p1', existingFloorPrice: 32000 } });
   assert.equal(result.saved, false);
   assert.match(result.message, /cannot be below.*32,000/i);
+  assert.equal(saves(), 0);
+});
+
+test('service enforces medium and low confidence before creating pending state', async () => {
+  const classify = async (text) => ({
+    intent: 'LIST_PRODUCT',
+    confidence: text === 'medium' ? 0.8 : 0.5,
+    entities: {},
+    language: 'English',
+    action: text === 'medium' ? 'CLARIFY_THEN_CONFIRM' : 'REPEAT_REPHRASE_OR_TYPE',
+    validation: { valid: false, issues: ['missing_product_name'] },
+  });
+  const { instance, saves } = service({ classify });
+  const medium = await instance.handleText({ messageId: 'confidence-medium', sellerId: 'confidence', text: 'medium' });
+  assert.match(medium.message, /clarify/i);
+  const low = await instance.handleText({ messageId: 'confidence-low', sellerId: 'confidence', text: 'low' });
+  assert.match(low.message, /send the voice note again or type/i);
+  assert.equal(instance.flow.hasPending('confidence'), false);
   assert.equal(saves(), 0);
 });

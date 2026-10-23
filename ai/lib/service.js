@@ -16,7 +16,7 @@ class EasyShopAiService {
     this.dedupe = new MessageDedupe();
   }
 
-  async handleText({ messageId, sellerId, text, language = 'English', context = {} }) {
+  async handleText({ messageId, sellerId, text, language = null, context = {} }) {
     if (this.dedupe.has(messageId)) return this.dedupe.get(messageId);
     const pending = this.flow.getPending(sellerId);
     if (pending?.awaitingCorrection && !/^\s*(?:yes|no|cancel|na so|e correct|no be so|e no correct)\b/i.test(text)) {
@@ -24,22 +24,23 @@ class EasyShopAiService {
       if (correction) return this.dedupe.remember(messageId, correction);
     }
     const nlu = await this.classify(text, { context, logger: this.nluLogger });
+    const responseLanguage = language ?? nlu.language ?? 'English';
     let result;
     if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent)) result = await this.flow.handle(sellerId, nlu.intent);
     else if (this.flow.hasPending(sellerId) && !['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK'].includes(nlu.intent)) {
-      const answer = await this.answerInterruption({ nlu, text, language, context });
-      result = { saved: false, parked: true, message: `${answer} ${renderMessage('CONTINUE_PENDING', {}, language)}`, nlu };
+      const answer = await this.answerInterruption({ nlu, text, language: responseLanguage, context });
+      result = { saved: false, parked: true, message: `${answer} ${renderMessage('CONTINUE_PENDING', {}, responseLanguage)}`, nlu };
     }
-    else if (nlu.action === 'REPEAT_REPHRASE_OR_TYPE') result = { saved: false, message: renderMessage('M18', {}, language), nlu };
+    else if (nlu.action === 'REPEAT_REPHRASE_OR_TYPE') result = { saved: false, message: renderMessage('M18', {}, responseLanguage), nlu };
     else if (nlu.action === 'CLARIFY_THEN_CONFIRM') result = { saved: false, message: 'Please clarify the product or missing detail first.', nlu };
     else if (nlu.validation && !nlu.validation.valid) result = { saved: false, message: this.validationMessage(nlu.validation.issues, nlu.entities, context), nlu };
     else if (nlu.intent === 'LIST_PRODUCT') {
-      result = { ...this.flow.propose(sellerId, nlu.entities, language, nlu.validation.issues, context), nlu, warnings: nlu.validation.issues };
+      result = { ...this.flow.propose(sellerId, nlu.entities, responseLanguage, nlu.validation.issues, context), nlu, warnings: nlu.validation.issues };
     } else if (nlu.intent === 'EDIT_PRODUCT') {
-      result = { ...this.flow.proposeEdit(sellerId, nlu.entities, language, context), nlu };
+      result = { ...this.flow.proposeEdit(sellerId, nlu.entities, responseLanguage, context), nlu };
     } else if (nlu.intent === 'ADD_STOCK') {
-      result = { ...this.flow.proposeAddStock(sellerId, nlu.entities, language, context), nlu };
-    } else result = { saved: false, message: renderMessage('M17', {}, language), nlu };
+      result = { ...this.flow.proposeAddStock(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else result = { saved: false, message: renderMessage('M17', {}, responseLanguage), nlu };
     return this.dedupe.remember(messageId, result);
   }
 
