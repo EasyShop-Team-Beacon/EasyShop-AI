@@ -25,4 +25,7 @@ The track cannot honestly mark the raw-voice or live cross-track gates complete 
 | Text performance | 23.24 ms slowest local rehearsal step; 1,263 ms live Groq smoke |
 | Voice | Raw 4/7 (57.1%) fails; normalized 6/7 (85.7%) passes only the downstream measure |
 
+Day 18 run 10 reproduced the same 239/239 deterministic result with no
+production code, prompt or config change after Day 17 commit `21ac244`.
+
 Final blockers: missing 30-second latency asset, lost in-memory pending state after process restart unless Backend rehydrates it, open/conflicting PR #1, unverified Dependabot/ZAP, and unavailable M1 source copy.
