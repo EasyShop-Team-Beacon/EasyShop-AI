@@ -71,3 +71,14 @@ PG-KNOW-015,Nigerian Pidgin,I buy these shoes again at 34k,RECORD_COST_UPDATE,"{
 PG-KNOW-016,Nigerian Pidgin,Show me today market report,DAILY_REPORT,{},Day 8 KNOW; code-switching; native-speaker read-aloud approved 2026-10-24
 PG-KNOW-017,Nigerian Pidgin,This stock matter nko?,STOCK_QUERY,{},Day 8 KNOW; likely low-confidence 0.70-0.89; native-speaker read-aloud approved 2026-10-24
 PG-KNOW-018,Nigerian Pidgin,"Na so, update am",APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 8 KNOW; context:pending_price_suggestion; native-speaker read-aloud approved 2026-10-24
+PG-T2-001,Nigerian Pidgin,I don dispatch #1043,MARK_DISPATCHED,"{""order_id"":""1043""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-002,Nigerian Pidgin,Order 1044 don dispatch,MARK_DISPATCHED,"{""order_id"":""1044""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-003,Nigerian Pidgin,Rider don carry order #1045,MARK_DISPATCHED,"{""order_id"":""1045""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-004,Nigerian Pidgin,I don send out 1046,MARK_DISPATCHED,"{""order_id"":""1046""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-005,Nigerian Pidgin,Order ES-105 don go for delivery,MARK_DISPATCHED,"{""order_id"":""ES-105""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-006,Nigerian Pidgin,I never receive order #1047,UNKNOWN,"{""type"":""dispute_report"",""reason"":""not_received"",""reporter"":""buyer"",""order_id"":""1047""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-007,Nigerian Pidgin,Order #1048 come damaged,UNKNOWN,"{""type"":""dispute_report"",""reason"":""wrong_or_damaged_item"",""reporter"":""buyer"",""order_id"":""1048""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-008,Nigerian Pidgin,I want make una refund me for #1049,UNKNOWN,"{""type"":""dispute_report"",""reason"":""refund_request"",""reporter"":""buyer"",""order_id"":""1049""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-009,Nigerian Pidgin,Buyer no gree give delivery code for order #1050,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_refused_delivery_code"",""reporter"":""seller"",""order_id"":""1050""}",Day 10 dispute language layer; no code value stored; native-speaker approved 2026-10-24
+PG-T2-010,Nigerian Pidgin,Customer no come for order #1051,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_no_show"",""reporter"":""seller"",""order_id"":""1051""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-011,Nigerian Pidgin,The buyer no gree give code for order #1052,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_refused_delivery_code"",""reporter"":""seller"",""order_id"":""1052""}",Day 10 code-switched dispute; native-speaker approved 2026-10-24

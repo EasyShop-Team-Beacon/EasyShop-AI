@@ -98,3 +98,17 @@ Fixes made: context-gated approval, total-versus-unit sale arithmetic, missing/i
 **Coverage:** three messages each for LIST_PRODUCT, CONFIRM, DENY, CANCEL, EDIT_PRODUCT, ADD_STOCK, HIDE_PRODUCT, SET_FLOOR_PRICE, SET_TARGET_MARGIN, RECORD_SALE, RECORD_EXPENSE, RECORD_COST_UPDATE, DAILY_REPORT, STOCK_QUERY, APPROVE_PRICE_CHANGE, HELP, UNKNOWN, BUYER_OFFER, BUYER_ACCEPT and BUYER_UNKNOWN.
 
 The expected JSON and actual production-fallback results for every message are recorded in `../docs/day9-prompt-tests.md`. Fixes made during stabilisation: Tier 1 hide and target-margin prompts were completed, `Yes, I accept` was added to buyer acceptance, legacy listing word-order and thousands-separator parsing were hardened, and pending-flow race isolation was added. Provider-backed combined-set results are recorded separately in evaluation run 5.
+
+## Day 10 prompt and copy audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 29/29 passed
+**Sources:** deterministic production rules 23; exact message rendering 6;
+provider calls 0
+
+The audit covers five English and five Pidgin MARK_DISPATCHED rows, five
+English dispute reports, six Pidgin/code-switched dispute reports, two
+deliberately unclear English dispute messages, and exact EN/PG M11–M13 copy.
+Missing dispatch identifiers ask which order. Mutation remains behind explicit
+confirmation. Dispute classification never decides a result or adds financial
+information.

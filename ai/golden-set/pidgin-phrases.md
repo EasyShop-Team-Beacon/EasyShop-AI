@@ -90,6 +90,24 @@ Native-speaker review: **Approved on 2026-10-24 (Africa/Lagos)**.
 
 The six KNOW prompt files, `PG-KNOW-001` through `PG-KNOW-018`, and the new Pidgin seller copy were read aloud and approved on 2026-10-24. Two or more rows are code-switched; `PG-KNOW-012` is deliberately unclear; `PG-KNOW-017` is the low-confidence candidate.
 
+## Dispatch and dispute phrases (Day 10)
+
+Native-speaker review: **Approved on 2026-10-24 (Africa/Lagos)**.
+
+| Meaning | Nigerian Pidgin / code-switched forms |
+| --- | --- |
+| Order dispatched | `I don dispatch #1043`, `Order 1044 don dispatch`, `Rider don carry order #1045` |
+| Buyer did not receive order | `I never receive order #1047`, `Order no reach me` |
+| Wrong or damaged item | `Order #1048 come damaged`, `Dem bring wrong item` |
+| Refund request | `I want make una refund me for #1049`, `Abeg return my money` |
+| Buyer refused delivery code | `Buyer no gree give delivery code for order #1050` |
+| Buyer did not show | `Customer no come for order #1051` |
+
+Dispatch extraction keeps only the stated order identifier. Dispute
+classification returns only the report type, reason, reporter and stated order
+identifier. AI does not decide a dispute, create a delivery code, or add any
+financial information.
+
 ## Numbers and money
 
 | Phrase | Interpretation |
@@ -153,3 +171,9 @@ the six Days 7–8 KNOW prompts, the KNOW phrase section, `PG-KNOW-001` through
 `PG-KNOW-018`, and the new Pidgin seller copy aloud on 2026-10-24
 (Africa/Lagos). The English and Pidgin tone was confirmed as natural and the
 Days 7–8 native-speaker review was approved. No corrections were requested.
+
+The AI Track native Pidgin speaker read `PG-T2-001` through `PG-T2-011`,
+the Day 10 dispatch/dispute phrase section, and the Pidgin examples in
+`MARK_DISPATCHED.prompt.md` and `DISPUTE_REPORT.prompt.md` aloud on
+2026-10-24 (Africa/Lagos). The English and Pidgin tone was confirmed as natural
+and approved. No corrections were requested.

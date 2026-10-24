@@ -43,3 +43,10 @@ the available Tier 1 English/Pidgin copy aloud. The tone was confirmed natural,
 and M16 was clear and took under 30 seconds to read. Exact M1 source-copy review
 remains excluded because the source text was not supplied. The automated final
 prompt audit passed 60/60.
+
+Day 10 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The AI Track
+native Pidgin speaker read the Pidgin examples in
+`MARK_DISPATCHED.prompt.md` and `DISPUTE_REPORT.prompt.md`, the Day 10
+dispatch/dispute phrase section, and `PG-T2-001` through `PG-T2-011` aloud.
+The English and Pidgin tone was confirmed as natural and approved. No
+corrections were requested.

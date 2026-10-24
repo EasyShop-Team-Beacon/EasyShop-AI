@@ -18,10 +18,12 @@ documentation, and provider connectivity checks.
 
 ## Current scope
 
-Day 1 and Day 2 established the environment and evaluation foundation. Day 3
-adds the LIST transcription, classification, extraction, validation,
-confirmation, persistence-interface, caption, and fallback paths. Backend owns
-the real Products, photo, flyer, and WhatsApp integrations.
+Days 1–9 establish the environment, LIST → SELL → KNOW language layer,
+evaluation assets and Tier 1 fallback. Day 10 adds MARK_DISPATCHED
+interpretation with read-back/confirmation, dispute-language classification,
+and Backend-triggered M11–M13 copy. Backend owns real order state, payment,
+delivery-code, payout, dispute, Products, photo, flyer and WhatsApp
+integrations.
 
 ## Configuration rules
 

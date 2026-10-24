@@ -93,3 +93,15 @@ EN-KNOW-065,English,Check stock,STOCK_QUERY,{},Day 8 KNOW; optional product abse
 EN-KNOW-066,English,Yes,APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 8 KNOW; context:pending_price_suggestion
 EN-KNOW-067,English,No,DENY,"{""confirmation"":false}",Day 8 KNOW; context:pending_price_suggestion
 EN-KNOW-068,English,Yes,CONFIRM,"{""confirmation"":true}",Day 8 KNOW; context:no_price_suggestion
+EN-T2-001,English,Dispatched #1043,MARK_DISPATCHED,"{""order_id"":""1043""}",Day 10 Tier 2; exact required variant
+EN-T2-002,English,dispatched 1044,MARK_DISPATCHED,"{""order_id"":""1044""}",Day 10 Tier 2; no hash
+EN-T2-003,English,I have sent out 1045,MARK_DISPATCHED,"{""order_id"":""1045""}",Day 10 Tier 2; natural Nigerian English
+EN-T2-004,English,Order #1046 dispatched,MARK_DISPATCHED,"{""order_id"":""1046""}",Day 10 Tier 2; order-first form
+EN-T2-005,English,Order ES-104 has gone out for delivery,MARK_DISPATCHED,"{""order_id"":""ES-104""}",Day 10 Tier 2; prefixed identifier
+EN-T2-006,English,I have not received order #1047,UNKNOWN,"{""type"":""dispute_report"",""reason"":""not_received"",""reporter"":""buyer"",""order_id"":""1047""}",Day 10 dispute language layer; not a seller intent
+EN-T2-007,English,Order #1048 came with the wrong item,UNKNOWN,"{""type"":""dispute_report"",""reason"":""wrong_or_damaged_item"",""reporter"":""buyer"",""order_id"":""1048""}",Day 10 dispute language layer; not a seller intent
+EN-T2-008,English,I want a refund for #1049,UNKNOWN,"{""type"":""dispute_report"",""reason"":""refund_request"",""reporter"":""buyer"",""order_id"":""1049""}",Day 10 dispute language layer; not a seller intent
+EN-T2-009,English,Buyer refused to give the delivery code for order #1050,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_refused_delivery_code"",""reporter"":""seller"",""order_id"":""1050""}",Day 10 dispute language layer; no code value stored
+EN-T2-010,English,Customer did not show up for order #1051,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_no_show"",""reporter"":""seller"",""order_id"":""1051""}",Day 10 dispute language layer
+EN-T2-011,English,There is an issue with that order,UNKNOWN,{},Day 10 deliberately unclear dispute reason; ask what happened and which order
+EN-T2-012,English,The delivery matter is somehow,UNKNOWN,{},Day 10 deliberately unclear dispute reason; no invention

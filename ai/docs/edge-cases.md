@@ -82,6 +82,15 @@ owned by later flows remain empty.
 | STOCK_QUERY without product | Route empty filter to Backend |
 | Price approval without pending suggestion | Interpret as ordinary confirmation |
 | Pending price approval denied/unclear | Deny or ask again; never change price |
+| MARK_DISPATCHED without a valid order identifier | Ask which order; do not create pending state |
+| MARK_DISPATCHED denied, cancelled or expired | Do not call Backend or claim a status change |
+| Dispatch adapter unavailable or rejects the transition | Keep the action unsaved and ask the seller to retry |
+| Duplicate dispatch confirmation | Deduplicate by inbound message ID; call the adapter once |
+| Dispute report without order identifier | Preserve the reason and ask which order |
+| Dispute language with no clear problem | Return UNKNOWN; do not invent a reason |
+| Buyer reports non-receipt, damage or refund | Classify only; Backend/support owns resolution |
+| Seller reports code refusal or no-show | Classify only; never request or reveal the code |
+| Status copy M11–M13 | Render only from Backend-triggered fields; AI does not generate payment, code or payout state |
 
 The Days 3–8 AI-owned rows are exercised by the unit/service/security suite.
 Payment, delivery, reservation, and live bargain-session behaviour remain

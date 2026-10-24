@@ -64,3 +64,18 @@ The native-speaker gate is complete. No tone corrections were requested.
 - The English and Nigerian Pidgin tone was confirmed as natural and approved.
 - No tone corrections were requested.
 - Days 7–8 native-speaker review gate: **Approved**.
+
+## Day 10 additions
+
+- Rows `PG-T2-001` through `PG-T2-011` pass structural CSV, identifier and
+  JSON validation.
+- They cover five MARK_DISPATCHED variants, five dispute reasons, and one
+  additional code-switched dispute report.
+- The Day 10 dispatch/dispute phrase section and the Pidgin examples in
+  `MARK_DISPATCHED.prompt.md` and `DISPUTE_REPORT.prompt.md` are ready for
+  read-aloud review.
+- The AI Track native Pidgin speaker read the two prompt examples, the phrase
+  section and all 11 rows aloud on 2026-10-24 (Africa/Lagos).
+- The English and Nigerian Pidgin tone was confirmed as natural and approved.
+- No corrections were requested.
+- Day 10 native-speaker review gate: **Approved**.

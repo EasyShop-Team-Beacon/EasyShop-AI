@@ -25,6 +25,7 @@ function fallbackIntent(text, context = {}) {
   if (isAffirmative(value)) return ['CONFIRM', 0.96];
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
+  if (/\b(?:dispatch(?:ed)?|sent out|send out|gone out for delivery|don dispatch|don go for delivery|rider don carry)\b/i.test(value)) return ['MARK_DISPATCHED', 0.95];
   if (/\b(?:hide|remove|comot)\b.*\b(?:catalogue|catalog|shop)\b|\bhide\b\s+.+$/i.test(value)) return ['HIDE_PRODUCT', 0.93];
   if (/\b(?:set|make|change)\b.*\btarget margin\b|\bmargin\b.*\b(?:percent|%)\b/i.test(value)) return ['SET_TARGET_MARGIN', 0.93];
   if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', /\bthat one\b/i.test(value) ? 0.78 : 0.92];
@@ -101,6 +102,10 @@ function cleanName(value) {
 
 function extractEntities(text, intent) {
   const value = String(text);
+  if (intent === 'MARK_DISPATCHED') {
+    const orderId = value.match(/(?:order\s*)?#?([a-z]{2,5}-\d+|\d{2,})\b/i)?.[1];
+    return orderId ? { order_id: orderId.toUpperCase() } : {};
+  }
   if (intent === 'APPROVE_PRICE_CHANGE') {
     const product = value.match(/(?:approve|update)\s+(?:the\s+)?(?:suggested|new)?\s*price(?:\s+change)?\s+for\s+(?:the\s+)?(.+?)[.!]?$/i)?.[1];
     return Object.fromEntries(Object.entries({ confirmation: true, product_name: cleanName(product) }).filter(([, item]) => item !== null));
@@ -222,6 +227,7 @@ function validateDay3(intent, entities, context = {}) {
     if (context.productMatches > 1) issues.push('product_ambiguous');
     if (context.productMatches === 0) issues.push('product_not_found');
   }
+  if (intent === 'MARK_DISPATCHED' && !entities.order_id) issues.push('missing_order_id');
   return { valid: !issues.some((issue) => !issue.endsWith('_warning')), issues };
 }
 
@@ -299,6 +305,11 @@ function normalizeProviderResult(parsed, context = {}) {
     if (typeof entities.quantity === 'string') entities.quantity = parseQuantity(entities.quantity);
     delete entities.product; delete entities.new_cost_price_ngn; delete entities.cost_price_ngn;
   }
+  if (parsed.intent === 'MARK_DISPATCHED') {
+    if (entities.order != null && entities.order_id == null) entities.order_id = entities.order;
+    if (entities.order_id != null) entities.order_id = String(entities.order_id).replace(/^#/, '').toUpperCase();
+    delete entities.order;
+  }
   if (parsed.intent === 'DAILY_REPORT') return { ...parsed, entities: {} };
   if (parsed.intent === 'UNKNOWN') return { ...parsed, confidence: Math.min(Number(parsed.confidence) || 0, 0.49), entities: {} };
   return { ...parsed, entities };
@@ -338,7 +349,7 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices, compute margins or report figures, or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value. For ADD_STOCK use product_name, quantity. For HIDE_PRODUCT use product_name. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers. For SET_TARGET_MARGIN use target_margin_percent. For RECORD_SALE use product_name, quantity, total_amount, and optional customer; "at 35k each" means total_amount is quantity times the stated unit price. For RECORD_EXPENSE use amount and optional item/category. For RECORD_COST_UPDATE use product_name, new_cost_price, and optional quantity. STOCK_QUERY has optional product_name. DAILY_REPORT has no entities. APPROVE_PRICE_CHANGE is allowed only when pending_price_suggestion is true; otherwise an affirmative reply is CONFIRM. Context: pending_price_suggestion=${Boolean(context.pendingPriceSuggestion)}. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "I don sell" is RECORD_SALE; "I don spend" is RECORD_EXPENSE; "cost don increase" is RECORD_COST_UPDATE; "How market be today?" is DAILY_REPORT; "Wetin remain?" is STOCK_QUERY; "Wetin X don buy before" is CUSTOMER_HISTORY.` },
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices, compute margins or report figures, or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value. For ADD_STOCK use product_name, quantity. For HIDE_PRODUCT use product_name. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers. For SET_TARGET_MARGIN use target_margin_percent. For MARK_DISPATCHED use only order_id. For RECORD_SALE use product_name, quantity, total_amount, and optional customer; "at 35k each" means total_amount is quantity times the stated unit price. For RECORD_EXPENSE use amount and optional item/category. For RECORD_COST_UPDATE use product_name, new_cost_price, and optional quantity. STOCK_QUERY has optional product_name. DAILY_REPORT has no entities. APPROVE_PRICE_CHANGE is allowed only when pending_price_suggestion is true; otherwise an affirmative reply is CONFIRM. Context: pending_price_suggestion=${Boolean(context.pendingPriceSuggestion)}. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "I don sell" is RECORD_SALE; "I don spend" is RECORD_EXPENSE; "cost don increase" is RECORD_COST_UPDATE; "How market be today?" is DAILY_REPORT; "Wetin remain?" is STOCK_QUERY; "Wetin X don buy before" is CUSTOMER_HISTORY; "I don dispatch #1043" is MARK_DISPATCHED.` },
         { role: 'user', content: text },
       ],
     }));
