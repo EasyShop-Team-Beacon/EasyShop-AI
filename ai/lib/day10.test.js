@@ -14,12 +14,20 @@ test('dispatch variants extract the stated order id', () => {
     ['Order #1043 dispatched', '1043'],
     ["I've sent out 1043", '1043'],
     ['Order ES-104 has gone out for delivery', 'ES-104'],
+    ['Dispatch am don go for order 1043', '1043'],
   ]) {
     const result = fallbackClassify(text);
     assert.equal(result.intent, 'MARK_DISPATCHED', text);
     assert.equal(result.entities.order_id, id, text);
     assert.equal(result.validation.valid, true, text);
   }
+});
+
+test('unclear dispute asks one focused clarification', async () => {
+  const service = new EasyShopAiService({ productsApi: {}, knowApi: {} });
+  const result = await service.handleText({ messageId: 'dispute-unclear', sellerId: 'buyer', text: 'Something is wrong' });
+  assert.equal(result.dispute.reason, 'unclear');
+  assert.match(result.message, /What happened.*which order/i);
 });
 
 test('dispatch without an order id asks which order and creates no pending mutation', async () => {

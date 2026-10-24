@@ -103,3 +103,23 @@ Backend integration work.
 - Different sellers retain independent queues and pending state.
 - Buyer interpretation is stateless, so simultaneous bargain messages cannot share extracted amounts.
 - Expired confirmations are blocked before API mutation.
+
+## Days 12–13 second-half edge cases
+
+| Situation | Behaviour | Evidence |
+| --- | --- | --- |
+| Credit sale missing due date | Ask when the customer should pay | Automated validation |
+| Customer phone is known missing | Ask once for the number | Automated validation |
+| Customer or product has several matches | Ask which one; never save | Automated validation |
+| Credit amount is missing, zero or negative | Ask for a positive amount | Automated validation |
+| Customer has several outstanding debts | Ask which debt was paid | Automated validation |
+| Debt customer not found | Relay safe Backend not-found copy | Adapter contract |
+| Supplier product absent or ambiguous | Offer listing or ask which product | Automated validation |
+| Supplier, quantity or unit cost missing/invalid | Ask for the specific value | Automated validation |
+| CUSTOMER_QUERY has no customers | Return empty Backend result without invention | Adapter contract |
+| CUSTOMER_HISTORY customer not found | Relay safe not-found copy | Adapter contract |
+| PAUSE_REMINDER has no active debt | Relay safe no-active-debt copy | Adapter contract |
+
+Failure-mode map: missing/ambiguous input asks one focused question; invalid
+input blocks; typed Backend rejection is relayed with approved safe copy; model
+unavailability uses rules/templates; voice failure uses M18.

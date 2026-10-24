@@ -105,3 +105,28 @@ EN-T2-009,English,Buyer refused to give the delivery code for order #1050,UNKNOW
 EN-T2-010,English,Customer did not show up for order #1051,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_no_show"",""reporter"":""seller"",""order_id"":""1051""}",Day 10 dispute language layer
 EN-T2-011,English,There is an issue with that order,UNKNOWN,{},Day 10 deliberately unclear dispute reason; ask what happened and which order
 EN-T2-012,English,The delivery matter is somehow,UNKNOWN,{},Day 10 deliberately unclear dispute reason; no invention
+EN-T2B-001,English,"Tunde owes 15k, pays end of month",RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000,""due_date"":""2026-10-31""}",Day 12; amount-only debt; context date 2026-10-24
+EN-T2B-002,English,"Tunde owes 15k for the bag, pays tomorrow",RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000,""due_date"":""2026-10-25"",""product"":""bag""}",Day 13; product-naming credit sale
+EN-T2B-003,English,"Chidi owes 8k, pays next week",RECORD_CREDIT_SALE,"{""customer_name"":""Chidi"",""amount"":8000,""due_date"":""2026-10-31""}",Day 13; relative date
+EN-T2B-004,English,"Ngozi owes 20k, pays on Friday, phone 08031234567",RECORD_CREDIT_SALE,"{""customer_name"":""Ngozi"",""amount"":20000,""due_date"":""2026-10-30"",""phone"":""08031234567""}",Day 13; next Friday; optional phone
+EN-T2B-005,English,Tunde owes 15k,RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000}",Day 13 edge; missing due date must be requested
+EN-T2B-006,English,Tunde has paid,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 12
+EN-T2B-007,English,Tunde paid me,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13 variant
+EN-T2B-008,English,Tunde has settled,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13 variant
+EN-T2B-009,English,Mark Tunde debt paid,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13 read-back required
+EN-T2B-010,English,"Bought 20 bags from Alaba Bags at 12k each, I owe 100k",RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Alaba Bags"",""product"":""bags"",""quantity"":20,""cost_per_unit"":12000,""amount_owed"":100000}",PRD 11.14 example; no total computed
+EN-T2B-011,English,I bought 10 shoes from ABC at 8k each,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""ABC"",""product"":""shoes"",""quantity"":10,""cost_per_unit"":8000}",Day 12; fully paid
+EN-T2B-012,English,Restock 15 bags from Alaba at 12k,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Alaba"",""product"":""bags"",""quantity"":15,""cost_per_unit"":12000}",Day 13 variant
+EN-T2B-013,English,I bought 6 gowns from Main Market at 9k each,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Main Market"",""product"":""gowns"",""quantity"":6,""cost_per_unit"":9000}",Day 12
+EN-T2B-014,English,Bought bags from ABC at 8k,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""ABC"",""product"":""bags"",""cost_per_unit"":8000}",Day 13 edge; missing quantity
+EN-T2B-015,English,Who are my best customers?,CUSTOMER_QUERY,{},Day 12; no entities and no confirmation
+EN-T2B-016,English,My top customers,CUSTOMER_QUERY,{},Day 12; no entities
+EN-T2B-017,English,Top 5 customers,CUSTOMER_QUERY,{},Day 13; Backend supplies results
+EN-T2B-018,English,What did Tunde buy?,CUSTOMER_HISTORY,"{""customer_name"":""Tunde""}",Day 12; no confirmation
+EN-T2B-019,English,Tunde purchase history,CUSTOMER_HISTORY,"{""customer_name"":""Tunde""}",Day 12
+EN-T2B-020,English,Show me Ngozi buying history,CUSTOMER_HISTORY,"{""customer_name"":""Ngozi""}",Day 13
+EN-T2B-021,English,What has Chidi bought before?,CUSTOMER_HISTORY,"{""customer_name"":""Chidi""}",Day 13
+EN-T2B-022,English,Stop reminding Tunde,PAUSE_REMINDER,"{""customer_name"":""Tunde""}",Day 12; confirmation required
+EN-T2B-023,English,No more reminders for Ngozi,PAUSE_REMINDER,"{""customer_name"":""Ngozi""}",Day 12
+EN-T2B-024,English,Pause Chidi's reminder,PAUSE_REMINDER,"{""customer_name"":""Chidi""}",Day 13
+EN-T2B-025,English,Hold Tunde debt reminder,PAUSE_REMINDER,"{""customer_name"":""Tunde""}",Day 13; low-confidence phrasing expected to clarify if needed

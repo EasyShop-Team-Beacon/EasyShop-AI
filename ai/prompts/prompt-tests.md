@@ -112,3 +112,17 @@ deliberately unclear English dispute messages, and exact EN/PG M11–M13 copy.
 Missing dispatch identifiers ask which order. Mutation remains behind explicit
 confirmation. Dispute classification never decides a result or adds financial
 information.
+
+## Days 11–13 Tier 2 second-half prompt audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 18/18 deterministic production cases passed
+**Provider calls:** 0; live-provider prompt evidence remains quota-dependent
+
+Each of `RECORD_CREDIT_SALE`, `MARK_DEBT_PAID`,
+`RECORD_SUPPLIER_PURCHASE`, `CUSTOMER_QUERY`, `CUSTOMER_HISTORY`, and
+`PAUSE_REMINDER` was checked with three English/Pidgin or code-switched
+messages. Expected and actual JSON matched for intent and stated entities.
+The audit also proved that supplier totals are never computed, query intents
+create no pending confirmation, and all four record-changing intents save only
+after explicit Yes.

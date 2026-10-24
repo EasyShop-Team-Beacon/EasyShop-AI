@@ -20,7 +20,7 @@ const cases = [
   ['This stock matter nko?', 'STOCK_QUERY', {}],
   ['How market be today?', 'DAILY_REPORT', {}],
   ['Who is my best customer?', 'CUSTOMER_QUERY', {}],
-  ['What did Tunde buy?', 'CUSTOMER_HISTORY', {}],
+  ['What did Tunde buy?', 'CUSTOMER_HISTORY', { customer_name: 'Tunde' }],
 ];
 
 for (const [message, intent, entities] of cases) test(message, () => {

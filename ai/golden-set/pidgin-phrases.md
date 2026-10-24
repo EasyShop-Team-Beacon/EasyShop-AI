@@ -1,5 +1,16 @@
 # Nigerian Pidgin phrase reference
 
+## Days 11–13 Tier 2 second-half phrases
+
+- Credit sale: `owe me`, `e go pay`, `end of month`, `next week`, `on Friday`.
+- Debt paid: `don pay`, `pay me finish`, `don settle`, `don clear`.
+- Supplier purchase: `I buy ... from ... at ...`, `I still owe ...`.
+- Customer ranking: `Who buy pass?`, `Who be my best buyers?`.
+- Customer history: `Wetin Tunde buy?`, `Tunde don buy wetin?`.
+- Pause reminder: `Make I no remind Tunde`, `Make Tunde reminder rest small`.
+
+These additions passed the Days 11–13 native-speaker read-aloud gate on
+2026-10-24 (Africa/Lagos).
 This Day 1 reference supports golden-set labelling and later prompt design. It
 does not replace entity validation, confidence handling, read-back, or explicit
 confirmation.

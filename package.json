@@ -5,7 +5,7 @@
   "description": "AI foundations for EasyShop by Team Beacon",
   "type": "commonjs",
   "scripts": {
-    "check": "node --check ai/config/models.js && node --check ai/test-connection.js && node --check ai/test-intent.js && node --check ai/test-prompts.js && node --check ai/test-day5-prompts.js && node --check ai/test-know-prompts.js && node --check ai/test-know-contracts.js && node --check ai/test-bargain-cases.js && node --check ai/test-floor-security.js && node --check ai/test-voice-latency.js && node --check ai/test-day9-flow.js && node --check ai/test-day9-tier1.js && node --check ai/test-day9-prompts.js && node --check ai/test-day9-voice-set.js && node --check ai/test-day10.js && node --check ai/lib/buyer-interpreter.js && node --check ai/lib/dispute-interpreter.js && node --check ai/lib/fulfilment-flow.js && node --check ai/lib/messages.js && node --check ai/lib/parsers.js && node --check ai/lib/nlu.js && node --check ai/lib/transcription.js && node --check ai/lib/list-flow.js && node --check ai/lib/know-flow.js && node --check ai/lib/quota.js && node --check ai/lib/dedupe.js && node --check ai/lib/nlu-log.js && node --check ai/lib/service.js",
+    "check": "node --check ai/config/models.js && node --check ai/test-connection.js && node --check ai/test-intent.js && node --check ai/test-prompts.js && node --check ai/test-day5-prompts.js && node --check ai/test-know-prompts.js && node --check ai/test-know-contracts.js && node --check ai/test-bargain-cases.js && node --check ai/test-floor-security.js && node --check ai/test-voice-latency.js && node --check ai/test-day9-flow.js && node --check ai/test-day9-tier1.js && node --check ai/test-day9-prompts.js && node --check ai/test-day9-voice-set.js && node --check ai/test-day10.js && node --check ai/lib/buyer-interpreter.js && node --check ai/lib/dispute-interpreter.js && node --check ai/lib/fulfilment-flow.js && node --check ai/lib/tier2-flow.js && node --check ai/lib/messages.js && node --check ai/lib/parsers.js && node --check ai/lib/nlu.js && node --check ai/lib/transcription.js && node --check ai/lib/list-flow.js && node --check ai/lib/know-flow.js && node --check ai/lib/quota.js && node --check ai/lib/dedupe.js && node --check ai/lib/nlu-log.js && node --check ai/lib/service.js",
     "test": "node --test",
     "test:connection": "node --env-file=.env ai/test-connection.js",
     "test:intent": "node --env-file=.env ai/test-intent.js",
@@ -25,7 +25,8 @@
     "test:day9-prompts": "node ai/test-day9-prompts.js",
     "test:day9-voice-set": "node --env-file=.env ai/test-day9-voice-set.js",
     "test:intent:run5:final": "node --env-file=.env ai/test-intent.js --run 5 --final",
-    "test:day10": "node ai/test-day10.js"
+    "test:day10": "node ai/test-day10.js",
+    "test:day13": "node --test ai/lib/day13.test.js && node ai/test-day13.js"
   },
   "dependencies": {
     "openai": "^7.43.0"

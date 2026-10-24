@@ -34,3 +34,17 @@ test('DENY, expiry and missing adapter never mutate an order', async () => {
   assert.equal(failed.saved, false);
   assert.match(failed.message, /could not mark/i);
 });
+
+test('Backend dispatch rejections are relayed safely', async () => {
+  for (const [code, expected] of [
+    ['PENDING_PAYMENT', /not paid/i], ['CANCELLED', /cancelled/i],
+    ['ALREADY_DISPATCHED', /already/i], ['NOT_FOUND', /cannot find/i],
+  ]) {
+    const flow = new FulfilmentFlow({ ordersApi: { markDispatched: async () => { const error = new Error('private backend detail'); error.code = code; throw error; } } });
+    flow.proposeDispatch(code, { order_id: '1043' });
+    const result = await flow.confirm(code, 'CONFIRM');
+    assert.equal(result.saved, false);
+    assert.match(result.message, expected);
+    assert.doesNotMatch(result.message, /private backend detail/i);
+  }
+});

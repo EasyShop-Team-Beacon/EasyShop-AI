@@ -93,3 +93,10 @@ of the process.
 - Report generation: AI classification is local/provider NLU only. The under-5-second report-generation target cannot be measured until the live Backend report endpoint is connected.
 - Alert: instruction traffic is currently rate-limited enough to trigger a latency alert. Keep evaluation pacing at or below documented token/request limits and use the Groq console as the authority for remaining account quota.
 - Full-run disposition: the 166-message provider evaluation was stopped after about 40 minutes of sustained 429 responses. The harness saves only completed runs, so no partial provider metrics were written and `evaluation-run-4-final.md` is explicitly labelled as a deterministic fallback baseline.
+
+## Days 11–13 final note
+
+- The 50-row Tier 2 second-half evaluation used deterministic production rules: 50/50 intent and exact entities, zero provider requests and zero tokens.
+- Local classification is below the 5-second text target, but that is not a network measurement.
+- Prior voice latency checks remain below 10 seconds; report generation, order creation and payment-webhook latency are Backend-owned and were not re-measured.
+- A full live-provider rerun was not claimed. Groq console headroom is authoritative, and earlier same-day runs encountered sustained 429s.

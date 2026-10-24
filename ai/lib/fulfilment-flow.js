@@ -42,14 +42,21 @@ class FulfilmentFlow {
     if (typeof this.ordersApi.markDispatched !== 'function') {
       return { saved: false, operation: state.type, message: renderMessage('DISPATCH_FAILED', {}, state.language) };
     }
-    const order = await this.ordersApi.markDispatched(state.entities.order_id);
-    this.pending.delete(sellerId);
-    return {
-      saved: true,
-      operation: state.type,
-      order,
-      message: renderMessage('DISPATCH_SAVED', { id: state.entities.order_id }, state.language),
-    };
+    try {
+      const order = await this.ordersApi.markDispatched(state.entities.order_id);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, order, message: renderMessage('DISPATCH_SAVED', { id: state.entities.order_id }, state.language) };
+    } catch (error) {
+      this.pending.delete(sellerId);
+      const status = String(error?.code ?? error?.status ?? '').toUpperCase();
+      const message = status.includes('NOT_PAID') || status.includes('PENDING_PAYMENT')
+        ? 'That order is not paid yet, so it cannot be marked as dispatched.'
+        : status.includes('CANCEL') ? 'That order is cancelled and cannot be dispatched.'
+          : status.includes('ALREADY') ? `Order #${state.entities.order_id} is already marked as dispatched.`
+            : status.includes('NOT_FOUND') || status === '404' ? `I cannot find order #${state.entities.order_id}.`
+              : renderMessage('DISPATCH_FAILED', {}, state.language);
+      return { saved: false, operation: state.type, message };
+    }
   }
 }
 

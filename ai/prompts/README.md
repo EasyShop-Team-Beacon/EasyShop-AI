@@ -50,3 +50,8 @@ native Pidgin speaker read the Pidgin examples in
 dispatch/dispute phrase section, and `PG-T2-001` through `PG-T2-011` aloud.
 The English and Pidgin tone was confirmed as natural and approved. No
 corrections were requested.
+
+Days 11–13 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The native
+speaker read the six second-half Tier 2 prompts, the Tier 2 phrase section,
+`PG-T2B-001` through `PG-T2B-025`, the new Pidgin read-back copy, and M15
+aloud. The Pidgin tone was confirmed natural and approved.
