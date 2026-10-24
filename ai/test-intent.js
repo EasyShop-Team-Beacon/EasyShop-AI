@@ -133,7 +133,8 @@ function evaluate(examples, predictions) {
   const knowExamples = examples.filter((item) => KNOW_INTENTS.has(item.intent) && /KNOW/i.test(item.id));
   const knowEntityExamples = knowExamples.filter((item) => ['RECORD_SALE', 'RECORD_EXPENSE', 'RECORD_COST_UPDATE', 'STOCK_QUERY'].includes(item.intent));
   const tier1Examples = examples.filter((item) => TIER1_INTENTS.has(item.intent) || item.intent.startsWith('BUYER_'));
-  const perEntity = Object.fromEntries(ENTITY_TYPES.map((type) => [type, entityCounts(scoped, predictions, new Set([type]))]));
+  const allEntityTypes = [...new Set(examples.flatMap((example) => Object.keys(canonicalEntities(example.entities, example.intent))))].sort();
+  const perEntity = Object.fromEntries(allEntityTypes.map((type) => [type, entityCounts(examples, predictions, new Set([type]))]));
   const succeeds = (item) => {
     const prediction = predictions.get(item.id);
     return prediction?.intent === item.intent
@@ -325,7 +326,7 @@ function renderReport(examples, predictions, metrics, mode, runNumber, final = f
     '',
     '| Entity | Precision | Recall | F1 |',
     '| --- | ---: | ---: | ---: |',
-    ...ENTITY_TYPES.map((type) => `| ${type} | ${percent(metrics.perEntity[type].precision)} | ${percent(metrics.perEntity[type].recall)} | ${percent(metrics.perEntity[type].f1)} |`),
+    ...Object.entries(metrics.perEntity).map(([type, counts]) => `| ${type} | ${percent(counts.precision)} | ${percent(counts.recall)} | ${percent(counts.f1)} |`),
     '',
     '### KNOW entities', '',
     '| Entity | Precision | Recall | F1 |', '| --- | ---: | ---: | ---: |',

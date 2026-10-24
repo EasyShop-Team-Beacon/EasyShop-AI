@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { performance } = require('node:perf_hooks');
 const MODEL_CONFIG = require('./config/models');
 const { interpretBuyerMessage } = require('./lib/buyer-interpreter');
 const { fallbackClassify } = require('./lib/nlu');
@@ -50,41 +51,52 @@ async function runScenario(scenario, index) {
   const sellerId = `seller-${index}`;
   const at = () => new Date().toISOString();
   const evidence = [];
+  const record = async (step, action) => {
+    const started = performance.now();
+    await action();
+    evidence.push([at(), step, `${(performance.now() - started).toFixed(2)} ms`, 'Pass']);
+  };
 
-  const list = await service.handleText({ messageId: `${index}-list`, sellerId, text: scenario.listing, language: scenario.language, context: { photoProvided: true } });
-  assert.equal(list.nlu.intent, 'LIST_PRODUCT');
-  assert.deepEqual({ ...list.nlu.entities, product_name: list.nlu.entities.product_name.toLowerCase() }, { product_name: 'designer heels', selling_price_ngn: 45000, cost_price_ngn: 30000, quantity: 10 });
-  assert.equal(list.saved, false);
-  evidence.push([at(), 'LIST extract + read-back', 'Pass']);
-  const listed = await service.handleText({ messageId: `${index}-list-confirm`, sellerId, text: scenario.confirm, language: scenario.language });
-  assert.equal(listed.saved, true);
-  assert.equal(calls.filter(([name]) => name === 'createProduct').length, 1);
-  evidence.push([at(), 'LIST explicit confirmation + save', 'Pass']);
+  await record('LIST extract + read-back', async () => {
+    const list = await service.handleText({ messageId: `${index}-list`, sellerId, text: scenario.listing, language: scenario.language, context: { photoProvided: true } });
+    assert.equal(list.nlu.intent, 'LIST_PRODUCT');
+    assert.deepEqual({ ...list.nlu.entities, product_name: list.nlu.entities.product_name.toLowerCase() }, { product_name: 'designer heels', selling_price_ngn: 45000, cost_price_ngn: 30000, quantity: 10 });
+    assert.equal(list.saved, false);
+  });
+  await record('LIST explicit confirmation + save', async () => {
+    const listed = await service.handleText({ messageId: `${index}-list-confirm`, sellerId, text: scenario.confirm, language: scenario.language });
+    assert.equal(listed.saved, true);
+    assert.equal(calls.filter(([name]) => name === 'createProduct').length, 1);
+  });
 
-  const offerOne = interpretBuyerMessage(scenario.firstOffer);
-  assert.deepEqual({ type: offerOne.type, amount_ngn: offerOne.amount_ngn }, { type: 'offer', amount_ngn: 30000 });
-  assert.deepEqual(applyBackendBargain(offerOne), { action: 'counter', amount_ngn: 32500 });
-  evidence.push([at(), 'SELL first offer interpreted; Backend counter fixture', 'Pass']);
-  const offerTwo = interpretBuyerMessage(scenario.secondOffer);
-  assert.deepEqual({ type: offerTwo.type, amount_ngn: offerTwo.amount_ngn }, { type: 'offer', amount_ngn: 32000 });
-  assert.deepEqual(applyBackendBargain(offerTwo), { action: 'accept', amount_ngn: 32000 });
-  evidence.push([at(), 'SELL second offer interpreted; Backend acceptance fixture', 'Pass']);
+  await record('SELL first offer interpreted; Backend counter fixture', async () => {
+    const offerOne = interpretBuyerMessage(scenario.firstOffer);
+    assert.deepEqual({ type: offerOne.type, amount_ngn: offerOne.amount_ngn }, { type: 'offer', amount_ngn: 30000 });
+    assert.deepEqual(applyBackendBargain(offerOne), { action: 'counter', amount_ngn: 32500 });
+  });
+  await record('SELL second offer interpreted; Backend acceptance fixture', async () => {
+    const offerTwo = interpretBuyerMessage(scenario.secondOffer);
+    assert.deepEqual({ type: offerTwo.type, amount_ngn: offerTwo.amount_ngn }, { type: 'offer', amount_ngn: 32000 });
+    assert.deepEqual(applyBackendBargain(offerTwo), { action: 'accept', amount_ngn: 32000 });
+  });
 
-  const report = await service.handleText({ messageId: `${index}-report`, sellerId, text: scenario.report, language: scenario.language });
-  assert.equal(report.nlu.intent, 'DAILY_REPORT');
-  assert.equal(report.query, true);
-  assert.match(report.message, /145,000.*4.*45,000/);
-  evidence.push([at(), 'KNOW report classification + Backend-filled M16', 'Pass']);
-  const cost = await service.handleText({ messageId: `${index}-cost`, sellerId, text: scenario.cost, language: scenario.language, context: { productMatches: 1, productId: 'shoes' } });
-  assert.equal(cost.nlu.intent, 'RECORD_COST_UPDATE');
-  assert.equal(cost.nlu.entities.new_cost_price, 34000);
-  assert.equal(cost.saved, false);
-  await service.handleText({ messageId: `${index}-cost-confirm`, sellerId, text: scenario.confirm, language: scenario.language });
-  assert.equal(calls.filter(([name]) => name === 'updateCost').length, 1);
-  const approval = await service.handleText({ messageId: `${index}-approve`, sellerId, text: scenario.approve, language: scenario.language, context: { pendingPriceSuggestion: true, priceSuggestionId: `suggestion-${index}` } });
-  assert.equal(approval.nlu.intent, 'APPROVE_PRICE_CHANGE');
-  assert.equal(approval.payload.suggestion_id, `suggestion-${index}`);
-  evidence.push([at(), 'KNOW cost extraction + pending price approval', 'Pass']);
+  await record('KNOW report classification + Backend-filled M16', async () => {
+    const report = await service.handleText({ messageId: `${index}-report`, sellerId, text: scenario.report, language: scenario.language });
+    assert.equal(report.nlu.intent, 'DAILY_REPORT');
+    assert.equal(report.query, true);
+    assert.match(report.message, /145,000.*4.*45,000/);
+  });
+  await record('KNOW cost extraction + pending price approval', async () => {
+    const cost = await service.handleText({ messageId: `${index}-cost`, sellerId, text: scenario.cost, language: scenario.language, context: { productMatches: 1, productId: 'shoes' } });
+    assert.equal(cost.nlu.intent, 'RECORD_COST_UPDATE');
+    assert.equal(cost.nlu.entities.new_cost_price, 34000);
+    assert.equal(cost.saved, false);
+    await service.handleText({ messageId: `${index}-cost-confirm`, sellerId, text: scenario.confirm, language: scenario.language });
+    assert.equal(calls.filter(([name]) => name === 'updateCost').length, 1);
+    const approval = await service.handleText({ messageId: `${index}-approve`, sellerId, text: scenario.approve, language: scenario.language, context: { pendingPriceSuggestion: true, priceSuggestionId: `suggestion-${index}` } });
+    assert.equal(approval.nlu.intent, 'APPROVE_PRICE_CHANGE');
+    assert.equal(approval.payload.suggestion_id, `suggestion-${index}`);
+  });
   return evidence;
 }
 
@@ -100,7 +112,7 @@ async function main() {
     '> Scope note: these runs prove the AI half and the agreed hand-offs. They do not claim that the separately owned deployed Backend, catalog, payment, or WhatsApp paths were exercised.', '',
   ];
   for (const { scenario, evidence } of results) {
-    lines.push(`## ${scenario.name} run`, '', '| Timestamp | Step | Result |', '| --- | --- | --- |');
+    lines.push(`## ${scenario.name} run`, '', '| Timestamp | Step | AI response time | Result |', '| --- | --- | ---: | --- |');
     for (const row of evidence) lines.push(`| ${row.join(' | ')} |`);
     lines.push('');
   }

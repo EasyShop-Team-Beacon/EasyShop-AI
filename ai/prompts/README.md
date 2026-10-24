@@ -64,3 +64,10 @@ All other Tier 1 and Tier 2 Pidgin prompts/messages retain their earlier
 approvals. Final deterministic prompt evidence: Tier 1 60/60, Tier 2 first half
 29/29 including copy, and Tier 2 second half 50/50 golden rows plus 18/18
 prompt cases.
+
+Days 17–18 freeze review: **Approved by prior review** on 2026-10-24
+(Africa/Lagos). No production prompt, Pidgin example, or approved message copy
+changed after the Days 14–16 native-speaker approval. The frozen golden set
+still covers every Tier 1 and Tier 2 intent, code-switching, UNKNOWN cases and
+reviewed low-confidence cases. The missing PRD M1 source copy remains an
+explicit external copy-verification gap; no substitute text was invented.
