@@ -31,6 +31,10 @@ remaining headroom is 20% or lower.
 | 2026-10-24 | KNOW live connection diagnosis | Instruction | 1 success after 429 retry guidance | 196 | 0 | Text latency 18,279 ms missed the 5 s NFR during rate limiting | **Yes** |
 | 2026-10-24 | KNOW live connection diagnosis | Speech-to-text | 1 | n.a. | 2.8955 | 506 ms; exact labelled transcript | No |
 | 2026-10-24 | Full combined evaluation run 4 attempt | Instruction + rules | No complete total; run stopped without persisting partial predictions | No complete total | 0 | Sustained HTTP 429 responses continued for about 40 minutes despite 9-second pacing; retry after console quota headroom recovers | **Yes** |
+| 2026-10-24 | Day 9 live connection check | Instruction | 1 successful text call plus intentional malformed request | 196 on successful request | 0 | 3,398 ms text latency; inside 5-second target | No |
+| 2026-10-24 | Day 9 live connection check | Speech-to-text | 1 | n.a. | 2.8955 | 381 ms; exact labelled transcript | No |
+| 2026-10-24 | Day 9 full live evaluation attempt | Instruction + rules | Incomplete; exact provider-call total unavailable | Incomplete; no partial total persisted | 0 | Paced at 9 seconds after provider attempts; stopped after more than 40 minutes without a completed report to protect demo quota | **Yes** |
+| 2026-10-24 | Day 9 seven-note voice benchmark, three iterations | Speech-to-text | 21 | n.a. | 123.62 total | Final production pipeline: 6/7 downstream successes; p95 1,049 ms | No |
 
 Earlier development and prompt-test calls on the same date predate complete
 token aggregation. Treat the console as the authority for account-wide daily

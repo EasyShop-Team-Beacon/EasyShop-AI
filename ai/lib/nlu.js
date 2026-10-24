@@ -6,6 +6,7 @@ const { parseMoney, parseQuantity } = require('./parsers');
 
 const INTENTS = Object.freeze(['LIST_PRODUCT','RECORD_SALE','RECORD_CREDIT_SALE','MARK_DEBT_PAID','RECORD_SUPPLIER_PURCHASE','RECORD_EXPENSE','RECORD_COST_UPDATE','DAILY_REPORT','STOCK_QUERY','DEBT_QUERY','CUSTOMER_QUERY','CUSTOMER_HISTORY','EDIT_PRODUCT','ADD_STOCK','HIDE_PRODUCT','SET_FLOOR_PRICE','SET_TARGET_MARGIN','SET_DELIVERY_FEE','MARK_DISPATCHED','PAUSE_REMINDER','SEND_FLYER','DASHBOARD_LINK','APPROVE_PRICE_CHANGE','CONFIRM','DENY','CANCEL','HELP','UNKNOWN']);
 const DAY3_INTENTS = new Set(['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK', 'CONFIRM', 'DENY']);
+const TIER1_INTENTS = new Set(['LIST_PRODUCT', 'CONFIRM', 'DENY', 'CANCEL', 'EDIT_PRODUCT', 'ADD_STOCK', 'HIDE_PRODUCT', 'SET_FLOOR_PRICE', 'SET_TARGET_MARGIN', 'RECORD_SALE', 'RECORD_EXPENSE', 'RECORD_COST_UPDATE', 'DAILY_REPORT', 'STOCK_QUERY', 'APPROVE_PRICE_CHANGE', 'HELP', 'UNKNOWN']);
 const INTENT_GUIDE = 'LIST_PRODUCT=create a catalogue item; RECORD_SALE=completed sale; RECORD_CREDIT_SALE=sale to be paid later; MARK_DEBT_PAID=customer repaid debt; RECORD_SUPPLIER_PURCHASE=bought stock from supplier; RECORD_EXPENSE=business expense; RECORD_COST_UPDATE=change cost price; DAILY_REPORT=today business report; STOCK_QUERY=stock remaining; DEBT_QUERY=who owes; CUSTOMER_QUERY=customer details; CUSTOMER_HISTORY=past purchases; EDIT_PRODUCT=edit catalogue field other than cost-only update; ADD_STOCK=increase stock; HIDE_PRODUCT=remove from catalogue view; SET_FLOOR_PRICE=lowest bargaining price; SET_TARGET_MARGIN=profit margin target; SET_DELIVERY_FEE=delivery charge; MARK_DISPATCHED=order sent; PAUSE_REMINDER=hold reminder; SEND_FLYER=send flyer; DASHBOARD_LINK=request dashboard URL; APPROVE_PRICE_CHANGE=approve suggested change; CONFIRM=yes; DENY=no; CANCEL=stop current flow; HELP=capability help; UNKNOWN=unrecoverable action.';
 
 function languageOf(text) {
@@ -18,15 +19,18 @@ function isAffirmative(value) {
 
 function fallbackIntent(text, context = {}) {
   const value = String(text).toLowerCase().trim();
-  if (context.pendingPriceSuggestion && isAffirmative(value)) return ['APPROVE_PRICE_CHANGE', 0.97];
+  if (context.pendingPriceSuggestion && (isAffirmative(value) || /\b(?:approve|update)\b.*\bprice\b/i.test(value))) return ['APPROVE_PRICE_CHANGE', 0.97];
   if (context.pendingPriceSuggestion && /^(?:maybe|i no sure)(?:\b|[,.])/i.test(value)) return ['UNKNOWN', 0.45];
   if (/\bno bargain\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.94];
   if (isAffirmative(value)) return ['CONFIRM', 0.96];
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
-  if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', 0.92];
-  if (/\brename\b.+\bto\b|\b(change|rename|update|make)\b.*\b(?:price|name|description|category|quantity|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', 0.91];
-  if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b|^[^,]+,\s*selling\s+for\s+.+\bcost\b.+\bi have\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
+  if (/\b(?:hide|remove|comot)\b.*\b(?:catalogue|catalog|shop)\b|\bhide\b\s+.+$/i.test(value)) return ['HIDE_PRODUCT', 0.93];
+  if (/\b(?:set|make|change)\b.*\btarget margin\b|\bmargin\b.*\b(?:percent|%)\b/i.test(value)) return ['SET_TARGET_MARGIN', 0.93];
+  if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', /\bthat one\b/i.test(value) ? 0.78 : 0.92];
+  if (/\bupdate\b.*\bcost price\b/i.test(value)) return ['RECORD_COST_UPDATE', 0.95];
+  if (/\brename\b.+\bto\b|\b(change|rename|update|make)\b.*\b(?:price|name|description|category|quantity|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', /\bthat .+update am\b/i.test(value) ? 0.78 : 0.91];
+  if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b|^[^,]+,.*\bselling\b.*\bcost\b|^[^,]+,\s*selling\s+for\s+.+\bcost\b.+\bi have\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
   if (/\b(?:how market be|market report|wetin dey happen today|show me today'?s numbers|today'?s report|give me today report|how did business go today)\b/i.test(value)) return ['DAILY_REPORT', 0.94];
   if (/\b(?:who (?:is|be) my best customer|find customer|customer details)\b/i.test(value)) return ['CUSTOMER_QUERY', 0.91];
   if (/\b(?:what|wetin) did\b.*\bbuy|\bwetin\b.*\bdon buy before\b/i.test(value)) return ['CUSTOMER_HISTORY', 0.91];
@@ -35,7 +39,7 @@ function fallbackIntent(text, context = {}) {
   if (/\b(?:bought|buy) (?:these |this )?.+ again at\b|\brestock\b.+\bat\b|\bcost of\b.+\b(?:increase|change) to\b/i.test(value)) return ['RECORD_COST_UPDATE', 0.95];
   if (/\bdon pay\b/i.test(value)) return ['MARK_DEBT_PAID', 0.9];
   if (/\bthis stock matter nko\b/i.test(value)) return ['STOCK_QUERY', 0.78];
-  if (/\b(?:wetin remain|how many .+ remain|do i still (?:have|get)|check (?:.+ )?stock)\b/i.test(value)) return ['STOCK_QUERY', 0.92];
+  if (/\b(?:wetin remain|how many .+ (?:remain|do i have left)|do i still (?:have|get)|check (?:.+ )?stock)\b/i.test(value)) return ['STOCK_QUERY', 0.92];
   if (/\b(?:lowest|last price|no bargain)\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.92];
   if (/\bhelp\b|wetin i fit do/i.test(value)) return ['HELP', 0.9];
   return ['UNKNOWN', 0.45];
@@ -66,13 +70,14 @@ function extractExpense(value) {
   if (!match) return {};
   const negative = /\bminus\b|^-/.test(match[1]);
   const amount = negative ? null : parseMoney(match[1], { listingContext: true });
-  return Object.fromEntries(Object.entries({ amount, item: cleanName(match[2]?.replace(/\s+today$/i, '')) }).filter(([, item]) => item !== null));
+  return Object.fromEntries(Object.entries({ amount, item: cleanName(match[2]?.replace(/\s+(?:today|this morning)$/i, '')) }).filter(([, item]) => item !== null));
 }
 
 function extractCostUpdate(value) {
   const match = value.match(/(?:bought|buy)\s+(?:these\s+|this\s+)?(.+?)\s+again\s+at\s+(.+?)[.!]?$/i)
     ?? value.match(/restock(?:ed)?\s+(?:(\w+|\d+)\s+)?(?:the\s+)?(.+?)\s+at\s+(.+?)(?:\s+each)?[.!]?$/i)
-    ?? value.match(/cost of\s+(.+?)\s+(?:don\s+)?(?:increase|change)\s+to\s+(.+?)[.!]?$/i);
+    ?? value.match(/cost of\s+(.+?)\s+(?:don\s+)?(?:increase|change)\s+to\s+(.+?)[.!]?$/i)
+    ?? value.match(/(?:abeg\s+)?update\s+(?:the\s+)?cost price of\s+(.+?)\s+to\s+(.+?)[.!]?$/i);
   if (!match) return {};
   const restockForm = match.length === 4;
   const quantity = restockForm && match[1] ? parseQuantity(match[1]) : null;
@@ -83,6 +88,7 @@ function extractCostUpdate(value) {
 
 function extractStockQuery(value) {
   const product = value.match(/how many\s+(.+?)\s+remain/i)?.[1]
+    ?? value.match(/how many\s+(.+?)\s+do i have left/i)?.[1]
     ?? value.match(/do i still (?:have|get)\s+(.+?)[?!.]?$/i)?.[1]
     ?? value.match(/(?:check|show)\s+(.+?)\s+stock/i)?.[1]
     ?? value.match(/wetin remain for\s+(.+?)\s+stock/i)?.[1];
@@ -95,7 +101,10 @@ function cleanName(value) {
 
 function extractEntities(text, intent) {
   const value = String(text);
-  if (intent === 'APPROVE_PRICE_CHANGE') return { confirmation: true };
+  if (intent === 'APPROVE_PRICE_CHANGE') {
+    const product = value.match(/(?:approve|update)\s+(?:the\s+)?(?:suggested|new)?\s*price(?:\s+change)?\s+for\s+(?:the\s+)?(.+?)[.!]?$/i)?.[1];
+    return Object.fromEntries(Object.entries({ confirmation: true, product_name: cleanName(product) }).filter(([, item]) => item !== null));
+  }
   if (intent === 'CONFIRM') return { confirmation: true };
   if (intent === 'DENY') return { confirmation: false };
   if (intent === 'RECORD_SALE') return extractSale(value);
@@ -103,6 +112,14 @@ function extractEntities(text, intent) {
   if (intent === 'RECORD_COST_UPDATE') return extractCostUpdate(value);
   if (intent === 'STOCK_QUERY') return extractStockQuery(value);
   if (intent === 'DAILY_REPORT') return {};
+  if (intent === 'HIDE_PRODUCT') {
+    const product = value.match(/(?:hide|remove|comot)\s+(?:the\s+)?(.+?)(?=\s+from\s+(?:my\s+)?(?:catalogue|catalog|shop)|[.!]?$)/i)?.[1];
+    return product ? { product_name: cleanName(product) } : {};
+  }
+  if (intent === 'SET_TARGET_MARGIN') {
+    const margin = value.match(/(?:target\s+margin(?:\s+to)?|margin\s+(?:be|to|na))\s+(\d+(?:\.\d+)?)\s*(?:percent|%)?/i)?.[1];
+    return margin == null ? {} : { target_margin_percent: Number(margin) };
+  }
   if (intent === 'SET_FLOOR_PRICE') {
     const noBargain = value.match(/no bargain\s+(?:for\s+)?(?:the\s+)?(.+?)[.]?$/i);
     const floor = value.match(/lowest(?:\s+price)?\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is|to)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
@@ -116,7 +133,7 @@ function extractEntities(text, intent) {
   }
   if (intent === 'ADD_STOCK') {
     const quantityMatch = value.match(/(?:add|put|received?)\s+([\w-]+|\d+)\s+(?:more\s+)?(?:packs?\s+of\s+)?(.+?)(?:\s+(?:to|join)\s+(?:my\s+)?stock|[.;]|$)/i);
-    const product = quantityMatch ? cleanName(quantityMatch[2]) : cleanName(value.match(/of\s+(.+?)(?:;|,|$)/i)?.[1]);
+    const product = quantityMatch ? cleanName(quantityMatch[2]?.replace(/^of\s+/i, '')) : cleanName(value.match(/of\s+(.+?)(?:;|,|$)/i)?.[1]);
     const quantity = parseQuantity(quantityMatch?.[1] ?? value);
     return Object.fromEntries(Object.entries({ product_name: product, quantity }).filter(([, item]) => item !== null));
   }
@@ -137,15 +154,20 @@ function extractEntities(text, intent) {
     return {};
   }
   if (intent === 'LIST_PRODUCT') {
-    const start = value.match(/(?:i wan list|list|put)\s+(?:this\s+|the\s+)?(.+?)(?=[:,]|\s+\d+\s+(?:pairs?|pieces?|packs?)|\s+ten\s+(?:pairs?|pieces?|packs?)|\s+selling|\s+sell am|$)/i)
-      ?? value.match(/^(.+?)(?=,\s*(?:selling|sell|cost))/i);
-    const selling = value.match(/(?:selling(?:\s+price)?|sell am|sell)\s*(?:for|is|na)?\s*([^,.;]+)/i);
-    const cost = value.match(/cost(?:\s+price)?\s*(?:is|na)?\s*([^,.;]+)/i);
-    const quantityText = value.match(/(?:[:,]\s*|have\s+)(\d+|[a-z-]+)\s+(pairs?|pieces?|packs?|units?)/i);
-    const category = value.match(/\bcategory\s*(?:is|na|:)?\s*([^,.;]+)/i);
-    const description = value.match(/\bdescription\s*(?:is|na|:)?\s*([^,.;]+)/i);
+    const normalizedValue = value.replace(/(?<=\d),(?=\d{3}\b)/g, '');
+    const start = normalizedValue.match(/(?:i wan list|list|put)\s+(?:this\s+|the\s+)?(.+?)(?=[:,]|\s+\d+\s+(?:pairs?|pieces?|packs?)|\s+ten\s+(?:pairs?|pieces?|packs?)|\s+selling|\s+sell am|$)/i)
+      ?? normalizedValue.match(/^(.+?),\s*(?:\d+|[a-z-]+)\s+(?:pairs?|pieces?|packs?|units?)\s*,/i)
+      ?? normalizedValue.match(/^(.+?)(?=,\s*(?:selling|sell|cost))/i);
+    const selling = normalizedValue.match(/([^,;:]+?)\s+selling\s+price/i)
+      ?? normalizedValue.match(/(?:selling(?:\s+price)?|sell am|sell)\s*(?:for|is|na)?\s*([^,.;]+)/i)
+      ?? normalizedValue.match(/,\s*((?:₦|n)?\s*\d+(?:\.\d+)?\s*k?)\s+each/i);
+    const cost = normalizedValue.match(/cost(?:\s+price)?\s*(?:is|na)?\s*([^,.;]+)/i)
+      ?? normalizedValue.match(/,\s*([^,;]+?)\s+cost\b/i);
+    const quantityText = normalizedValue.match(/(?:[:,]\s*|have\s+)(\d+|[a-z-]+)\s+(pairs?|pieces?|packs?|units?)/i);
+    const category = normalizedValue.match(/\bcategory\s*(?:is|na|:)?\s*([^,.;]+)/i);
+    const description = normalizedValue.match(/\bdescription\s*(?:is|na|:)?\s*([^,.;]+)/i);
     const result = {
-      product_name: cleanName(start?.[1]),
+      product_name: cleanName(start?.[1]?.replace(/\s+in my shop$/i, '')),
       selling_price_ngn: parseMoney(selling?.[1] ?? '', { listingContext: true }),
       cost_price_ngn: parseMoney(cost?.[1] ?? '', { listingContext: true }),
       quantity: parseQuantity(quantityText?.[1] ?? ''),
@@ -166,8 +188,8 @@ function validateDay3(intent, entities, context = {}) {
     if (entities.cost_price_ngn > entities.selling_price_ngn) issues.push('cost_above_selling_price_warning');
     if (!context.photoProvided) issues.push('photo_missing_warning');
   }
-  if (['EDIT_PRODUCT', 'ADD_STOCK', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
-  if (['EDIT_PRODUCT', 'ADD_STOCK', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
+  if (['EDIT_PRODUCT', 'ADD_STOCK', 'HIDE_PRODUCT', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
+  if (['EDIT_PRODUCT', 'ADD_STOCK', 'HIDE_PRODUCT', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
   if (intent === 'EDIT_PRODUCT') {
     for (const field of ['product_name', 'field', 'new_value']) if (entities[field] == null || entities[field] === '') issues.push(`missing_${field}`);
     if (['selling_price', 'cost_price', 'quantity'].includes(entities.field) && Number(entities.new_value) <= 0) issues.push('amount_missing_zero_or_negative');
@@ -178,6 +200,8 @@ function validateDay3(intent, entities, context = {}) {
     if (Number(entities.quantity) <= 0 || entities.quantity == null) issues.push('quantity_missing_zero_or_negative');
   }
   if (intent === 'ADD_STOCK' && context.availableStock != null && entities.quantity > context.availableStock) issues.push('quantity_exceeds_available_stock');
+  if (intent === 'HIDE_PRODUCT' && !entities.product_name) issues.push('missing_product_name');
+  if (intent === 'SET_TARGET_MARGIN' && (!Number.isFinite(Number(entities.target_margin_percent)) || Number(entities.target_margin_percent) <= 0 || Number(entities.target_margin_percent) >= 100)) issues.push('target_margin_out_of_range');
   if (intent === 'SET_FLOOR_PRICE') {
     if (!entities.product_name) issues.push('missing_product_name');
     if (entities.negotiation_enabled !== false && (!Number.isFinite(Number(entities.floor_price_ngn)) || Number(entities.floor_price_ngn) <= 0)) issues.push('floor_missing_zero_or_negative');
@@ -243,6 +267,15 @@ function normalizeProviderResult(parsed, context = {}) {
     entities.max_counter_offers = Number(entities.max_counter_offers ?? 2);
     delete entities.floor_price;
   }
+  if (parsed.intent === 'HIDE_PRODUCT' && entities.product != null && entities.product_name == null) {
+    entities.product_name = entities.product;
+    delete entities.product;
+  }
+  if (parsed.intent === 'SET_TARGET_MARGIN') {
+    if (entities.margin_percent != null && entities.target_margin_percent == null) entities.target_margin_percent = entities.margin_percent;
+    entities.target_margin_percent = Number(entities.target_margin_percent);
+    delete entities.margin_percent;
+  }
   if (parsed.intent === 'RECORD_SALE') {
     if (entities.product != null && entities.product_name == null) entities.product_name = entities.product;
     if (entities.total_amount_ngn != null && entities.total_amount == null) entities.total_amount = entities.total_amount_ngn;
@@ -305,7 +338,7 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices, compute margins or report figures, or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value. For ADD_STOCK use product_name, quantity. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers. For RECORD_SALE use product_name, quantity, total_amount, and optional customer; "at 35k each" means total_amount is quantity times the stated unit price. For RECORD_EXPENSE use amount and optional item/category. For RECORD_COST_UPDATE use product_name, new_cost_price, and optional quantity. STOCK_QUERY has optional product_name. DAILY_REPORT has no entities. APPROVE_PRICE_CHANGE is allowed only when pending_price_suggestion is true; otherwise an affirmative reply is CONFIRM. Context: pending_price_suggestion=${Boolean(context.pendingPriceSuggestion)}. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "I don sell" is RECORD_SALE; "I don spend" is RECORD_EXPENSE; "cost don increase" is RECORD_COST_UPDATE; "How market be today?" is DAILY_REPORT; "Wetin remain?" is STOCK_QUERY; "Wetin X don buy before" is CUSTOMER_HISTORY.` },
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices, compute margins or report figures, or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value. For ADD_STOCK use product_name, quantity. For HIDE_PRODUCT use product_name. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers. For SET_TARGET_MARGIN use target_margin_percent. For RECORD_SALE use product_name, quantity, total_amount, and optional customer; "at 35k each" means total_amount is quantity times the stated unit price. For RECORD_EXPENSE use amount and optional item/category. For RECORD_COST_UPDATE use product_name, new_cost_price, and optional quantity. STOCK_QUERY has optional product_name. DAILY_REPORT has no entities. APPROVE_PRICE_CHANGE is allowed only when pending_price_suggestion is true; otherwise an affirmative reply is CONFIRM. Context: pending_price_suggestion=${Boolean(context.pendingPriceSuggestion)}. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "I don sell" is RECORD_SALE; "I don spend" is RECORD_EXPENSE; "cost don increase" is RECORD_COST_UPDATE; "How market be today?" is DAILY_REPORT; "Wetin remain?" is STOCK_QUERY; "Wetin X don buy before" is CUSTOMER_HISTORY.` },
         { role: 'user', content: text },
       ],
     }));
@@ -327,4 +360,4 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
   }
 }
 
-module.exports = { DAY3_INTENTS, INTENTS, classifyWithProvider, confidenceAction, extractEntities, fallbackClassify, fallbackIntent, languageOf, validateDay3, withProviderBackoff };
+module.exports = { DAY3_INTENTS, TIER1_INTENTS, INTENTS, classifyWithProvider, confidenceAction, extractEntities, fallbackClassify, fallbackIntent, languageOf, validateDay3, withProviderBackoff };

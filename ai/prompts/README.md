@@ -35,3 +35,11 @@ native Pidgin speaker read the Pidgin/code-switched examples in the six KNOW
 prompts, the KNOW phrases section, `PG-KNOW-001` through `PG-KNOW-018`, and the
 new Pidgin seller copy aloud. The English and Pidgin tone was confirmed as
 natural and approved; no corrections were requested.
+
+Day 9 final review gate: **Approved** on 2026-10-24 (Africa/Lagos). The AI Track
+native speaker read the new Pidgin examples in `HIDE_PRODUCT.prompt.md`,
+`SET_TARGET_MARGIN.prompt.md`, `HELP.prompt.md`, and `CANCEL.prompt.md`, plus
+the available Tier 1 English/Pidgin copy aloud. The tone was confirmed natural,
+and M16 was clear and took under 30 seconds to read. Exact M1 source-copy review
+remains excluded because the source text was not supplied. The automated final
+prompt audit passed 60/60.

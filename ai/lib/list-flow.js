@@ -6,8 +6,9 @@ const { parseMoney, parseQuantity } = require('./parsers');
 const STATE_TTL_MS = 30 * 60 * 1000;
 
 class ListFlow {
-  constructor({ productsApi, now = () => Date.now() }) {
+  constructor({ productsApi, settingsApi = {}, now = () => Date.now() }) {
     this.productsApi = productsApi;
+    this.settingsApi = settingsApi;
     this.now = now;
     this.pending = new Map();
   }
@@ -25,6 +26,12 @@ class ListFlow {
     if (state.type === 'SET_FLOOR_PRICE') {
       const code = state.entities.negotiation_enabled === false ? 'NO_BARGAIN_READBACK' : 'FLOOR_READBACK';
       return renderMessage(code, { name: state.entities.product_name, ...state.entities }, state.language);
+    }
+    if (state.type === 'HIDE_PRODUCT') {
+      return renderMessage('HIDE_READBACK', { name: state.entities.product_name }, state.language);
+    }
+    if (state.type === 'SET_TARGET_MARGIN') {
+      return renderMessage('TARGET_MARGIN_READBACK', { margin: state.entities.target_margin_percent }, state.language);
     }
     const message = renderMessage('M2', { name: state.entities.product_name, price: state.entities.selling_price_ngn, cost: state.entities.cost_price_ngn, qty: state.entities.quantity }, state.language);
     return state.warnings.includes('cost_above_selling_price_warning') ? `${message} ${renderMessage('COST_WARNING', {}, state.language)}` : message;
@@ -50,6 +57,14 @@ class ListFlow {
 
   proposeFloor(sellerId, entities, language = 'English', context = {}) {
     return this.store(sellerId, { type: 'SET_FLOOR_PRICE', entities, language, context });
+  }
+
+  proposeHide(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'HIDE_PRODUCT', entities, language, context });
+  }
+
+  proposeTargetMargin(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'SET_TARGET_MARGIN', entities, language, context });
   }
 
   applyCorrection(sellerId, text) {
@@ -117,6 +132,19 @@ class ListFlow {
       const product = await this.productsApi.update(state.context.productId, change);
       this.pending.delete(sellerId);
       return { saved: true, operation: state.type, product, message: renderMessage('FLOOR_SAVED', { name: state.entities.product_name }, state.language) };
+    }
+    if (state.type === 'HIDE_PRODUCT') {
+      const product = await this.productsApi.update(state.context.productId, { status: 'Hidden' });
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, product, message: renderMessage('HIDE_SAVED', { name: state.entities.product_name }, state.language) };
+    }
+    if (state.type === 'SET_TARGET_MARGIN') {
+      if (typeof this.settingsApi.setTargetMargin !== 'function') {
+        return { saved: false, operation: state.type, message: renderMessage('TARGET_MARGIN_FAILED', {}, state.language) };
+      }
+      const setting = await this.settingsApi.setTargetMargin(state.entities.target_margin_percent, state.context);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, setting, message: renderMessage('TARGET_MARGIN_SAVED', { margin: state.entities.target_margin_percent }, state.language) };
     }
 
     const product = await this.productsApi.create(state.entities);

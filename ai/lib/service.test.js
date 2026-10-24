@@ -236,3 +236,71 @@ test('floor equality disables negotiation while invalid counter limits never ent
   assert.match(invalid.message, /must be 1 or 2/i);
   assert.equal(instance.flow.hasPending('floor-three'), false);
 });
+
+test('HIDE_PRODUCT and SET_TARGET_MARGIN read back and mutate only after confirmation', async () => {
+  const calls = [];
+  const { instance } = service({
+    productsApi: {
+      create: async () => { throw new Error('not used'); },
+      update: async (id, change) => { calls.push(['product', id, change]); return { id, ...change }; },
+    },
+    settingsApi: {
+      setTargetMargin: async (margin) => { calls.push(['margin', margin]); return { target_margin_percent: margin }; },
+    },
+  });
+  const hide = await instance.handleText({ messageId: 'hide-1', sellerId: 'hide', text: 'Hide the old leather belt from my catalogue', context: { productMatches: 1, productId: 'p-hide' } });
+  assert.match(hide.message, /hide old leather belt/i);
+  assert.equal(calls.length, 0);
+  await instance.handleText({ messageId: 'hide-2', sellerId: 'hide', text: 'Yes' });
+  const margin = await instance.handleText({ messageId: 'margin-1', sellerId: 'margin', text: 'Make my target margin 35 percent' });
+  assert.match(margin.message, /35%/);
+  assert.equal(calls.length, 1);
+  await instance.handleText({ messageId: 'margin-2', sellerId: 'margin', text: 'Yes' });
+  assert.deepEqual(calls, [['product', 'p-hide', { status: 'Hidden' }], ['margin', 35]]);
+});
+
+test('target margin never claims success when the settings API is unavailable', async () => {
+  const classify = async (text) => text === 'Yes'
+    ? { intent: 'CONFIRM', confidence: 0.96, entities: { confirmation: true }, language: 'English', action: 'READ_BACK_AND_CONFIRM', validation: { valid: true, issues: [] } }
+    : { intent: 'SET_TARGET_MARGIN', confidence: 0.93, entities: { target_margin_percent: 35 }, language: 'English', action: 'READ_BACK_AND_CONFIRM', validation: { valid: true, issues: [] } };
+  const service = new EasyShopAiService({ productsApi: {}, knowApi: {}, classify });
+  await service.handleText({ messageId: 'margin-missing-1', sellerId: 'seller-margin-missing', text: 'Make my target margin 35 percent' });
+  const result = await service.handleText({ messageId: 'margin-missing-2', sellerId: 'seller-margin-missing', text: 'Yes' });
+  assert.equal(result.saved, false);
+  assert.match(result.message, /could not update/i);
+});
+
+test('concurrent duplicate confirmations execute the mutation once', async () => {
+  let saves = 0;
+  const { instance } = service({ productsApi: {
+    create: async (item) => { await new Promise((resolve) => setTimeout(resolve, 15)); saves += 1; return { ...item, name: item.product_name, catalog_url: 'https://shop.example/p/1' }; },
+  } });
+  await instance.handleText({ messageId: 'race-propose', sellerId: 'race', text: 'List heels, 2 pairs, selling 45k, cost 30k.', context: { photoProvided: true } });
+  const [first, duplicate] = await Promise.all([
+    instance.handleText({ messageId: 'race-confirm', sellerId: 'race', text: 'Yes' }),
+    instance.handleText({ messageId: 'race-confirm', sellerId: 'race', text: 'Yes' }),
+  ]);
+  assert.equal(first, duplicate);
+  assert.equal(first.saved, true);
+  assert.equal(saves, 1);
+});
+
+test('concurrent messages from one seller are serialised without replacing pending state', async () => {
+  const { instance } = service();
+  const [proposal, competing] = await Promise.all([
+    instance.handleText({ messageId: 'serial-1', sellerId: 'serial', text: 'List heels, 2 pairs, selling 45k, cost 30k.', context: { photoProvided: true } }),
+    instance.handleText({ messageId: 'serial-2', sellerId: 'serial', text: 'Add 5 more bags.', context: { productMatches: 1, productId: 'bags' } }),
+  ]);
+  assert.equal(proposal.pendingIntent, 'LIST_PRODUCT');
+  assert.equal(competing.parked, true);
+  assert.equal(instance.flow.getPending('serial').type, 'LIST_PRODUCT');
+});
+
+test('concurrent voice duplicates transcribe and process only once', async () => {
+  let transcriptions = 0;
+  const { instance } = service({ transcribe: async () => { transcriptions += 1; await new Promise((resolve) => setTimeout(resolve, 10)); return { ok: true, transcript: 'How market be today?' }; }, knowApi: { getDailyReport: async () => ({ date: '24 Oct 2026', sales: 0, count: 0, profit: 0, items: 'none', debts: 'none', warnings: '' }) } });
+  const request = { messageId: 'voice-race', sellerId: 'voice-race', filePath: 'same.ogg', durationSeconds: 2 };
+  const [first, duplicate] = await Promise.all([instance.handleVoice(request), instance.handleVoice(request)]);
+  assert.equal(first, duplicate);
+  assert.equal(transcriptions, 1);
+});

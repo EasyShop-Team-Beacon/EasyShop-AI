@@ -6,7 +6,7 @@ const { parseMoney } = require('./parsers');
 const { withProviderBackoff } = require('./nlu');
 
 const OUTPUT_KEYS = new Set(['type', 'amount_ngn', 'reason']);
-const ACCEPTANCE = /^(?:yes|yes[, ]+i gree|i accept(?: am)?|deal|ok(?:ay)?|ok[, ]+na so|fine|i(?:'|’)ll take it|send it|sold|na so|i gree|e go|no wahala)[.! ]*$/i;
+const ACCEPTANCE = /^(?:yes|yes[, ]+i (?:gree|accept)|i accept(?: am)?|deal|ok(?:ay)?|ok[, ]+na so|fine|i(?:'|’)ll take it|send it|sold|na so|i gree|e go|no wahala)[.! ]*$/i;
 const EXPLICIT_REFUSAL = /\b(?:never(?:\s+o)?|no way|too much|too expensive)\b/i;
 const OFFER_CUE = /\b(?:give|offer|price|pay|do|make e be|i get|i fit|fit do|for am)\b/i;
 

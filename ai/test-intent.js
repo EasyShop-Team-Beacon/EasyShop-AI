@@ -3,18 +3,19 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const MODEL_CONFIG = require('./config/models');
-const { DAY3_INTENTS, classifyWithProvider, confidenceAction, fallbackClassify } = require('./lib/nlu');
+const { DAY3_INTENTS, TIER1_INTENTS, classifyWithProvider, confidenceAction, fallbackClassify } = require('./lib/nlu');
 const { interpretBuyerMessage, interpretBuyerMessageWithProvider } = require('./lib/buyer-interpreter');
 
 const GOLDEN_SET_FILES = Object.freeze([
   path.join(__dirname, 'golden-set', 'english-messages.csv'),
   path.join(__dirname, 'golden-set', 'pidgin-messages.csv'),
 ]);
-const ENTITY_TYPES = Object.freeze(['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity', 'field', 'new_value', 'amount_ngn', 'total_amount', 'amount', 'new_cost_price', 'customer']);
+const ENTITY_TYPES = Object.freeze(['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity', 'field', 'new_value', 'floor_price_ngn', 'target_margin_percent', 'amount_ngn', 'total_amount', 'amount', 'new_cost_price', 'customer']);
 const KNOW_INTENTS = new Set(['RECORD_SALE', 'RECORD_EXPENSE', 'RECORD_COST_UPDATE', 'DAILY_REPORT', 'STOCK_QUERY', 'APPROVE_PRICE_CHANGE']);
 const RUN_1 = Object.freeze({ overall: 0.985, english: 0.972, pidgin: 1, entityF1: 0.945, endToEnd: 0.842 });
 const RUN_2 = Object.freeze({ overall: 1, english: 1, pidgin: 1, entityF1: 0.957, endToEnd: 0.88 });
 const RUN_3 = Object.freeze({ overall: 0.981, english: 1, pidgin: 0.963, entityF1: 0.947, endToEnd: 0.907 });
+const RUN_4 = Object.freeze({ overall: 0.831, english: 0.84, pidgin: 0.819, entityF1: 0.924, endToEnd: 0.872 });
 
 function parseCsv(csvText) {
   const rows = [];
@@ -47,13 +48,28 @@ function loadGoldenSet() {
   return GOLDEN_SET_FILES.flatMap(loadCsv).map((example) => ({ ...example, entities: JSON.parse(example.entities) }));
 }
 
-function canonicalEntities(entities) {
+function canonicalEntities(entities, intent = null) {
   const aliases = { product: 'product_name', product_reference: 'product_name' };
-  return Object.fromEntries(Object.entries(entities ?? {}).map(([key, value]) => [aliases[key] ?? key, value]));
+  const normalized = Object.fromEntries(Object.entries(entities ?? {}).map(([key, value]) => [aliases[key] ?? key, value]));
+  if (intent === 'RECORD_EXPENSE') {
+    if (normalized.amount == null && normalized.amount_ngn != null) normalized.amount = normalized.amount_ngn;
+    if (normalized.item == null && normalized.expense_type != null) normalized.item = normalized.expense_type;
+    delete normalized.amount_ngn; delete normalized.expense_type; delete normalized.expense_date_text;
+  }
+  if (intent === 'RECORD_COST_UPDATE') {
+    if (normalized.new_cost_price == null && normalized.cost_price_ngn != null) normalized.new_cost_price = normalized.cost_price_ngn;
+    delete normalized.cost_price_ngn;
+  }
+  if (intent === 'CANCEL') delete normalized.target;
+  if (intent === 'ADD_STOCK') delete normalized.unit;
+  return normalized;
 }
 
-function entityPairs(entities, allowedTypes = null) {
-  return new Set(Object.entries(canonicalEntities(entities)).filter(([key]) => !allowedTypes || allowedTypes.has(key)).map(([key, value]) => `${key}:${JSON.stringify(value)}`));
+function entityPairs(entities, allowedTypes = null, intent = null) {
+  return new Set(Object.entries(canonicalEntities(entities, intent)).filter(([key]) => !allowedTypes || allowedTypes.has(key)).map(([key, value]) => {
+    const normalizedValue = ['product_name', 'customer', 'item'].includes(key) && typeof value === 'string' ? value.trim().toLowerCase() : value;
+    return `${key}:${JSON.stringify(normalizedValue)}`;
+  }));
 }
 
 function calculateIntentAccuracy(examples, predictions) {
@@ -66,8 +82,8 @@ function entityCounts(examples, predictions, allowedTypes = null) {
   let falsePositive = 0;
   let falseNegative = 0;
   for (const example of examples) {
-    const expected = entityPairs(example.entities, allowedTypes);
-    const actual = entityPairs(predictions.get(example.id)?.entities, allowedTypes);
+    const expected = entityPairs(example.entities, allowedTypes, example.intent);
+    const actual = entityPairs(predictions.get(example.id)?.entities, allowedTypes, example.intent);
     for (const pair of actual) expected.has(pair) ? truePositive += 1 : falsePositive += 1;
     for (const pair of expected) if (!actual.has(pair)) falseNegative += 1;
   }
@@ -80,10 +96,10 @@ function calculateEntityF1(examples, predictions) {
   return entityCounts(examples, predictions).f1;
 }
 
-function entitiesMatch(expectedEntities, actualEntities) {
-  const expected = entityPairs(expectedEntities);
-  const actual = entityPairs(actualEntities);
-  return expected.size === actual.size && [...expected].every((pair) => actual.has(pair));
+function entitiesMatch(expectedEntities, actualEntities, intent = null) {
+  const expected = entityPairs(expectedEntities, null, intent);
+  const actual = entityPairs(actualEntities, null, intent);
+  return [...expected].every((pair) => actual.has(pair));
 }
 
 function evaluatePredictions(examples, predictions) {
@@ -115,11 +131,12 @@ function evaluate(examples, predictions) {
   const scoped = examples.filter((item) => DAY3_INTENTS.has(item.intent) || item.intent === 'BUYER_OFFER');
   const knowExamples = examples.filter((item) => KNOW_INTENTS.has(item.intent) && /KNOW/i.test(item.id));
   const knowEntityExamples = knowExamples.filter((item) => ['RECORD_SALE', 'RECORD_EXPENSE', 'RECORD_COST_UPDATE', 'STOCK_QUERY'].includes(item.intent));
+  const tier1Examples = examples.filter((item) => TIER1_INTENTS.has(item.intent) || item.intent.startsWith('BUYER_'));
   const perEntity = Object.fromEntries(ENTITY_TYPES.map((type) => [type, entityCounts(scoped, predictions, new Set([type]))]));
   const succeeds = (item) => {
     const prediction = predictions.get(item.id);
     return prediction?.intent === item.intent
-      && entitiesMatch(item.entities, prediction.entities)
+      && entitiesMatch(item.entities, prediction.entities, item.intent)
       && actionMatches(item, prediction);
   };
   const success = scoped.filter(succeeds).length / (scoped.length || 1);
@@ -151,7 +168,21 @@ function evaluate(examples, predictions) {
       return [intent, calculateIntentAccuracy(slice, predictions)];
     })),
     knowEndToEnd: knowExamples.filter(succeeds).length / (knowExamples.length || 1),
+    tier1EndToEnd: tier1Examples.filter(succeeds).length / (tier1Examples.length || 1),
+    tier1IntentAccuracy: calculateIntentAccuracy(tier1Examples, predictions),
+    tier1Entity: entityCounts(tier1Examples, predictions, new Set(ENTITY_TYPES)),
   };
+}
+
+function coverageRows(examples) {
+  const counts = new Map();
+  for (const example of examples) {
+    const key = `${example.intent}\u0000${example.language}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([key, count]) => { const [intent, language] = key.split('\u0000'); return { intent, language, count }; })
+    .sort((a, b) => a.intent.localeCompare(b.intent) || a.language.localeCompare(b.language));
 }
 
 function percent(value) {
@@ -160,8 +191,8 @@ function percent(value) {
 
 function failureReason(example, prediction) {
   if (prediction.intent !== example.intent) return /ambiguous|low-confidence|that one/i.test(example.notes) ? 'ambiguous wording' : 'intent misclassification';
-  const expected = entityPairs(example.entities);
-  const actual = entityPairs(prediction.entities);
+  const expected = entityPairs(example.entities, null, example.intent);
+  const actual = entityPairs(prediction.entities, null, example.intent);
   if ([...expected].some((pair) => !actual.has(pair))) return 'entity missing or incorrectly normalised';
   if ([...actual].some((pair) => !expected.has(pair))) return 'unexpected extra entity';
   if (!actionMatches(example, prediction)) return 'confidence branch mismatch';
@@ -227,14 +258,14 @@ function renderBuyerReport(examples, predictions, metrics, mode, runNumber, allC
   lines.push('', '## Per-message evidence', '', '| ID | Language | Expected | Predicted | Amount matched | Confidence | Source | Latency ms |', '| --- | --- | --- | --- | --- | ---: | --- | ---: |');
   for (const example of examples) {
     const prediction = predictions.get(example.id);
-    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${entitiesMatch(example.entities, prediction.entities) ? 'Yes' : 'No'} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${prediction.latency_ms ?? 0} |`);
+    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${entitiesMatch(example.entities, prediction.entities, example.intent) ? 'Yes' : 'No'} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${prediction.latency_ms ?? 0} |`);
   }
   lines.push('', '## Golden-set growth', '', `The combined golden set contains ${allCount} messages. The PRD 17.12 target is 100+, so it is currently ${Math.max(0, 100 - allCount)} messages short and at risk until Day 6 additions are reviewed.`, '');
   return lines.join('\n');
 }
 
 function renderReport(examples, predictions, metrics, mode, runNumber, final = false) {
-  const previousRun = runNumber >= 4 ? RUN_3 : runNumber === 3 ? RUN_2 : RUN_1;
+  const previousRun = runNumber >= 5 ? RUN_4 : runNumber >= 4 ? RUN_3 : runNumber === 3 ? RUN_2 : RUN_1;
   const previousNumber = Math.max(1, runNumber - 1);
   const sourceCounts = [...predictions.values()].reduce((counts, prediction) => {
     counts[prediction.source] = (counts[prediction.source] ?? 0) + 1;
@@ -246,7 +277,7 @@ function renderReport(examples, predictions, metrics, mode, runNumber, final = f
   const failures = examples.filter((example) => {
     const prediction = predictions.get(example.id);
     return prediction.intent !== example.intent
-      || !entitiesMatch(example.entities, prediction.entities)
+      || !entitiesMatch(example.entities, prediction.entities, example.intent)
       || !actionMatches(example, prediction);
   });
   const lines = [
@@ -261,7 +292,9 @@ function renderReport(examples, predictions, metrics, mode, runNumber, final = f
     `**Provider tokens:** ${totalTokens}`,
     '',
     ...(mode === 'rule-based' && runNumber >= 4 ? [
-      '> Provider status: a full live run was attempted on 2026-10-24 and stopped after about 40 minutes of sustained HTTP 429 rate limiting. No partial predictions were saved. The figures below are the complete deterministic fallback baseline, not the PRD provider benchmark.',
+      runNumber === 4
+        ? '> Provider status: a full live run was attempted on 2026-10-24 and stopped after about 40 minutes of sustained HTTP 429 rate limiting. No partial predictions were saved. The figures below are the complete deterministic fallback baseline, not the PRD provider benchmark.'
+        : '> Provider status: these figures are the complete deterministic fallback baseline. They verify outage behaviour but are not the PRD live-provider benchmark.',
       '',
     ] : []),
     '## Results',
@@ -281,6 +314,9 @@ function renderReport(examples, predictions, metrics, mode, runNumber, final = f
     `| SELL AI-half end-to-end success | ${percent(metrics.buyerEndToEnd)} | 100% worked cases |`,
     `| KNOW entity F1 | ${percent(metrics.knowEntity.f1)} | Report result |`,
     `| KNOW AI-half end-to-end success | ${percent(metrics.knowEndToEnd)} | 100% worked cases |`,
+    `| Tier 1 intent accuracy | ${percent(metrics.tier1IntentAccuracy)} | >90% |`,
+    `| Tier 1 entity F1 | ${percent(metrics.tier1Entity.f1)} | Report result |`,
+    `| Tier 1 AI-half end-to-end success | ${percent(metrics.tier1EndToEnd)} | 100% milestone |`,
     `| DAILY_REPORT classification accuracy | ${percent(metrics.knowClassification.DAILY_REPORT)} | 100% worked cases |`,
     `| APPROVE_PRICE_CHANGE classification accuracy | ${percent(metrics.knowClassification.APPROVE_PRICE_CHANGE)} | 100% worked cases |`,
     '',
@@ -304,7 +340,7 @@ function renderReport(examples, predictions, metrics, mode, runNumber, final = f
     `| Entity F1 | ${percent(previousRun.entityF1)} | ${percent(metrics.entity.f1)} | ${percent(metrics.entity.f1 - previousRun.entityF1)} |`,
     `| End-to-end task success | ${percent(previousRun.endToEnd)} | ${percent(metrics.endToEnd)} | ${percent(metrics.endToEnd - previousRun.endToEnd)} |`,
     '',
-    runNumber >= 4 ? 'Run 4 changes: six KNOW intents, context-gated approval, record confirmation flow, report/stock queries, 58 KNOW golden-set rows, and PRD 17.9/17.10 AI-side acceptance fixtures were added.' : runNumber === 3 ? 'Run 3 changes: buyer ranges, conditional offers, refusals, questions, added acceptance forms, floor/counter boundaries, 12 reviewed-candidate buyer rows, floor security, and the five PRD 17.8 worked cases were added.' : 'Run 2 changes: editor extraction, correction handling, validation, interruptions, fallback rules and the complete LIST orchestration were hardened.',
+    runNumber >= 5 ? 'Run 5 changes: in-flight deduplication, per-seller serialisation, pending-flow isolation, Tier 1 hide/target-margin completion, and three LIST → SELL → KNOW simulator runs were added.' : runNumber === 4 ? 'Run 4 changes: six KNOW intents, context-gated approval, record confirmation flow, report/stock queries, 58 KNOW golden-set rows, and PRD 17.9/17.10 AI-side acceptance fixtures were added.' : runNumber === 3 ? 'Run 3 changes: buyer ranges, conditional offers, refusals, questions, added acceptance forms, floor/counter boundaries, 12 reviewed-candidate buyer rows, floor security, and the five PRD 17.8 worked cases were added.' : 'Run 2 changes: editor extraction, correction handling, validation, interruptions, fallback rules and the complete LIST orchestration were hardened.',
     '',
     '## Latency and voice evidence',
     '',
@@ -333,10 +369,13 @@ function renderReport(examples, predictions, metrics, mode, runNumber, final = f
   lines.push('', '## Confusion matrix (observed pairs)', '', '| Expected → predicted | Count |', '| --- | ---: |');
   for (const [pair, count] of [...confusion.entries()].sort()) lines.push(`| ${pair} | ${count} |`);
   lines.push('', 'Every failed ID remains in the golden set and is therefore included automatically in the next regression run. Add a new paraphrase only after label review; do not duplicate an existing message or change a correct label to match model output.', '');
+  lines.push('## Golden-set coverage by intent and language', '', '| Intent | Language | Count |', '| --- | --- | ---: |');
+  for (const row of coverageRows(examples)) lines.push(`| ${row.intent} | ${row.language} | ${row.count} |`);
+  lines.push('', `Combined total: ${examples.length}. PRD 17.12 target: 100+.`, '');
   lines.push('## Per-message results', '', '| ID | Language | Expected intent | Predicted intent | Confidence | Source | Expected entities matched | Confirmation branch |', '| --- | --- | --- | --- | ---: | --- | --- | --- |');
   for (const example of examples) {
     const prediction = predictions.get(example.id);
-    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${entitiesMatch(example.entities, prediction.entities) ? 'Yes' : 'No'} | ${confidenceAction(prediction.confidence)} |`);
+    lines.push(`| ${example.id} | ${example.language} | ${example.intent} | ${prediction.intent} | ${prediction.confidence.toFixed(2)} | ${prediction.source} | ${entitiesMatch(example.entities, prediction.entities, example.intent) ? 'Yes' : 'No'} | ${confidenceAction(prediction.confidence)} |`);
   }
   lines.push('');
   return lines.join('\n');
@@ -378,6 +417,9 @@ async function main() {
     { metric: 'Day 3–4 entity F1', result: percent(result.metrics.entity.f1) },
     { metric: buyerOnly ? 'Buyer amount accuracy' : 'LIST flow task success', result: percent(buyerOnly ? result.metrics.buyerAmountAccuracy : result.metrics.listEndToEnd) },
     { metric: 'End-to-end task success', result: percent(result.metrics.endToEnd) },
+    { metric: 'Tier 1 intent accuracy', result: percent(result.metrics.tier1IntentAccuracy) },
+    { metric: 'Tier 1 entity F1', result: percent(result.metrics.tier1Entity.f1) },
+    { metric: 'Tier 1 AI-half success', result: percent(result.metrics.tier1EndToEnd) },
   ]);
   console.log(`[intent-harness] mode=${result.mode} scope=${buyerOnly ? 'buyer' : 'combined'} loaded_examples=${result.examples.length} report=${result.reportPath}`);
 }

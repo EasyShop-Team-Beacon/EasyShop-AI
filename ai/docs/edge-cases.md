@@ -5,7 +5,7 @@ owned by later flows remain empty.
 
 | Situation | Expected behaviour | Owner | Tested? |
 | --- | --- | --- | --- |
-| Duplicate WhatsApp message ID | Return the earlier result or ignore the duplicate; never create a second record. | Backend | Automated service test |
+| Duplicate WhatsApp message ID | Return the earlier result or ignore the duplicate; never create a second record. | Backend + AI/ML | Automated sequential and concurrent service tests; one mutation only |
 | Transcription fails or unclear audio | Ask the seller to repeat, send a clearer voice note, or type the message. | AI/ML | Automated transcription test |
 | Model provider unavailable | Use the configured rule-based parser and approved response templates. | AI/ML | Automated fallback tests |
 | Product name matches several products | Ask the seller which matching product they mean. | AI/ML | Automated validation test |
@@ -86,3 +86,11 @@ owned by later flows remain empty.
 The Days 3–8 AI-owned rows are exercised by the unit/service/security suite.
 Payment, delivery, reservation, and live bargain-session behaviour remain
 Backend integration work.
+
+## Day 9 race audit
+
+- Concurrent duplicates share one in-flight promise before transcription, classification or persistence.
+- Concurrent messages from the same seller are serialised, and a competing flow cannot overwrite pending state.
+- Different sellers retain independent queues and pending state.
+- Buyer interpretation is stateless, so simultaneous bargain messages cannot share extracted amounts.
+- Expired confirmations are blocked before API mutation.

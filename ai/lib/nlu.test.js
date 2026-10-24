@@ -153,3 +153,13 @@ test('hardens Pidgin floor words and rejects three counters', () => {
   assert.equal(counters.entities.max_counter_offers, 3);
   assert.ok(counters.validation.issues.includes('max_counter_offers_out_of_range'));
 });
+
+test('extracts Tier 1 hide and target-margin settings', () => {
+  const hidden = fallbackClassify('Hide the old leather belt from my catalogue', { productMatches: 1 });
+  assert.equal(hidden.intent, 'HIDE_PRODUCT');
+  assert.deepEqual(hidden.entities, { product_name: 'old leather belt' });
+  const margin = fallbackClassify('Make my target margin 35 percent');
+  assert.equal(margin.intent, 'SET_TARGET_MARGIN');
+  assert.deepEqual(margin.entities, { target_margin_percent: 35 });
+  assert.equal(fallbackClassify('Set target margin to 0 percent').validation.valid, false);
+});

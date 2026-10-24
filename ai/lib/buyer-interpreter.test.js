@@ -21,6 +21,21 @@ test('interprets English, Pidgin and code-switched acceptances', () => {
   }
 });
 
+test('accepts the Day 9 buyer confirmation phrase', () => {
+  assert.equal(interpretBuyerMessage('Yes, I accept').type, 'accept');
+});
+
+test('concurrent buyer messages remain independent', async () => {
+  const [first, second, third] = await Promise.all([
+    Promise.resolve().then(() => interpretBuyerMessage('I offer 30k')),
+    Promise.resolve().then(() => interpretBuyerMessage('I fit do 32,500')),
+    Promise.resolve().then(() => interpretBuyerMessage('Yes, I accept')),
+  ]);
+  assert.equal(first.amount_ngn, 30000);
+  assert.equal(second.amount_ngn, 32500);
+  assert.equal(third.type, 'accept');
+});
+
 test('returns unknown for questions and ambiguous multiple amounts', () => {
   assert.equal(interpretBuyerMessage('Last price?').type, 'unknown');
   assert.equal(interpretBuyerMessage('30k or 32k').type, 'unknown');
