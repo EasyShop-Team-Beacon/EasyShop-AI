@@ -11,4 +11,8 @@
 
 Day 17 frozen verification commit: `21ac244`. Responsible owner for AI code/prompts/config/evaluation: AI Track. Backend owns deployed persistence and calculations; Frontend owns simulator/catalog UI; Cybersecurity owns Dependabot/ZAP; repository owners own PR resolution.
 
+Day 18 submission-verification commit: `bb7d510`. At that commit, all intended
+Day 18 files were committed and the production code, prompt and config trees
+were unchanged from `21ac244`.
+
 The AI implementation is code-frozen. The repository-level freeze cannot be declared complete until PR #1 is conflict-resolved and merged/closed. No merge was performed without the repository owner's authorization.

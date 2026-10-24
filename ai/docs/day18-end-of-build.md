@@ -16,6 +16,8 @@
 
 AI production code, prompts and config are frozen at the Day 17 verification commit `21ac244`. AI-owned submission documents and key directories are assembled. The AI Track is on standby for demo-blocking fixes only.
 
+Day 18 submission evidence was committed in `bb7d510`.
+
 ## Blockers raised
 
 1. PR #1 is open and conflicting; repository freeze is incomplete.
