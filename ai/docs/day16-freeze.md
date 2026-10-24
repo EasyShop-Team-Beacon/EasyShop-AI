@@ -1,6 +1,6 @@
 # Day 16 AI freeze
 
-**Status:** pending Git freeze commit, push verification and PR resolution.
+**Status:** AI implementation committed; pending push verification and PR resolution.
 
 The intended freeze includes all `/ai` code, tests, golden rows and documentation in this Days 14–16 window. The PG-007 read-aloud gate and final suite have passed. Before status can change to fully frozen: all intended files must be committed, the branch must be pushed, the exact commit/push state must be recorded here, and PR #1 must be resolved.
 
@@ -10,10 +10,12 @@ External live-provider, Backend, Frontend and security-owner gates remain explic
 
 - Branch: `feat/day-1-ai-foundation`
 - Pre-freeze base: `b07737f`
+- Days 14–16 implementation commit: `caac4ab`
 - Upstream before this window: synchronized, 0 ahead / 0 behind
 - GitHub: PR #1 is open for this branch; therefore “no pending PRs” is **not** satisfied
 - Native-speaker gate: approved on 2026-10-24
-- Working tree: ready for the Days 14–16 implementation commit
+- Final suite at implementation commit: 141/141 passed; run 8 passed 239/239
+- Working tree: freeze-record update only
 
 ## Responsible roles
 
