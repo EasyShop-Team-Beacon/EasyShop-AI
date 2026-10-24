@@ -1,15 +1,15 @@
 id,language,text,intent,entities,notes
 EN-001,English,"I wan list black heels, 10 pairs, selling price 45k, cost price 30k.",LIST_PRODUCT,"{""product_name"":""black heels"",""quantity"":10,""selling_price_ngn"":45000,""cost_price_ngn"":30000}",Nigerian English; Day 3–4 priority intent
 EN-002,English,"I sold 2 Ankara bags for 18,000 naira each today.",RECORD_SALE,"{""product_name"":""Ankara bags"",""quantity"":2,""total_amount"":36000}",Completed cash sale
-EN-003,English,"Give Chinedu one standing fan on credit for ₦45,000; he will pay next week.",RECORD_CREDIT_SALE,"{""customer_name"":""Chinedu"",""product_name"":""standing fan"",""quantity"":1,""total_amount_ngn"":45000,""due_date_text"":""next week""}",Credit sale with customer and due date
-EN-004,English,Ngozi has paid the 25k she owed me.,MARK_DEBT_PAID,"{""customer_name"":""Ngozi"",""amount_paid_ngn"":25000}",Debt repayment
-EN-005,English,"I bought 20 cartons of noodles from Mama T for 96,000 naira.",RECORD_SUPPLIER_PURCHASE,"{""supplier_name"":""Mama T"",""product_name"":""cartons of noodles"",""quantity"":20,""total_cost_ngn"":96000}",Supplier stock purchase
+EN-003,English,"Give Chinedu one standing fan on credit for ₦45,000; he will pay next week.",RECORD_CREDIT_SALE,"{""customer_name"":""Chinedu"",""product"":""standing fan"",""amount"":45000,""due_date"":""2026-10-31""}",Frozen raw credit-sale contract; Backend owns stock and totals
+EN-004,English,Ngozi has paid the 25k she owed me.,MARK_DEBT_PAID,"{""customer_name"":""Ngozi""}",Frozen customer-only debt-paid contract
+EN-005,English,"I bought 20 cartons of noodles from Mama T at 4.8k each.",RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Mama T"",""product"":""cartons of noodles"",""quantity"":20,""cost_per_unit"":4800}",Day 15 correction; frozen raw-entity contract; AI does not compute totals
 EN-006,English,I paid 5k for delivery this morning.,RECORD_EXPENSE,"{""expense_type"":""delivery"",""amount_ngn"":5000,""expense_date_text"":""this morning""}",Business expense
 EN-007,English,"Update the cost price of the brown sandals to ₦12,500.",RECORD_COST_UPDATE,"{""product_name"":""brown sandals"",""cost_price_ngn"":12500}",Cost-price change
 EN-008,English,How did business go today?,DAILY_REPORT,{},Daily business summary request
 EN-009,English,How many black T-shirts do I have left?,STOCK_QUERY,"{""product_name"":""black T-shirts""}",Current stock request
 EN-010,English,Who still owes me money?,DEBT_QUERY,{},Outstanding-debt request
-EN-011,English,Show me Amina's customer details.,CUSTOMER_QUERY,"{""customer_name"":""Amina""}",Customer lookup
+EN-011,English,Show me Amina's customer details.,CUSTOMER_QUERY,{},Frozen top-customer query contract has no entities
 EN-012,English,What has Emeka bought from me before?,CUSTOMER_HISTORY,"{""customer_name"":""Emeka""}",Customer purchase-history request
 EN-013,English,"Change the red handbag selling price to 45,000 naira.",EDIT_PRODUCT,"{""product_name"":""red handbag"",""field"":""selling_price"",""new_value"":45000}",Day 3–4 priority intent; Day 3 entity schema
 EN-014,English,Add ten white shirts to my stock.,ADD_STOCK,"{""product_name"":""white shirts"",""quantity"":10}",Day 3–4 priority intent; quantity in words
@@ -18,7 +18,7 @@ EN-016,English,Set the lowest price for the heels to 32k.,SET_FLOOR_PRICE,"{""pr
 EN-017,English,Set my target margin to 25 percent.,SET_TARGET_MARGIN,"{""target_margin_percent"":25}",Business-wide target margin
 EN-018,English,"Delivery fee for Lekki should be ₦3,500.",SET_DELIVERY_FEE,"{""location"":""Lekki"",""delivery_fee_ngn"":3500}",Location-based delivery fee
 EN-019,English,Order ES-104 has gone out for delivery.,MARK_DISPATCHED,"{""order_id"":""ES-104""}",Order dispatched
-EN-020,English,Pause the reminder for Blessing until Friday.,PAUSE_REMINDER,"{""customer_name"":""Blessing"",""resume_date_text"":""Friday""}",Debt-reminder pause
+EN-020,English,Pause the reminder for Blessing until Friday.,PAUSE_REMINDER,"{""customer_name"":""Blessing""}",Frozen pause-reminder contract
 EN-021,English,Send the new-arrivals flyer to my customers.,SEND_FLYER,"{""flyer_name"":""new arrivals"",""audience"":""customers""}",Marketing flyer request
 EN-022,English,Send me my dashboard link.,DASHBOARD_LINK,{},Dashboard access request
 EN-023,English,Approve the suggested price change for the blue gown.,APPROVE_PRICE_CHANGE,"{""product_name"":""blue gown""}",Approval of pending price change

@@ -100,3 +100,12 @@ of the process.
 - Local classification is below the 5-second text target, but that is not a network measurement.
 - Prior voice latency checks remain below 10 seconds; report generation, order creation and payment-webhook latency are Backend-owned and were not re-measured.
 - A full live-provider rerun was not claimed. Groq console headroom is authoritative, and earlier same-day runs encountered sustained 429s.
+
+## Days 14–16 final note
+
+- Run 8 evaluated 239 messages through deterministic production fallback: 239/239 intents, zero provider requests and zero provider tokens.
+- The final automated suite passed 141/141 and the paced load test used no provider quota.
+- A voice-latency attempt found no usable process credential and made no successful provider call.
+- Live console check at 2026-10-24 (Africa/Lagos): organization `EasyShop-Team-Beacon`, Default Project. The October activity view displayed `adedoyin-local-dev: 7` API-key requests and no Playground requests; the page warns that data can lag by 15 minutes and is shown in UTC. This is a selected-month activity count, not a rolling daily counter.
+- The same console check confirmed 1,000 requests/day and 8,000 tokens/minute for each configured instruction role; speech has 2,000 requests/day, 7,200 audio seconds/hour and 28,800/day. Projected October cost was $0.08 for instruction use and $0.00 for speech; the account is not billed until upgrade.
+- Demo assessment: comfortable headroom for ordinary demo traffic, especially with deterministic fallback. Do not start another bulk live evaluation during the demo window without rechecking the console.

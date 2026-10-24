@@ -1,7 +1,7 @@
 # AI edge-case checklist
 
-`Tested?` names the automated evidence completed for the Days 3–4 window. Rows
-owned by later flows remain empty.
+`Tested?` names the final Days 14–16 evidence. Externally owned cases are
+explicitly marked pending rather than left blank.
 
 | Situation | Expected behaviour | Owner | Tested? |
 | --- | --- | --- | --- |
@@ -17,9 +17,9 @@ owned by later flows remain empty.
 | "Yes" with nothing pending, or a stale state | Do not save anything; distinguish nothing pending from an expired request and never save. | Backend | Automated empty and 30-minute-expiry state tests |
 | Voice note longer than 60 seconds | Block model submission and ask for a voice note of 60 seconds or less, or typed text. | Backend | Automated transcription test |
 | Photo missing on listing | Save only after confirmation and warn that a photo helps sales. | Backend | Automated post-save seller-warning test |
-| Payment fails | Keep the order unpaid and provide a safe retry path; never mark payment successful. | Backend |  |
-| Wrong delivery code | Block fulfilment and ask for the correct delivery code. | Backend |  |
-| Reservation expired before payment | Block payment against the expired reservation and ask the buyer to start again. | Backend |  |
+| Payment fails | Keep the order unpaid and provide a safe retry path; never mark payment successful. | Backend | External pending — no payment adapter in AI repository |
+| Wrong delivery code | Block fulfilment and ask for the correct delivery code. | Backend | External pending — AI never receives or validates the code |
+| Reservation expired before payment | Block payment against the expired reservation and ask the buyer to start again. | Backend | External pending — no reservation/payment adapter in AI repository |
 | Buyer message about anything but the negotiation | Return `unknown` with reason `off-topic`; Backend sends the M8-equivalent. | AI/ML | Automated buyer interpreter test |
 | Buyer offer above listed price | Return the stated offer unchanged; Backend accepts at `min(offer, listed)`. | AI/ML + Backend | Interpreter tested; Backend integration pending |
 | Buyer offers below floor, then accepts counter | Return `offer`, then `accept`; AI never sees floor or counter. | AI/ML + Backend | Interpreter sequence tested; Backend integration pending |
@@ -92,9 +92,16 @@ owned by later flows remain empty.
 | Seller reports code refusal or no-show | Classify only; never request or reveal the code |
 | Status copy M11–M13 | Render only from Backend-triggered fields; AI does not generate payment, code or payout state |
 
-The Days 3–8 AI-owned rows are exercised by the unit/service/security suite.
+All AI-owned rows are exercised by the final unit/service/security suite.
 Payment, delivery, reservation, and live bargain-session behaviour remain
 Backend integration work.
+
+## Days 14–16 final audit
+
+Every row above has a final automated result or an explicit external-owner
+disposition. The complete AI suite passed 141/141, run 8 had no intent or
+expected-entity failures, floor security passed 10/10, and the five PRD 17.8
+worked cases passed exactly. No externally owned case is represented as tested.
 
 ## Day 9 race audit
 

@@ -1,6 +1,6 @@
 # Day 9 Tier 1 intent matrix
 
-**Run date:** 2026-10-24T06:16:32.949Z
+**Run date:** 2026-10-24T12:46:57.201Z
 
 | Intent | Message | End-to-end evidence | Result |
 | --- | --- | --- | --- |

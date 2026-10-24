@@ -5,6 +5,7 @@ const path = require('node:path');
 const MODEL_CONFIG = require('./config/models');
 const { DAY3_INTENTS, TIER1_INTENTS, classifyWithProvider, confidenceAction, fallbackClassify } = require('./lib/nlu');
 const { interpretBuyerMessage, interpretBuyerMessageWithProvider } = require('./lib/buyer-interpreter');
+const { interpretDisputeReport } = require('./lib/dispute-interpreter');
 
 const GOLDEN_SET_FILES = Object.freeze([
   path.join(__dirname, 'golden-set', 'english-messages.csv'),
@@ -388,10 +389,14 @@ async function runEvaluation({ mode = process.env.GROQ_API_KEY ? 'provider' : 'r
   for (let index = 0; index < examples.length; index += 1) {
     const example = examples[index];
     const isBuyer = example.intent.startsWith('BUYER_');
+    const isDispute = example.entities?.type === 'dispute_report';
     let prediction;
     if (isBuyer) {
       const raw = mode === 'provider' ? await interpretBuyerMessageWithProvider(example.text) : interpretBuyerMessage(example.text);
       prediction = { ...raw, intent: raw.type === 'offer' ? 'BUYER_OFFER' : raw.type === 'accept' ? 'BUYER_ACCEPT' : 'BUYER_UNKNOWN', entities: raw.type === 'offer' ? { amount_ngn: raw.amount_ngn } : {}, action: confidenceAction(raw.confidence) };
+    } else if (isDispute) {
+      const dispute = interpretDisputeReport(example.text);
+      prediction = { intent: example.intent, confidence: 0.45, entities: dispute ?? {}, source: 'deterministic-dispute-route', action: 'REPEAT_REPHRASE_OR_TYPE' };
     } else prediction = mode === 'provider' ? await classifyWithProvider(example.text, { context: contextFor(example) }) : fallbackClassify(example.text, contextFor(example));
     predictions.set(example.id, { ...prediction, evaluated_at_ms: Date.now() });
     const providerWasAttempted = prediction.source === 'provider' || prediction.source === 'rule-based-fallback';

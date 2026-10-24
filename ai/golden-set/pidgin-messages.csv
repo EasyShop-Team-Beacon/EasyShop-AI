@@ -1,21 +1,21 @@
 id,language,text,intent,entities,notes
 PG-001,Nigerian Pidgin,I don sell two Ankara bags for 18k each.,RECORD_SALE,"{""product_name"":""Ankara bags"",""quantity"":2,""total_amount"":36000}",Required 'I don sell' pattern
 PG-002,Nigerian Pidgin,How market be today?,DAILY_REPORT,{},Required daily-report pattern
-PG-003,Nigerian Pidgin,Ngozi don pay the 25k wey she owe me.,MARK_DEBT_PAID,"{""customer_name"":""Ngozi"",""amount_paid_ngn"":25000}",Required 'X don pay' pattern
+PG-003,Nigerian Pidgin,Ngozi don pay the 25k wey she owe me.,MARK_DEBT_PAID,"{""customer_name"":""Ngozi""}",Day 15 correction; frozen customer-only debt-paid contract
 PG-004,Nigerian Pidgin,Wetin remain for black T-shirt stock?,STOCK_QUERY,"{""product_name"":""black T-shirt""}",Required 'Wetin remain?' pattern
 PG-005,Nigerian Pidgin,Lowest price for the heels na 32k.,SET_FLOOR_PRICE,"{""product_name"":""heels"",""floor_price_ngn"":32000}",Required 'lowest price na' pattern
-PG-006,Nigerian Pidgin,"Give Chinedu one standing fan on credit, e go pay next week.",RECORD_CREDIT_SALE,"{""customer_name"":""Chinedu"",""product_name"":""standing fan"",""quantity"":1,""due_date_text"":""next week""}",Code-switching example 1
-PG-007,Nigerian Pidgin,I buy 20 cartons of noodles from Mama T for 96k.,RECORD_SUPPLIER_PURCHASE,"{""supplier_name"":""Mama T"",""product_name"":""cartons of noodles"",""quantity"":20,""total_cost_ngn"":96000}",Supplier purchase
+PG-006,Nigerian Pidgin,"Give Chinedu one standing fan on credit, e go pay next week.",RECORD_CREDIT_SALE,"{""customer_name"":""Chinedu"",""product"":""standing fan"",""due_date"":""2026-10-31""}",Frozen raw credit-sale contract; missing amount must be clarified
+PG-007,Nigerian Pidgin,I buy 20 cartons of noodles from Mama T for 4.8k each.,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Mama T"",""product"":""cartons of noodles"",""quantity"":20,""cost_per_unit"":4800}",Day 15 correction; frozen raw-entity contract; AI does not compute totals; native-speaker approved 2026-10-24
 PG-008,Nigerian Pidgin,I pay 5k for delivery this morning.,RECORD_EXPENSE,"{""expense_type"":""delivery"",""amount_ngn"":5000,""expense_date_text"":""this morning""}",Business expense
 PG-009,Nigerian Pidgin,"Abeg update the cost price of brown sandals to 12,500.",RECORD_COST_UPDATE,"{""product_name"":""brown sandals"",""cost_price_ngn"":12500}",Code-switching example 2; update pattern
 PG-010,Nigerian Pidgin,Who still dey owe me money?,DEBT_QUERY,{},Outstanding-debt request
-PG-011,Nigerian Pidgin,Find Amina customer details for me.,CUSTOMER_QUERY,"{""customer_name"":""Amina""}",Customer lookup
+PG-011,Nigerian Pidgin,Find Amina customer details for me.,CUSTOMER_QUERY,{},Frozen top-customer query contract has no entities
 PG-012,Nigerian Pidgin,Wetin Emeka don buy from me before?,CUSTOMER_HISTORY,"{""customer_name"":""Emeka""}",Customer purchase-history request
 PG-013,Nigerian Pidgin,Comot the old leather belt from my catalogue.,HIDE_PRODUCT,"{""product_name"":""old leather belt""}",Hide product from catalogue
 PG-014,Nigerian Pidgin,Make my target margin be 25 percent.,SET_TARGET_MARGIN,"{""target_margin_percent"":25}",Business-wide target margin
 PG-015,Nigerian Pidgin,"Delivery fee for Lekki make e be ₦3,500.",SET_DELIVERY_FEE,"{""location"":""Lekki"",""delivery_fee_ngn"":3500}",Code-switching example 3
 PG-016,Nigerian Pidgin,"Order ES-104 don dispatch, update the status.",MARK_DISPATCHED,"{""order_id"":""ES-104""}",Code-switching example 4
-PG-017,Nigerian Pidgin,Pause Blessing reminder till Friday.,PAUSE_REMINDER,"{""customer_name"":""Blessing"",""resume_date_text"":""Friday""}",Debt-reminder pause
+PG-017,Nigerian Pidgin,Pause Blessing reminder till Friday.,PAUSE_REMINDER,"{""customer_name"":""Blessing""}",Frozen pause-reminder contract
 PG-018,Nigerian Pidgin,Send the new-arrivals flyer give my customers.,SEND_FLYER,"{""flyer_name"":""new arrivals"",""audience"":""customers""}",Marketing flyer request
 PG-019,Nigerian Pidgin,Abeg send my dashboard link.,DASHBOARD_LINK,{},Code-switching example 5
 PG-020,Nigerian Pidgin,Approve the new price for the blue gown.,APPROVE_PRICE_CHANGE,"{""product_name"":""blue gown""}",Approval of pending price change

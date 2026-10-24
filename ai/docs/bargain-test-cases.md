@@ -1,6 +1,6 @@
 # PRD 17.8 worked test cases
 
-**Run:** 2026-10-23T23:11:02.747Z
+**Run:** 2026-10-24T12:27:54.233Z
 **Settings:** listed N35,000; floor N32,000; max counters 2.
 **Result:** 5/5 cases reproduced exactly against the isolated PRD reference oracle.
 

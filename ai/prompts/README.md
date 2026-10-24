@@ -55,3 +55,12 @@ Days 11–13 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The native
 speaker read the six second-half Tier 2 prompts, the Tier 2 phrase section,
 `PG-T2B-001` through `PG-T2B-025`, the new Pidgin read-back copy, and M15
 aloud. The Pidgin tone was confirmed natural and approved.
+
+Days 14–16 final review gate: **Approved** on 2026-10-24 (Africa/Lagos). No
+production prompt or approved copy changed. The AI Track native speaker read
+the corrected `PG-007` wording, “I buy 20 cartons of noodles from Mama T for
+4.8k each,” aloud and confirmed that the Pidgin tone is natural and approved.
+All other Tier 1 and Tier 2 Pidgin prompts/messages retain their earlier
+approvals. Final deterministic prompt evidence: Tier 1 60/60, Tier 2 first half
+29/29 including copy, and Tier 2 second half 50/50 golden rows plus 18/18
+prompt cases.

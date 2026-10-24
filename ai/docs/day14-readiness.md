@@ -1,8 +1,5 @@
-# Day 14 AI readiness
+# Day 14 readiness
 
-The local AI layer is ready for Tier 1 + Tier 2 rehearsal: prompts, rules, confirmation state, M11–M15 copy, golden coverage, fallback and adapter contracts exist and pass automated tests. Model limits remain in `quota-log.md`.
+The AI repository is ready for Days 15–16 hardening: three local integration scenarios pass, Tier 2 adapter tests pass, run 8 reaches 239/239 deterministic intent cases, load/isolation passes, and the AI security scan is clean.
 
-Native-speaker approval was completed on 2026-10-24. Final external gates are
-live Backend adapter exercise, fresh representative Tier 2 voice notes and a
-quota-safe live-provider rerun. These are hardening/integration tasks, not new
-features.
+Day 14 is **not fully cross-track signed off**. Open evidence is: raw voice above 85%, a quota-safe live-provider full-set run, live Backend bargain/Margin Guard/report integrations, the real catalog load test, and security-owner infrastructure scans.

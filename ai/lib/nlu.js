@@ -23,6 +23,7 @@ function fallbackIntent(text, context = {}) {
   if (context.pendingPriceSuggestion && /^(?:maybe|i no sure)(?:\b|[,.])/i.test(value)) return ['UNKNOWN', 0.45];
   if (/\bno bargain\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.94];
   if (isAffirmative(value)) return ['CONFIRM', 0.96];
+  if (/\b(?:hold .+ debt reminder|make .+ reminder rest small)\b/i.test(value)) return ['PAUSE_REMINDER', 0.78];
   if (/\b(?:stop reminding|no more reminders? for|pause .+ reminders?|make i no remind|hold .+ reminders?|make .+ reminder rest)\b/i.test(value)) return ['PAUSE_REMINDER', 0.95];
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
@@ -38,8 +39,13 @@ function fallbackIntent(text, context = {}) {
   if (/\b(?:who (?:is|be|are) my best customers?|my top customers?|who buy pass|best buyers?|top \d+ customers?)\b/i.test(value)) return ['CUSTOMER_QUERY', 0.95];
   if (/\b(?:what did|what has|wetin)\b.*\b(?:buy|bought)|\b(?:purchase|buying) history\b|\bdon buy wetin\b|\bwetin\b.*\bdon buy before\b/i.test(value)) return ['CUSTOMER_HISTORY', 0.94];
   if (/\b(?:bought|buy|restock)\b.*\bfrom\b.*\b(?:at|each)\b/i.test(value)) return ['RECORD_SUPPLIER_PURCHASE', 0.96];
-  if (/\b(?:owes?|owe me|credit sale|pays? (?:end of month|next week|tomorrow|on friday))\b/i.test(value)) return ['RECORD_CREDIT_SALE', 0.95];
   if (/\b(?:don pay|has paid|paid me|pay me|has settled|don settle|don clear|mark .+ debt paid)\b/i.test(value)) return ['MARK_DEBT_PAID', 0.94];
+  if (/\b(?:who still (?:dey )?owes? me|who owes? me|show (?:my )?debts?|debt list)\b/i.test(value)) return ['DEBT_QUERY', 0.95];
+  if (/\b(?:owes?|owe me|credit sale|pays? (?:end of month|next week|tomorrow|on friday))\b/i.test(value)) return ['RECORD_CREDIT_SALE', 0.95];
+  if (/\bdelivery fee\b.*\b(?:is|be|to|na|should be)\b|\bset\b.*\bdelivery fee\b/i.test(value)) return ['SET_DELIVERY_FEE', 0.95];
+  if (/\b(?:send|share)\b.*\bflyer\b/i.test(value)) return ['SEND_FLYER', 0.94];
+  if (/\b(?:send|show|give)\b.*\bdashboard link\b|\bdashboard link\b/i.test(value)) return ['DASHBOARD_LINK', 0.95];
+  if (/\bapprove\b.*\b(?:suggested|new) price\b/i.test(value)) return ['APPROVE_PRICE_CHANGE', 0.96];
   if (/\b(?:i (?:just )?(?:don )?sell|sold)\b/i.test(value)) return ['RECORD_SALE', 0.94];
   if (/\b(?:i (?:don )?spend|i pay|spent|paid)\b/i.test(value)) return ['RECORD_EXPENSE', 0.94];
   if (/\b(?:bought|buy) (?:these |this )?.+ again at\b|\brestock\b.+\bat\b|\bcost of\b.+\b(?:increase|change) to\b/i.test(value)) return ['RECORD_COST_UPDATE', 0.95];
@@ -105,6 +111,15 @@ function cleanName(value) {
 }
 
 function extractCreditSale(value, context = {}) {
+  const give = value.match(/^\s*give\s+([\p{L}'-]+)\s+(?:one|a|an|\d+)\s+(.+?)\s+on credit(?:\s+for\s+(.+?))?[,;]\s*(?:he|she|e)\s+(?:will|go)\s+pay\s+(.+?)[.!]?$/iu);
+  if (give) {
+    return Object.fromEntries(Object.entries({
+      customer_name: cleanName(give[1]),
+      amount: parseMoney(give[3] ?? '', { listingContext: true }),
+      due_date: parseDueDate(`pay ${give[4]}`, context.now ? new Date(context.now) : new Date()),
+      product: cleanName(give[2]),
+    }).filter(([, item]) => item != null));
+  }
   const match = value.match(/^\s*([\p{L}'-]+)\s+(?:owes?|owe me)\s+(.+?)(?=\s+(?:for\s+|pays?\s+|due\s+)|[,.]|$)/iu);
   const customer = match?.[1];
   const amount = parseMoney(match?.[2] ?? '', { listingContext: true });
@@ -120,7 +135,7 @@ function extractCustomerName(value, intent) {
   const patterns = intent === 'MARK_DEBT_PAID'
     ? [/^\s*([\p{L}'-]+)\s+(?:don pay|has paid|paid me|pay me(?: finish)?|has settled|don settle|don clear)\b/iu, /mark\s+([\p{L}'-]+)\s+debt paid/iu]
     : intent === 'PAUSE_REMINDER'
-      ? [/(?:stop reminding|no more reminders? for|make i no remind|hold)\s+([\p{L}'-]+)/iu, /pause\s+([\p{L}-]+)(?:'s)?\s+reminder/iu, /make\s+([\p{L}'-]+)\s+reminder rest/iu]
+      ? [/(?:stop reminding|no more reminders? for|make i no remind|hold)\s+([\p{L}'-]+)/iu, /pause\s+(?:the\s+reminder\s+for\s+)?([\p{L}-]+)(?:'s)?(?:\s+reminder)?/iu, /make\s+([\p{L}'-]+)\s+reminder rest/iu]
       : [/(?:what did|what has|wetin)\s+([\p{L}'-]+)\s+(?:buy|bought|don buy)/iu, /^\s*([\p{L}'-]+)\s+(?:purchase history|don buy wetin)/iu, /show me\s+([\p{L}'-]+)\s+(?:purchase|buying) history/iu];
   for (const pattern of patterns) {
     const name = value.match(pattern)?.[1];
@@ -130,8 +145,9 @@ function extractCustomerName(value, intent) {
 }
 
 function extractSupplierPurchase(value) {
-  const match = value.match(/(?:bought|buy|restock(?:ed)?)\s+(\w+|\d+)\s+(.+?)\s+from\s+(.+?)\s+at\s+(.+?)(?:\s+each)?(?:[,.;]|\s+i\s+(?:still\s+)?owe\b|$)/i);
-  const withoutQuantity = value.match(/(?:bought|buy|restock(?:ed)?)\s+(.+?)\s+from\s+(.+?)\s+at\s+(.+?)(?:\s+each)?(?:[,.;]|$)/i);
+  const moneyToken = '((?:₦|n)?\\s*\\d[\\d,]*(?:\\.\\d+)?\\s*k?)';
+  const match = value.match(new RegExp(`(?:bought|buy|restock(?:ed)?)\\s+(\\w+|\\d+)\\s+(.+?)\\s+from\\s+(.+?)\\s+(?:at|for)\\s+${moneyToken}(?:\\s+each)?(?:[,.;]|\\s+i\\s+(?:still\\s+)?owe\\b|$)`, 'i'));
+  const withoutQuantity = value.match(new RegExp(`(?:bought|buy|restock(?:ed)?)\\s+(.+?)\\s+from\\s+(.+?)\\s+(?:at|for)\\s+${moneyToken}(?:\\s+each)?(?:[,.;]|$)`, 'i'));
   if (!match && !withoutQuantity) return {};
   const owed = value.match(/\bi\s+(?:still\s+)?owe\s+(.+?)[.!]?$/i)?.[1];
   return Object.fromEntries(Object.entries({
@@ -158,6 +174,15 @@ function extractEntities(text, intent, context = {}) {
   if (intent === 'RECORD_COST_UPDATE') return extractCostUpdate(value);
   if (intent === 'STOCK_QUERY') return extractStockQuery(value);
   if (intent === 'DAILY_REPORT') return {};
+  if (intent === 'DEBT_QUERY' || intent === 'DASHBOARD_LINK') return {};
+  if (intent === 'SET_DELIVERY_FEE') {
+    const match = value.match(/delivery fee for\s+(.+?)\s+(?:should be|make e be|is|na|to)\s+(.+?)[.!]?$/i);
+    return match ? { location: cleanName(match[1]), delivery_fee_ngn: parseMoney(match[2], { listingContext: true }) } : {};
+  }
+  if (intent === 'SEND_FLYER') {
+    const match = value.match(/send\s+(?:the\s+)?(.+?)\s+flyer\s+(?:to|give)\s+my\s+(.+?)[.!]?$/i);
+    return match ? { flyer_name: cleanName(match[1]).replace(/-/g, ' '), audience: cleanName(match[2]) } : {};
+  }
   if (intent === 'RECORD_CREDIT_SALE') return extractCreditSale(value, context);
   if (intent === 'MARK_DEBT_PAID' || intent === 'CUSTOMER_HISTORY' || intent === 'PAUSE_REMINDER') return extractCustomerName(value, intent);
   if (intent === 'RECORD_SUPPLIER_PURCHASE') return extractSupplierPurchase(value);
@@ -449,7 +474,7 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       source: 'rule-based-fallback',
       provider_error_status: error?.status ?? null,
     };
-    await logger({ event: 'nlu_fallback', model: MODEL_CONFIG.LLM_MODEL, source: result.source, status: error?.status ?? null, error_name: error?.name ?? 'Error', error_message: error?.message ?? 'Unknown provider error', intent: result.intent, confidence: result.confidence });
+    await logger({ event: 'nlu_fallback', model: MODEL_CONFIG.LLM_MODEL, source: result.source, status: error?.status ?? null, error_name: error?.name ?? 'Error', intent: result.intent, confidence: result.confidence });
     return result;
   }
 }

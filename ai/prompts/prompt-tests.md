@@ -126,3 +126,18 @@ messages. Expected and actual JSON matched for intent and stated entities.
 The audit also proved that supplier totals are never computed, query intents
 create no pending confirmation, and all four record-changing intents save only
 after explicit Yes.
+
+## Days 14–16 final prompt audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** Pass, deterministic production paths
+
+- Tier 1: 60/60, with three messages for each prompt group.
+- Tier 2 first half: 23/23 structured rows and 6/6 exact copy checks.
+- Tier 2 second half: 50/50 exact golden rows and 18/18 prompt cases.
+- Full combined run: 239/239 intents and no expected-entity failure.
+- Strict output/safety: provider output allow-lists, floor/cost isolation,
+  confirmation gates and Backend-owned calculations remain intact.
+
+No production prompt or PRD 10.8 copy changed. PG-007 is the only changed
+Pidgin message; its final wording passed the read-aloud gate on 2026-10-24.

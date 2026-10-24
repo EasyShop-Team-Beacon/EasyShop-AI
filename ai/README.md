@@ -18,12 +18,16 @@ documentation, and provider connectivity checks.
 
 ## Current scope
 
-Days 1–9 establish the environment, LIST → SELL → KNOW language layer,
-evaluation assets and Tier 1 fallback. Day 10 adds MARK_DISPATCHED
-interpretation with read-back/confirmation, dispute-language classification,
-and Backend-triggered M11–M13 copy. Backend owns real order state, payment,
-delivery-code, payout, dispute, Products, photo, flyer and WhatsApp
-integrations.
+Days 1–13 implement and test the LIST → SELL → KNOW and Tier 2 language layers.
+Days 14–16 freeze feature scope, harden existing rules, run the 239-message
+evaluation, verify load/security/fallback behaviour, and prepare the submission
+pack. Backend still owns real order state, prices, calculations, payment,
+delivery code, payout, dispute resolution, Products, photo/flyer processing and
+WhatsApp integration. Frontend owns the public catalog and demo simulator UI.
+
+Current deterministic result: 239/239 intent cases and 141/141 automated tests.
+Raw representative voice accuracy and live cross-track/provider runs remain
+explicit external/open gates; see `docs/day16-kpi-evidence-final.md`.
 
 ## Configuration rules
 
