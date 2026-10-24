@@ -12,22 +12,81 @@ function languageOf(text) {
   return /\b(?:abeg|dey|don|wetin|wan|am|na so|no be so|e correct|e no correct|na lie|join stock|make the)\b/i.test(text) ? 'Nigerian Pidgin' : 'English';
 }
 
-function fallbackIntent(text) {
+function isAffirmative(value) {
+  return /^(?:yes|correct|na so|e correct|go ahead|update am)(?:\b|[,.])/i.test(value);
+}
+
+function fallbackIntent(text, context = {}) {
   const value = String(text).toLowerCase().trim();
+  if (context.pendingPriceSuggestion && isAffirmative(value)) return ['APPROVE_PRICE_CHANGE', 0.97];
+  if (context.pendingPriceSuggestion && /^(?:maybe|i no sure)(?:\b|[,.])/i.test(value)) return ['UNKNOWN', 0.45];
   if (/\bno bargain\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.94];
-  if (/^(yes|correct|na so|e correct|go ahead)(\b|,)/i.test(value)) return ['CONFIRM', 0.96];
+  if (isAffirmative(value)) return ['CONFIRM', 0.96];
   if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
   if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
   if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', 0.92];
   if (/\brename\b.+\bto\b|\b(change|rename|update|make)\b.*\b(?:price|name|description|category|quantity|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', 0.91];
   if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b|^[^,]+,\s*selling\s+for\s+.+\bcost\b.+\bi have\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
-  if (/\bhow market be\b/i.test(value)) return ['DAILY_REPORT', 0.91];
-  if (/\bi don sell\b/i.test(value)) return ['RECORD_SALE', 0.9];
+  if (/\b(?:how market be|market report|wetin dey happen today|show me today'?s numbers|today'?s report|give me today report|how did business go today)\b/i.test(value)) return ['DAILY_REPORT', 0.94];
+  if (/\b(?:who (?:is|be) my best customer|find customer|customer details)\b/i.test(value)) return ['CUSTOMER_QUERY', 0.91];
+  if (/\b(?:what|wetin) did\b.*\bbuy|\bwetin\b.*\bdon buy before\b/i.test(value)) return ['CUSTOMER_HISTORY', 0.91];
+  if (/\b(?:i (?:just )?(?:don )?sell|sold)\b/i.test(value)) return ['RECORD_SALE', 0.94];
+  if (/\b(?:i (?:don )?spend|i pay|spent|paid)\b/i.test(value)) return ['RECORD_EXPENSE', 0.94];
+  if (/\b(?:bought|buy) (?:these |this )?.+ again at\b|\brestock\b.+\bat\b|\bcost of\b.+\b(?:increase|change) to\b/i.test(value)) return ['RECORD_COST_UPDATE', 0.95];
   if (/\bdon pay\b/i.test(value)) return ['MARK_DEBT_PAID', 0.9];
-  if (/\bwetin remain\b/i.test(value)) return ['STOCK_QUERY', 0.9];
+  if (/\bthis stock matter nko\b/i.test(value)) return ['STOCK_QUERY', 0.78];
+  if (/\b(?:wetin remain|how many .+ remain|do i still (?:have|get)|check (?:.+ )?stock)\b/i.test(value)) return ['STOCK_QUERY', 0.92];
   if (/\b(?:lowest|last price|no bargain)\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.92];
   if (/\bhelp\b|wetin i fit do/i.test(value)) return ['HELP', 0.9];
   return ['UNKNOWN', 0.45];
+}
+
+function extractSale(value) {
+  const bare = value.match(/(?:i\s+(?:just\s+)?(?:don\s+)?sell|sold)\s+(\w+|\d+)\s+for\s+(.+?)[.!]?$/i);
+  if (bare) return { quantity: parseQuantity(bare[1]), total_amount: parseMoney(bare[2], { listingContext: true }) };
+  const match = value.match(/(?:i\s+(?:just\s+)?(?:don\s+)?sell|sold)\s+(\w+|\d+)\s+(.*?)(?:\s+(?:for|at)\s+(.+?))?(?:\s+(?:to|give)\s+([\p{L}'-]+))?[.!]?$/iu);
+  if (!match) return {};
+  const quantity = parseQuantity(match[1]);
+  let productPart = match[2].trim();
+  let moneyPart = match[3] ?? '';
+  let customer = match[4] ?? null;
+  const toCustomer = productPart.match(/^(.+?)\s+to\s+([\p{L}'-]+)$/u);
+  if (toCustomer) { productPart = toCustomer[1]; customer = toCustomer[2]; }
+  productPart = productPart.replace(/\s+but\s+i\s+no\s+remember.*$/i, '');
+  const embedded = productPart.match(/^(.+?)\s+(?:for|at)\s+(.+)$/i);
+  if (embedded) { productPart = embedded[1]; moneyPart = embedded[2]; }
+  const each = /\beach\b/i.test(moneyPart);
+  const amount = parseMoney(moneyPart, { listingContext: true });
+  const total = amount == null ? null : each ? amount * quantity : amount;
+  return Object.fromEntries(Object.entries({ product_name: cleanName(productPart), quantity, total_amount: total, customer: cleanName(customer) }).filter(([, item]) => item !== null));
+}
+
+function extractExpense(value) {
+  const match = value.match(/(?:i\s+(?:don\s+)?spend|i\s+pay|spent|paid)\s+(.+?)(?:\s+(?:on|for)\s+(.+?))?(?:\s+today)?[.!]?$/i);
+  if (!match) return {};
+  const negative = /\bminus\b|^-/.test(match[1]);
+  const amount = negative ? null : parseMoney(match[1], { listingContext: true });
+  return Object.fromEntries(Object.entries({ amount, item: cleanName(match[2]?.replace(/\s+today$/i, '')) }).filter(([, item]) => item !== null));
+}
+
+function extractCostUpdate(value) {
+  const match = value.match(/(?:bought|buy)\s+(?:these\s+|this\s+)?(.+?)\s+again\s+at\s+(.+?)[.!]?$/i)
+    ?? value.match(/restock(?:ed)?\s+(?:(\w+|\d+)\s+)?(?:the\s+)?(.+?)\s+at\s+(.+?)(?:\s+each)?[.!]?$/i)
+    ?? value.match(/cost of\s+(.+?)\s+(?:don\s+)?(?:increase|change)\s+to\s+(.+?)[.!]?$/i);
+  if (!match) return {};
+  const restockForm = match.length === 4;
+  const quantity = restockForm && match[1] ? parseQuantity(match[1]) : null;
+  const product = restockForm ? match[2] : match[1];
+  const priceText = restockForm ? match[3] : match[2];
+  return Object.fromEntries(Object.entries({ product_name: cleanName(product), new_cost_price: parseMoney(priceText, { listingContext: true }), quantity }).filter(([, item]) => item !== null));
+}
+
+function extractStockQuery(value) {
+  const product = value.match(/how many\s+(.+?)\s+remain/i)?.[1]
+    ?? value.match(/do i still (?:have|get)\s+(.+?)[?!.]?$/i)?.[1]
+    ?? value.match(/(?:check|show)\s+(.+?)\s+stock/i)?.[1]
+    ?? value.match(/wetin remain for\s+(.+?)\s+stock/i)?.[1];
+  return product ? { product_name: cleanName(product) } : {};
 }
 
 function cleanName(value) {
@@ -36,8 +95,14 @@ function cleanName(value) {
 
 function extractEntities(text, intent) {
   const value = String(text);
+  if (intent === 'APPROVE_PRICE_CHANGE') return { confirmation: true };
   if (intent === 'CONFIRM') return { confirmation: true };
   if (intent === 'DENY') return { confirmation: false };
+  if (intent === 'RECORD_SALE') return extractSale(value);
+  if (intent === 'RECORD_EXPENSE') return extractExpense(value);
+  if (intent === 'RECORD_COST_UPDATE') return extractCostUpdate(value);
+  if (intent === 'STOCK_QUERY') return extractStockQuery(value);
+  if (intent === 'DAILY_REPORT') return {};
   if (intent === 'SET_FLOOR_PRICE') {
     const noBargain = value.match(/no bargain\s+(?:for\s+)?(?:the\s+)?(.+?)[.]?$/i);
     const floor = value.match(/lowest(?:\s+price)?\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is|to)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
@@ -120,6 +185,19 @@ function validateDay3(intent, entities, context = {}) {
     if (entities.negotiation_enabled !== false && context.sellingPrice != null && Number(entities.floor_price_ngn) > Number(context.sellingPrice)) issues.push('floor_above_selling_price');
     if (entities.negotiation_enabled !== false && context.sellingPrice != null && Number(entities.floor_price_ngn) === Number(context.sellingPrice)) entities.negotiation_enabled = false;
   }
+  if (intent === 'RECORD_SALE') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (!Number.isFinite(Number(entities.quantity)) || Number(entities.quantity) <= 0) issues.push('quantity_missing_zero_or_negative');
+    if (!Number.isFinite(Number(entities.total_amount)) || Number(entities.total_amount) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (context.availableStock != null && Number(entities.quantity) > Number(context.availableStock)) issues.push('quantity_exceeds_available_stock');
+  }
+  if (intent === 'RECORD_EXPENSE' && (!Number.isFinite(Number(entities.amount)) || Number(entities.amount) <= 0)) issues.push('amount_missing_zero_or_negative');
+  if (intent === 'RECORD_COST_UPDATE') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (!Number.isFinite(Number(entities.new_cost_price)) || Number(entities.new_cost_price) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (context.productMatches > 1) issues.push('product_ambiguous');
+    if (context.productMatches === 0) issues.push('product_not_found');
+  }
   return { valid: !issues.some((issue) => !issue.endsWith('_warning')), issues };
 }
 
@@ -130,7 +208,7 @@ function confidenceAction(confidence) {
 }
 
 function fallbackClassify(text, context = {}) {
-  const [intent, confidence] = fallbackIntent(text);
+  const [intent, confidence] = fallbackIntent(text, context);
   const entities = extractEntities(text, intent);
   return { intent, confidence, entities, language: languageOf(text), source: 'rule-based', action: confidenceAction(confidence), validation: validateDay3(intent, entities, context) };
 }
@@ -143,8 +221,11 @@ function safeJson(text) {
   return JSON.parse(String(text).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
 }
 
-function normalizeProviderResult(parsed) {
+function normalizeProviderResult(parsed, context = {}) {
+  if (context.pendingPriceSuggestion && parsed.intent === 'CONFIRM') parsed.intent = 'APPROVE_PRICE_CHANGE';
+  if (!context.pendingPriceSuggestion && parsed.intent === 'APPROVE_PRICE_CHANGE') parsed.intent = 'CONFIRM';
   const entities = { ...(parsed.entities ?? {}) };
+  if (parsed.intent === 'APPROVE_PRICE_CHANGE') entities.confirmation = true;
   if (parsed.intent === 'CONFIRM') entities.confirmation = true;
   if (parsed.intent === 'DENY') entities.confirmation = false;
   if (parsed.intent === 'EDIT_PRODUCT') {
@@ -162,6 +243,30 @@ function normalizeProviderResult(parsed) {
     entities.max_counter_offers = Number(entities.max_counter_offers ?? 2);
     delete entities.floor_price;
   }
+  if (parsed.intent === 'RECORD_SALE') {
+    if (entities.product != null && entities.product_name == null) entities.product_name = entities.product;
+    if (entities.total_amount_ngn != null && entities.total_amount == null) entities.total_amount = entities.total_amount_ngn;
+    if (entities.unit_price_ngn != null && entities.total_amount == null && entities.quantity != null) entities.total_amount = Number(entities.unit_price_ngn) * Number(entities.quantity);
+    if (entities.customer_name != null && entities.customer == null) entities.customer = entities.customer_name;
+    if (typeof entities.total_amount === 'string') entities.total_amount = parseMoney(entities.total_amount, { listingContext: true });
+    if (typeof entities.quantity === 'string') entities.quantity = parseQuantity(entities.quantity);
+    delete entities.product; delete entities.total_amount_ngn; delete entities.unit_price_ngn; delete entities.customer_name;
+  }
+  if (parsed.intent === 'RECORD_EXPENSE') {
+    if (entities.amount_ngn != null && entities.amount == null) entities.amount = entities.amount_ngn;
+    if (entities.expense_type != null && entities.item == null) entities.item = entities.expense_type;
+    if (typeof entities.amount === 'string') entities.amount = parseMoney(entities.amount, { listingContext: true });
+    delete entities.amount_ngn; delete entities.expense_type;
+  }
+  if (parsed.intent === 'RECORD_COST_UPDATE') {
+    if (entities.product != null && entities.product_name == null) entities.product_name = entities.product;
+    if (entities.new_cost_price_ngn != null && entities.new_cost_price == null) entities.new_cost_price = entities.new_cost_price_ngn;
+    if (entities.cost_price_ngn != null && entities.new_cost_price == null) entities.new_cost_price = entities.cost_price_ngn;
+    if (typeof entities.new_cost_price === 'string') entities.new_cost_price = parseMoney(entities.new_cost_price, { listingContext: true });
+    if (typeof entities.quantity === 'string') entities.quantity = parseQuantity(entities.quantity);
+    delete entities.product; delete entities.new_cost_price_ngn; delete entities.cost_price_ngn;
+  }
+  if (parsed.intent === 'DAILY_REPORT') return { ...parsed, entities: {} };
   if (parsed.intent === 'UNKNOWN') return { ...parsed, confidence: Math.min(Number(parsed.confidence) || 0, 0.49), entities: {} };
   return { ...parsed, entities };
 }
@@ -187,7 +292,8 @@ async function withProviderBackoff(operation, { attempts = 3 } = {}) {
 async function classifyWithProvider(text, { client = null, context = {}, logger = () => {} } = {}) {
   const started = performance.now();
   const deterministic = fallbackClassify(text, context);
-  if (['CONFIRM', 'DENY', 'CANCEL'].includes(deterministic.intent) && deterministic.confidence >= MODEL_CONFIG.CONFIDENCE_HIGH) {
+  const pendingMaybe = context.pendingPriceSuggestion && deterministic.intent === 'UNKNOWN' && /^(?:maybe|i no sure)(?:\b|[,.])/i.test(String(text).trim());
+  if ((['APPROVE_PRICE_CHANGE', 'CONFIRM', 'DENY', 'CANCEL'].includes(deterministic.intent) && deterministic.confidence >= MODEL_CONFIG.CONFIDENCE_HIGH) || pendingMaybe) {
     const result = { ...deterministic, source: 'rule-based-deterministic' };
     await logger({ event: 'nlu_extraction', model: null, source: result.source, latency_ms: Math.round(performance.now() - started), tokens: 0, confidence: result.confidence, intent: result.intent });
     return result;
@@ -199,11 +305,11 @@ async function classifyWithProvider(text, { client = null, context = {}, logger 
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value, with field values such as selling_price, cost_price, quantity, name, description, category. For ADD_STOCK use product_name, quantity. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers; "no bargain" means floor_price_ngn null and negotiation_enabled false. "Lowest price for X", "my last price for X", and "for X, my last price" are SET_FLOOR_PRICE, never RECORD_COST_UPDATE. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "X don pay" is MARK_DEBT_PAID; "Wetin X don buy before" is CUSTOMER_HISTORY; "lowest price na" is SET_FLOOR_PRICE; "I wan list" is LIST_PRODUCT.` },
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices, compute margins or report figures, or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value. For ADD_STOCK use product_name, quantity. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers. For RECORD_SALE use product_name, quantity, total_amount, and optional customer; "at 35k each" means total_amount is quantity times the stated unit price. For RECORD_EXPENSE use amount and optional item/category. For RECORD_COST_UPDATE use product_name, new_cost_price, and optional quantity. STOCK_QUERY has optional product_name. DAILY_REPORT has no entities. APPROVE_PRICE_CHANGE is allowed only when pending_price_suggestion is true; otherwise an affirmative reply is CONFIRM. Context: pending_price_suggestion=${Boolean(context.pendingPriceSuggestion)}. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object. Nigerian Pidgin examples: "I don sell" is RECORD_SALE; "I don spend" is RECORD_EXPENSE; "cost don increase" is RECORD_COST_UPDATE; "How market be today?" is DAILY_REPORT; "Wetin remain?" is STOCK_QUERY; "Wetin X don buy before" is CUSTOMER_HISTORY.` },
         { role: 'user', content: text },
       ],
     }));
-    const parsed = normalizeProviderResult(safeJson(response.choices[0]?.message?.content));
+    const parsed = normalizeProviderResult(safeJson(response.choices[0]?.message?.content), context);
     if (!INTENTS.includes(parsed.intent) || !Number.isFinite(parsed.confidence)) throw new Error('Invalid NLU response');
     const latencyMs = Math.round(performance.now() - started);
     const result = { intent: parsed.intent, confidence: parsed.confidence, entities: parsed.entities ?? {}, language: languageOf(text), source: 'provider', action: confidenceAction(parsed.confidence), validation: validateDay3(parsed.intent, parsed.entities ?? {}, context), usage: response.usage ?? null, latency_ms: latencyMs };

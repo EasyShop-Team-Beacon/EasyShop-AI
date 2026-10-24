@@ -27,6 +27,10 @@ remaining headroom is 20% or lower.
 | 2026-10-24 | Day 6 live connection recheck | Speech-to-text | 1 | n.a. | 2.8955 | Exact labelled transcript; provider reachable | No |
 | 2026-10-24 | Final combined evaluation run 3 | Instruction + rules | 70 provider calls; 38 local routes | 59,535 total | 0 | Peak 5,848 tokens/minute; 0 provider fallbacks | No |
 | 2026-10-24 | Post-fix buyer regression | Instruction + rules | 6 provider calls; 30 rule-first routes | 2,635 total | 0 | 36/36 passed; p95 1,317 ms; 0 provider fallbacks | No |
+| 2026-10-24 | Day 7–8 KNOW prompt fallback run | Instruction + rules | 18 provider attempts fell back; 3 deterministic routes | 0 observed | 0 | 18/18 functional outputs passed through fallback; network/rate window did not provide live prompt evidence | **Yes** |
+| 2026-10-24 | KNOW live connection diagnosis | Instruction | 1 success after 429 retry guidance | 196 | 0 | Text latency 18,279 ms missed the 5 s NFR during rate limiting | **Yes** |
+| 2026-10-24 | KNOW live connection diagnosis | Speech-to-text | 1 | n.a. | 2.8955 | 506 ms; exact labelled transcript | No |
+| 2026-10-24 | Full combined evaluation run 4 attempt | Instruction + rules | No complete total; run stopped without persisting partial predictions | No complete total | 0 | Sustained HTTP 429 responses continued for about 40 minutes despite 9-second pacing; retry after console quota headroom recovers | **Yes** |
 
 Earlier development and prompt-test calls on the same date predate complete
 token aggregation. Treat the console as the authority for account-wide daily
@@ -76,3 +80,11 @@ of the process.
 - Speech-to-text: 2,000 requests/day, 7,200 audio seconds/hour, 28,800 audio seconds/day.
 - Each configured instruction-model role: 1,000 requests/day and 8,000 tokens/minute.
 - The runtime reads model identifiers only from `../config/models.js`.
+
+## Day 7–8 KNOW window
+
+- Text: the connection check succeeded after provider 429 guidance, but 18,279 ms exceeded the 5,000 ms p95 target. The rule-based fallback remained available and the 18-case KNOW prompt run passed functionally through fallback.
+- Voice: the 2.8955-second labelled sample completed in 506 ms. A 30-second test previously passed under 10 seconds; the labelled set is still too small to prove >85% transcription accuracy.
+- Report generation: AI classification is local/provider NLU only. The under-5-second report-generation target cannot be measured until the live Backend report endpoint is connected.
+- Alert: instruction traffic is currently rate-limited enough to trigger a latency alert. Keep evaluation pacing at or below documented token/request limits and use the Groq console as the authority for remaining account quota.
+- Full-run disposition: the 166-message provider evaluation was stopped after about 40 minutes of sustained 429 responses. The harness saves only completed runs, so no partial provider metrics were written and `evaluation-run-4-final.md` is explicitly labelled as a deterministic fallback baseline.

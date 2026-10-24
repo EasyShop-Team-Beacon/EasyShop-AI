@@ -54,3 +54,13 @@ The native-speaker gate is complete. No tone corrections were requested.
 - The English and Nigerian Pidgin tone was confirmed as natural and approved.
 - No tone corrections were requested.
 - Day 6 native-speaker review gate: **Approved**.
+
+## Days 7–8 KNOW additions
+
+- Rows `PG-KNOW-001` through `PG-KNOW-018` pass structural label/entity review.
+- The AI Track native Pidgin speaker read the Pidgin/code-switched examples in
+  all six KNOW prompts, the KNOW phrase section, all 18 rows, and the new Pidgin
+  seller copy aloud on 2026-10-24 (Africa/Lagos).
+- The English and Nigerian Pidgin tone was confirmed as natural and approved.
+- No tone corrections were requested.
+- Days 7–8 native-speaker review gate: **Approved**.

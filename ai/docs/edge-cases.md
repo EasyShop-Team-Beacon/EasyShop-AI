@@ -32,6 +32,16 @@ owned by later flows remain empty.
 | Buyer says `maybe` | Return `unknown`, not acceptance. | AI/ML | Automated prompt/interpreter test |
 | Floor equals selling price | Return the stated floor and persist `negotiation_enabled:false` only after confirmation. | AI/ML + Backend | Automated validation/flow test; live Backend pending |
 | Maximum counters outside 1–2 | Reject and ask again; do not create a pending save. | AI/ML | Automated validation test |
+| RECORD_SALE missing `total_amount` | Ask for the amount; do not create pending persistence. | AI/ML | Automated KNOW validation test |
+| RECORD_SALE quantity exceeds available stock | Explain the maximum available; do not save. | AI/ML + Backend | Automated AI validation; live Backend stock lookup pending |
+| RECORD_EXPENSE amount is zero or negative | Ask for a positive amount; do not save. | AI/ML | Automated KNOW validation test |
+| RECORD_COST_UPDATE product not found | Say `I cannot find {name}. Say 'list' to add it.` | AI/ML + Backend | Automated validation message; live lookup pending |
+| RECORD_COST_UPDATE product matches several | Ask which product; do not save. | AI/ML + Backend | Automated KNOW validation test; live lookup pending |
+| DAILY_REPORT follow-up asks for best customer | Classify `CUSTOMER_QUERY`; do not execute the Tier 2 action. | AI/ML | Automated KNOW NLU test |
+| STOCK_QUERY has no product | Return empty entities; Backend answers all or asks. | AI/ML + Backend | Automated AI query test; Backend behaviour pending |
+| Approval with no pending price suggestion | Return `CONFIRM`, never `APPROVE_PRICE_CHANGE`. | AI/ML | Automated context-gate test |
+| Pending price suggestion followed by No | Return `DENY`; preserve current price. | AI/ML + Backend | Automated interpretation; live Backend state pending |
+| Pending price suggestion followed by Maybe | Return `UNKNOWN`/ask again; never update. | AI/ML | Automated context-gate test |
 
 ## Failure-mode map
 
@@ -64,7 +74,15 @@ owned by later flows remain empty.
 | Buyer says `maybe` | Return unknown |
 | Floor equals selling price | Disable negotiation after seller confirmation |
 | Maximum counters outside 1–2 | Block action and ask again |
+| RECORD_SALE missing amount | Ask a clarifying question |
+| RECORD_SALE exceeds stock | Block action and state Backend-supplied maximum |
+| RECORD_EXPENSE zero/negative | Ask a clarifying question |
+| RECORD_COST_UPDATE product absent/ambiguous | Block or ask which product |
+| DAILY_REPORT Tier 2 follow-up | Classify only; route without acting |
+| STOCK_QUERY without product | Route empty filter to Backend |
+| Price approval without pending suggestion | Interpret as ordinary confirmation |
+| Pending price approval denied/unclear | Deny or ask again; never change price |
 
-The Days 3–5 AI-owned rows are exercised by the unit/service/security suite.
+The Days 3–8 AI-owned rows are exercised by the unit/service/security suite.
 Payment, delivery, reservation, and live bargain-session behaviour remain
 Backend integration work.

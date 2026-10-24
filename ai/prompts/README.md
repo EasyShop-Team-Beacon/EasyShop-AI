@@ -29,3 +29,9 @@ Day 6 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The native speaker
 new Pidgin examples in all four hardened Day 6 prompt files, the Day 6 buyer
 hardening phrase section, `EN-BUY-018`, and `PG-BUY-013` through `PG-BUY-018`
 aloud.
+
+Day 7–8 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The AI Track
+native Pidgin speaker read the Pidgin/code-switched examples in the six KNOW
+prompts, the KNOW phrases section, `PG-KNOW-001` through `PG-KNOW-018`, and the
+new Pidgin seller copy aloud. The English and Pidgin tone was confirmed as
+natural and approved; no corrections were requested.

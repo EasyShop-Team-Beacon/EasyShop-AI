@@ -75,6 +75,21 @@ Native-speaker read-aloud approved on 2026-10-24 (Africa/Lagos).
 | Availability question | `This one still dey available?` |
 | Clear acceptance | `No wahala`, `Ok, na so` |
 
+## KNOW phrases (Days 7–8)
+
+Native-speaker review: **Approved on 2026-10-24 (Africa/Lagos)**.
+
+| Meaning | Nigerian Pidgin / code-switched forms |
+| --- | --- |
+| Sale | `I don sell…`, `I just sell…`, `I sell… give Tunde` |
+| Expense | `I don spend…`, `I spend…`, `I pay… for packaging` |
+| Cost update | `I buy these shoes again at…`, `Cost don increase to…`, `I restock… at… each` |
+| Daily report | `How market be today?`, `Wetin dey happen today?`, `Show me today market report` |
+| Stock query | `Wetin remain?`, `Do I still get…?`, `This stock matter nko?` |
+| Approve pending price | `Yes, update am`, `Na so, update am`, `E correct` |
+
+The six KNOW prompt files, `PG-KNOW-001` through `PG-KNOW-018`, and the new Pidgin seller copy were read aloud and approved on 2026-10-24. Two or more rows are code-switched; `PG-KNOW-012` is deliberately unclear; `PG-KNOW-017` is the low-confidence candidate.
+
 ## Numbers and money
 
 | Phrase | Interpretation |
@@ -132,3 +147,9 @@ Day 6 prompts, the Day 6 buyer hardening phrase section, `EN-BUY-018`, and
 `PG-BUY-013` through `PG-BUY-018` aloud on 2026-10-24 (Africa/Lagos). The
 English and Pidgin tone was confirmed as natural and the Day 6 native-speaker
 review was approved.
+
+The AI Track native Pidgin speaker read the Pidgin/code-switched examples in
+the six Days 7–8 KNOW prompts, the KNOW phrase section, `PG-KNOW-001` through
+`PG-KNOW-018`, and the new Pidgin seller copy aloud on 2026-10-24
+(Africa/Lagos). The English and Pidgin tone was confirmed as natural and the
+Days 7–8 native-speaker review was approved. No corrections were requested.

@@ -1,19 +1,19 @@
 # Golden-set coverage matrix
 
-**Verified:** 2026-10-23 (Africa/Lagos)
+**Verified:** 2026-10-24 (Africa/Lagos)
 **Sources:** `english-messages.csv` and `pidgin-messages.csv`
 
 | Intent | English count | Pidgin count | Combined count |
 | --- | ---: | ---: | ---: |
 | LIST_PRODUCT | 3 | 2 | 5 |
-| RECORD_SALE | 1 | 1 | 2 |
+| RECORD_SALE | 9 | 4 | 13 |
 | RECORD_CREDIT_SALE | 1 | 1 | 2 |
 | MARK_DEBT_PAID | 1 | 1 | 2 |
 | RECORD_SUPPLIER_PURCHASE | 1 | 1 | 2 |
-| RECORD_EXPENSE | 1 | 1 | 2 |
-| RECORD_COST_UPDATE | 1 | 1 | 2 |
-| DAILY_REPORT | 1 | 1 | 2 |
-| STOCK_QUERY | 1 | 1 | 2 |
+| RECORD_EXPENSE | 7 | 4 | 11 |
+| RECORD_COST_UPDATE | 7 | 4 | 11 |
+| DAILY_REPORT | 7 | 4 | 11 |
+| STOCK_QUERY | 7 | 4 | 11 |
 | DEBT_QUERY | 1 | 1 | 2 |
 | CUSTOMER_QUERY | 1 | 1 | 2 |
 | CUSTOMER_HISTORY | 1 | 1 | 2 |
@@ -27,16 +27,16 @@
 | PAUSE_REMINDER | 1 | 1 | 2 |
 | SEND_FLYER | 1 | 1 | 2 |
 | DASHBOARD_LINK | 1 | 1 | 2 |
-| APPROVE_PRICE_CHANGE | 1 | 1 | 2 |
-| CONFIRM | 2 | 2 | 4 |
-| DENY | 2 | 2 | 4 |
+| APPROVE_PRICE_CHANGE | 5 | 3 | 8 |
+| CONFIRM | 5 | 2 | 7 |
+| DENY | 3 | 2 | 5 |
 | CANCEL | 1 | 1 | 2 |
 | HELP | 1 | 1 | 2 |
-| UNKNOWN | 2 | 1 | 3 |
+| UNKNOWN | 2 | 2 | 4 |
 | BUYER_OFFER | 9 | 9 | 18 |
 | BUYER_ACCEPT | 5 | 5 | 10 |
 | BUYER_UNKNOWN | 4 | 4 | 8 |
-| **Total** | **54** | **54** | **108** |
+| **Total** | **94** | **72** | **166** |
 
 Every PRD 17.2 intent has at least two labelled examples across the combined
 set. The original 60-message baseline, six Day 3 additions, and six Day 4
@@ -48,3 +48,7 @@ The Day 6 buyer slice adds 12 messages and brings the set to 108, above the PRD
 17.12 target of 100+. English and Pidgin buyer coverage are both 18 messages.
 The six new Day 6 Pidgin rows and `EN-BUY-018` passed native-speaker read-aloud
 review on 2026-10-24 (Africa/Lagos).
+
+Days 7–8 add 58 KNOW messages: 40 English and 18 Pidgin. The combined set is
+166, safely above the PRD 17.12 target. Native-speaker review for the 18 new
+Pidgin KNOW rows and six KNOW prompts is pending before commit.

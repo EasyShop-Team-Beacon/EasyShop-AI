@@ -23,6 +23,12 @@ const COPY = Object.freeze({
     FLOOR_READBACK: 'I heard: set the lowest price for {name} to N{floor}, with up to {max_counter_offers} counter offers. Correct? Reply Yes or No.',
     NO_BARGAIN_READBACK: 'I heard: turn off bargaining for {name}. Correct? Reply Yes or No.',
     FLOOR_SAVED: 'Done. Bargaining settings for {name} were updated.',
+    SALE_READBACK: 'I heard: sold {quantity} {product_name} for N{total_amount}{customer_text}. Correct? Reply Yes or No.',
+    EXPENSE_READBACK: 'I heard: expense of N{amount}{item_text}. Correct? Reply Yes or No.',
+    COST_UPDATE_READBACK: 'I heard: update {product_name} cost to N{new_cost_price}{quantity_text}. Correct? Reply Yes or No.',
+    RECORD_CONFIRMED: 'Confirmed. I am sending that record to the business system.',
+    M14: 'Your current selling price is {price}. Estimated gross margin has fallen from {old}% to {new}%. Would you like to update the price to {suggested}?',
+    M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. Low stock: {items}. Owing you: {debts}. {warnings}',
   }),
   pg: Object.freeze({
     M17: 'I no understand that one. Abeg tell me wetin you want do.',
@@ -42,6 +48,12 @@ const COPY = Object.freeze({
     FLOOR_READBACK: 'I hear: set the lowest price for {name} to N{floor}, with up to {max_counter_offers} counter offers. E correct? Reply Yes or No.',
     NO_BARGAIN_READBACK: 'I hear: no bargain for {name}. E correct? Reply Yes or No.',
     FLOOR_SAVED: 'Done. I don update bargain settings for {name}.',
+    SALE_READBACK: 'I hear: you sell {quantity} {product_name} for N{total_amount}{customer_text}. E correct? Reply Yes or No.',
+    EXPENSE_READBACK: 'I hear: expense of N{amount}{item_text}. E correct? Reply Yes or No.',
+    COST_UPDATE_READBACK: 'I hear: update {product_name} cost to N{new_cost_price}{quantity_text}. E correct? Reply Yes or No.',
+    RECORD_CONFIRMED: 'Confirmed. I dey send the record to the business system.',
+    M14: 'Your selling price now na {price}. Your margin don drop from {old}% to {new}%. You want make I change price to {suggested}?',
+    M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. We tin dey finish: {items}. Who owe you: {debts}. {warnings}',
   }),
 });
 
@@ -53,7 +65,22 @@ function renderMessage(code, data = {}, language = 'English') {
   const key = languageKey(language);
   const price = formatNaira(data.selling_price_ngn ?? data.price ?? 0);
   const cost = formatNaira(data.cost_price_ngn ?? data.cost ?? 0);
-  const values = { ...data, price, cost, floor: formatNaira(data.floor_price_ngn ?? data.floor ?? 0) };
+  const values = {
+    ...data,
+    price,
+    cost,
+    floor: formatNaira(data.floor_price_ngn ?? data.floor ?? 0),
+    total_amount: formatNaira(data.total_amount ?? 0),
+    amount: formatNaira(data.amount ?? 0),
+    new_cost_price: formatNaira(data.new_cost_price ?? 0),
+    sales: formatNaira(data.sales ?? 0),
+    profit: formatNaira(data.profit ?? 0),
+    suggested: formatNaira(data.suggested ?? 0),
+    customer_text: data.customer ? ` to ${data.customer}` : '',
+    item_text: data.item ? ` for ${data.item}` : '',
+    quantity_text: data.quantity ? ` for ${data.quantity} units` : '',
+    warnings: data.warnings ? String(data.warnings) : '',
+  };
   const templates = {
     M2: key === 'pg'
       ? 'I hear: {name}, sell N{price}, cost N{cost}, stock {qty}. E correct? Reply Yes or No.'
@@ -77,7 +104,7 @@ function renderMessage(code, data = {}, language = 'English') {
   };
   const template = templates[code];
   if (!template) throw new Error(`Unknown message code: ${code}`);
-  return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? '')).trimEnd();
 }
 
 module.exports = { COPY, formatNaira, languageKey, renderMessage };

@@ -72,3 +72,21 @@ Day 4 hardening note: the runtime prompt now names all supported EDIT_PRODUCT fi
 | SET_FLOOR_PRICE | My last price for the bag na 30k. Three counters | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":3}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":3}}` | provider | Pass |
 
 Fix note: Day 6 added range and conditional-offer handling, clear refusal/question handling, new acceptance forms, explicit `my last price` routing, and an allow-listing sanitizer. No provider output can add a floor, cost, counter, maximum-counter value, reply, or decided price.
+
+## Day 7–8 KNOW prompt tests
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 18/18 functional cases passed
+**Sources:** rule-based fallback 15; deterministic context rules 3
+**Live provider note:** the direct Groq check succeeded after 429 handling, but the prompt audit and the attempted 166-message full evaluation hit the active rate window. The latter was stopped after about 40 minutes of sustained 429s and saved no partial predictions. Do not mislabel this table as 18 live provider responses.
+
+| Prompt | Test messages | Expected and actual JSON | Result |
+| --- | --- | --- | --- |
+| `RECORD_SALE` | `I just sold two bags for 70k`; `Sold three shoes for 45,000 to Tunde`; `Sold 2 bags at 35k each` | Correct product/quantity/total; optional customer; unit price converted to total | 3/3 pass |
+| `RECORD_EXPENSE` | `I spent 5k on transport today`; `I don spend 5k for transport`; `Spent 10k` | Correct amount; optional item omitted safely | 3/3 pass |
+| `RECORD_COST_UPDATE` | exact 34,000 example; restock 20 at 12k; cost increase to 32k | Correct product/new unit cost/optional quantity; no margin output | 3/3 pass |
+| `STOCK_QUERY` | heels; no product; bags | Optional product correct; no confirmation | 3/3 pass |
+| `DAILY_REPORT` | market question; report; today's numbers | `{"intent":"DAILY_REPORT","entities":{}}`; no figures | 3/3 pass |
+| `APPROVE_PRICE_CHANGE` | pending `Yes, update am`; pending `Yes`; no-pending `Yes` | Pending replies approve; no-pending reply is `CONFIRM` | 3/3 pass |
+
+Fixes made: context-gated approval, total-versus-unit sale arithmetic, missing/invalid field validation, optional query entities, and explicit prohibition on AI margin/report calculations. `ai/test-know-prompts.js` prints full expected and actual JSON for audit.
