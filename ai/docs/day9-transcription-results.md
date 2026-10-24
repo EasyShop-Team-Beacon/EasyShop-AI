@@ -23,11 +23,14 @@ Record each line as a separate, clear voice note. Do not include sensitive infor
 | 6 | Pidgin | How market be today? | DAILY_REPORT |
 | 7 | Mixed | Cost of shoes don increase to 34k. | RECORD_COST_UPDATE |
 
-Success means the transcript is good enough for the expected intent and required entities, not necessarily word-for-word punctuation. Six or seven successful notes passes the >85% threshold for this seven-note review set.
+Two measurements are reported separately:
+
+- **Raw transcription success:** the unmodified provider transcript must preserve enough meaning and entities for downstream extraction. This is the PRD voice-transcription KPI.
+- **Recovered pipeline success:** narrowly scoped normalization may repair known ASR confusions before downstream extraction. This measures application resilience, not raw transcription accuracy.
 
 ## Final measured results
 
-The initial unhinted run passed 3/7 (42.9%). Adding the provider-supported `en` language hint and Nigerian business vocabulary improved raw transcription, but the raw downstream result remained 4/7 (57.1%). Three narrowly scoped normalizations were then added for recurring ASR confusions in listing/Pidgin context; unrelated English text is left unchanged.
+The initial unhinted run passed 3/7 (42.9%). Adding the provider-supported `en` language hint and Nigerian business vocabulary improved the raw result to 4/7 (57.1%). Three narrowly scoped normalizations were then added for recurring ASR confusions in listing/Pidgin context; unrelated English text is left unchanged. With those repairs, the complete downstream pipeline passed 6/7 (85.7%).
 
 | Note | Raw transcript | Production transcript | Downstream result | Latency |
 | ---: | --- | --- | --- | ---: |
@@ -39,4 +42,10 @@ The initial unhinted run passed 3/7 (42.9%). Adding the provider-supported `en` 
 | 6 | How market be today? | Unchanged | DAILY_REPORT — Pass | 445 ms |
 | 7 | Cost of shoes, don, increase to 34k. | Unchanged | RECORD_COST_UPDATE intent correct; product entity mismatch — Fail | 436 ms |
 
-**Final result:** 6/7 = **85.7%**, which is greater than the PRD target of 85%. Final-set p95 transcription latency was 1,049 ms, below the 10-second voice NFR. The result is a small fixed-set acceptance measurement and should continue to be monitored with broader real-user audio.
+## Decision
+
+- **Raw voice-transcription KPI:** 4/7 = **57.1% — Fail** against the PRD target of >85%.
+- **Recovered voice-to-intent pipeline:** 6/7 = **85.7% — Pass**, but this must not be represented as raw transcription accuracy.
+- **Latency:** final-set p95 was 1,049 ms, below the 10-second voice NFR.
+
+The voice KPI therefore remains open. The repaired pipeline is useful resilience evidence, but a new reviewed voice set must independently achieve at least 6/7 without relying on test-derived corrections before the PRD transcription target can be signed off.

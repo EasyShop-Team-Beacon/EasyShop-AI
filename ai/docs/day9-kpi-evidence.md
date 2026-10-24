@@ -8,7 +8,7 @@
 | LIST → SELL → KNOW | 3/3 | `day9-flow-run.md`: EN, PG and mixed production-AI simulator runs passed; Backend operations used deterministic fixtures. | AI half pass; deployed cross-track run pending |
 | NLU accuracy | >90% | The local outage baseline was 88.6%; Tier 1 intent accuracy was 100%. The paced live run did not complete and produced no valid final metric. | **Full combined target not proven** |
 | Pidgin accuracy | >80% | Local outage baseline: 87.5%. The paced live run did not complete. | Local pass; live target not proven |
-| Voice transcription success | >85% | `day9-transcription-results.md`: 6/7 reviewed EN/PG/mixed notes preserved downstream intent and required entities; p95 1,049 ms. | **Pass — 85.7%** |
+| Voice transcription success | >85% | `day9-transcription-results.md`: raw transcripts preserved downstream intent/entities in 4/7 cases (57.1%). Normalization recovered the full pipeline to 6/7, but that is not raw STT accuracy. | **Fail — 57.1% raw** |
 | Bargain floor rule | 100% | `floor-security-output.md`: 10/10 boundary/security checks; AI never receives or emits floor/cost data to a buyer. | AI boundary pass; live Backend confirmation pending |
 | PRD 17.8 cases | 100% | `bargain-test-cases.md`: AI interpretations correct and test oracle reproduced all 5/5 cases. | AI half pass; live Backend confirmation pending |
 | PRD 17.9 Margin Guard | 100% | `margin-guard-test-case.md`: RECORD_COST_UPDATE and APPROVE_PRICE_CHANGE passed; Backend oracle reproduced 33% → 24% and N48,000. | AI half pass; live Backend confirmation pending |
@@ -25,5 +25,5 @@
 
 ## Milestone decision
 
-Day 9 is **not yet fully signed off**. The complete live-provider benchmark, exact M1/M17/M18 source copy, and live Backend/deployed confirmations remain open. Voice and native-speaker review gates now pass. Under the stated PRD gate, Tier 2 implementation must not start until the remaining items pass.
+Day 9 is **not yet fully signed off**. Raw voice transcription, the complete live-provider benchmark, exact M1/M17/M18 source copy, and live Backend/deployed confirmations remain open. The native-speaker review gate passes, and downstream voice recovery is documented separately. Under the stated PRD gate, Tier 2 implementation must not start until the remaining items pass.
 

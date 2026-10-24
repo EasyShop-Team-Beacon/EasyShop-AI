@@ -45,8 +45,10 @@ async function main(filePaths = process.argv.slice(2)) {
       optInStore: true,
       logger: (event) => { latencyMs = event.latency_ms ?? latencyMs; },
     });
+    const rawNlu = transcription.ok ? fallbackClassify(transcription.rawTranscript) : null;
     const nlu = transcription.ok ? fallbackClassify(transcription.transcript) : null;
-    const passed = Boolean(transcription.ok && nlu.intent === testCase.intent && expectedEntitiesMatch(testCase.entities, nlu.entities));
+    const rawPassed = Boolean(transcription.ok && rawNlu.intent === testCase.intent && expectedEntitiesMatch(testCase.entities, rawNlu.entities));
+    const pipelinePassed = Boolean(transcription.ok && nlu.intent === testCase.intent && expectedEntitiesMatch(testCase.entities, nlu.entities));
     const result = {
       note: index + 1,
       language: testCase.language,
@@ -54,17 +56,28 @@ async function main(filePaths = process.argv.slice(2)) {
       raw_transcript: transcription.rawTranscript ?? null,
       transcript: transcription.transcript ?? null,
       expected_intent: testCase.intent,
+      raw_intent: rawNlu?.intent ?? null,
       actual_intent: nlu?.intent ?? null,
+      raw_entities_matched: rawNlu ? expectedEntitiesMatch(testCase.entities, rawNlu.entities) : false,
       expected_entities_matched: nlu ? expectedEntitiesMatch(testCase.entities, nlu.entities) : false,
       latency_ms: latencyMs,
-      passed,
+      raw_passed: rawPassed,
+      pipeline_passed: pipelinePassed,
     };
     results.push(result);
     console.log(JSON.stringify(result));
   }
-  const passed = results.filter((result) => result.passed).length;
-  console.log(JSON.stringify({ summary: true, passed, total: results.length, success_percent: Number((passed / results.length * 100).toFixed(1)) }));
-  if (passed / results.length <= 0.85) process.exitCode = 1;
+  const rawPassed = results.filter((result) => result.raw_passed).length;
+  const pipelinePassed = results.filter((result) => result.pipeline_passed).length;
+  console.log(JSON.stringify({
+    summary: true,
+    raw_passed: rawPassed,
+    pipeline_passed: pipelinePassed,
+    total: results.length,
+    raw_success_percent: Number((rawPassed / results.length * 100).toFixed(1)),
+    pipeline_success_percent: Number((pipelinePassed / results.length * 100).toFixed(1)),
+  }));
+  if (rawPassed / results.length <= 0.85) process.exitCode = 1;
 }
 
 if (require.main === module && !process.env.NODE_TEST_CONTEXT) {

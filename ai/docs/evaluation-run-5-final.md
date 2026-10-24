@@ -84,7 +84,7 @@ Run 5 changes: in-flight deduplication, per-seller serialisation, pending-flow i
 - Provider text-classification p95: not measured in rule-only mode (NFR target: under 5,000 ms for 95% of text replies).
 - Observed primary instruction-model peak: 0 tokens in a rolling 60-second window.
 - Observed provider fallback-model usage: 0 requests and 0 tokens; rule-based fallback handled 0 provider failures.
-- Voice evidence: the labelled smoke sample was exact and the 30-second latency test passed, but one labelled sample is insufficient to substantiate the >85% transcription-accuracy target.
+- Voice evidence: the reviewed seven-note EN/PG/mixed set achieved 4/7 raw transcription success (57.1%), below the >85% target. Normalization recovered the complete pipeline to 6/7 (85.7%), but that is reported separately and is not counted as raw transcription accuracy. Final-set p95 transcription latency was 1,049 ms.
 
 ## Failure analysis
 

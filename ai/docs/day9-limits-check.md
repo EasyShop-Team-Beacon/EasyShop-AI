@@ -23,4 +23,4 @@
 - Do not run a bulk evaluation during a live demo.
 - Pace non-demo evaluation traffic and honor `retry-after`; retain rule/template fallback.
 
-The provider limits are adequate for the demo traffic pattern. A representative EN/PG human voice set is still required to prove the >85% transcription-success KPI; latency alone does not prove accuracy.
+The provider limits are adequate for the demo traffic pattern. The reviewed seven-note EN/PG/mixed set achieved only 4/7 raw transcription success (57.1%), so the >85% voice KPI remains open even though latency passed and normalization recovered the downstream pipeline to 6/7.

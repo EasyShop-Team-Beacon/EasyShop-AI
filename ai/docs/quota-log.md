@@ -34,7 +34,7 @@ remaining headroom is 20% or lower.
 | 2026-10-24 | Day 9 live connection check | Instruction | 1 successful text call plus intentional malformed request | 196 on successful request | 0 | 3,398 ms text latency; inside 5-second target | No |
 | 2026-10-24 | Day 9 live connection check | Speech-to-text | 1 | n.a. | 2.8955 | 381 ms; exact labelled transcript | No |
 | 2026-10-24 | Day 9 full live evaluation attempt | Instruction + rules | Incomplete; exact provider-call total unavailable | Incomplete; no partial total persisted | 0 | Paced at 9 seconds after provider attempts; stopped after more than 40 minutes without a completed report to protect demo quota | **Yes** |
-| 2026-10-24 | Day 9 seven-note voice benchmark, three iterations | Speech-to-text | 21 | n.a. | 123.62 total | Final production pipeline: 6/7 downstream successes; p95 1,049 ms | No |
+| 2026-10-24 | Day 9 seven-note voice benchmark, three iterations | Speech-to-text | 21 | n.a. | 123.62 total | Raw STT: 4/7 (57.1%, KPI fail); normalized pipeline: 6/7 (85.7%); p95 1,049 ms | **Yes** |
 
 Earlier development and prompt-test calls on the same date predate complete
 token aggregation. Treat the console as the authority for account-wide daily
