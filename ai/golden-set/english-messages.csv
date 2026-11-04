@@ -1,0 +1,132 @@
+id,language,text,intent,entities,notes
+EN-001,English,"I wan list black heels, 10 pairs, selling price 45k, cost price 30k.",LIST_PRODUCT,"{""product_name"":""black heels"",""quantity"":10,""selling_price_ngn"":45000,""cost_price_ngn"":30000}",Nigerian English; Day 3–4 priority intent
+EN-002,English,"I sold 2 Ankara bags for 18,000 naira each today.",RECORD_SALE,"{""product_name"":""Ankara bags"",""quantity"":2,""total_amount"":36000}",Completed cash sale
+EN-003,English,"Give Chinedu one standing fan on credit for ₦45,000; he will pay next week.",RECORD_CREDIT_SALE,"{""customer_name"":""Chinedu"",""product"":""standing fan"",""amount"":45000,""due_date"":""2026-10-31""}",Frozen raw credit-sale contract; Backend owns stock and totals
+EN-004,English,Ngozi has paid the 25k she owed me.,MARK_DEBT_PAID,"{""customer_name"":""Ngozi""}",Frozen customer-only debt-paid contract
+EN-005,English,"I bought 20 cartons of noodles from Mama T at 4.8k each.",RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Mama T"",""product"":""cartons of noodles"",""quantity"":20,""cost_per_unit"":4800}",Day 15 correction; frozen raw-entity contract; AI does not compute totals
+EN-006,English,I paid 5k for delivery this morning.,RECORD_EXPENSE,"{""expense_type"":""delivery"",""amount_ngn"":5000,""expense_date_text"":""this morning""}",Business expense
+EN-007,English,"Update the cost price of the brown sandals to ₦12,500.",RECORD_COST_UPDATE,"{""product_name"":""brown sandals"",""cost_price_ngn"":12500}",Cost-price change
+EN-008,English,How did business go today?,DAILY_REPORT,{},Daily business summary request
+EN-009,English,How many black T-shirts do I have left?,STOCK_QUERY,"{""product_name"":""black T-shirts""}",Current stock request
+EN-010,English,Who still owes me money?,DEBT_QUERY,{},Outstanding-debt request
+EN-011,English,Show me Amina's customer details.,CUSTOMER_QUERY,{},Frozen top-customer query contract has no entities
+EN-012,English,What has Emeka bought from me before?,CUSTOMER_HISTORY,"{""customer_name"":""Emeka""}",Customer purchase-history request
+EN-013,English,"Change the red handbag selling price to 45,000 naira.",EDIT_PRODUCT,"{""product_name"":""red handbag"",""field"":""selling_price"",""new_value"":45000}",Day 3–4 priority intent; Day 3 entity schema
+EN-014,English,Add ten white shirts to my stock.,ADD_STOCK,"{""product_name"":""white shirts"",""quantity"":10}",Day 3–4 priority intent; quantity in words
+EN-015,English,Hide the old leather belt from my catalogue.,HIDE_PRODUCT,"{""product_name"":""old leather belt""}",Catalogue visibility change
+EN-016,English,Set the lowest price for the heels to 32k.,SET_FLOOR_PRICE,"{""product_name"":""heels"",""floor_price_ngn"":32000}",Bargaining floor
+EN-017,English,Set my target margin to 25 percent.,SET_TARGET_MARGIN,"{""target_margin_percent"":25}",Business-wide target margin
+EN-018,English,"Delivery fee for Lekki should be ₦3,500.",SET_DELIVERY_FEE,"{""location"":""Lekki"",""delivery_fee_ngn"":3500}",Location-based delivery fee
+EN-019,English,Order ES-104 has gone out for delivery.,MARK_DISPATCHED,"{""order_id"":""ES-104""}",Order dispatched
+EN-020,English,Pause the reminder for Blessing until Friday.,PAUSE_REMINDER,"{""customer_name"":""Blessing""}",Frozen pause-reminder contract
+EN-021,English,Send the new-arrivals flyer to my customers.,SEND_FLYER,"{""flyer_name"":""new arrivals"",""audience"":""customers""}",Marketing flyer request
+EN-022,English,Send me my dashboard link.,DASHBOARD_LINK,{},Dashboard access request
+EN-023,English,Approve the suggested price change for the blue gown.,APPROVE_PRICE_CHANGE,"{""product_name"":""blue gown""}",Approval of pending price change
+EN-024,English,"Yes, save it.",CONFIRM,"{""confirmation"":true}",Day 3–4 priority intent; pending-action context required
+EN-025,English,"No, that is not correct.",DENY,"{""confirmation"":false}",Day 3–4 priority intent; rejects pending read-back
+EN-026,English,Cancel what I was doing.,CANCEL,"{""target"":""pending_action""}",Cancels the active flow
+EN-027,English,Help me; what can I tell EasyShop to do?,HELP,{},Capability-help request
+EN-028,English,That thing from yesterday.,UNKNOWN,{},Deliberately unclear; no actionable intent
+EN-029,English,"List the cream office shoes: 6 pairs, forty-five thousand selling price, 28k cost.",LIST_PRODUCT,"{""product_name"":""cream office shoes"",""quantity"":6,""selling_price_ngn"":45000,""cost_price_ngn"":28000}",Extra Day 3–4 example; price in words
+EN-030,English,Rename the small tote bag to Mini Tote.,EDIT_PRODUCT,"{""product_name"":""small tote bag"",""field"":""name"",""new_value"":""Mini Tote""}",Extra Day 3–4 example; Day 3 entity schema
+EN-031,English,I received 10 more packs of the small hair cream; add them to stock.,ADD_STOCK,"{""product_name"":""small hair cream"",""quantity"":10,""unit"":""packs""}",Extra Day 3–4 example; quantity in digits
+EN-032,English,"Correct, go ahead with it.",CONFIRM,"{""confirmation"":true}",Extra Day 3–4 example; pending-action context required
+EN-033,English,"No o, don't save that one.",DENY,"{""confirmation"":false}",Extra Day 3–4 example; Nigerian English emphasis
+EN-034,English,Please sort it out for me.,UNKNOWN,{},Deliberately unclear; second UNKNOWN example
+EN-035,English,"Put the yellow polo in my shop: ten pieces, ₦45,000 each, cost is thirty thousand.",LIST_PRODUCT,"{""product_name"":""yellow polo"",""quantity"":10,""selling_price_ngn"":45000,""cost_price_ngn"":30000}",Extra Day 3–4 example; mixed number formats
+EN-036,English,Add five more of that one.,ADD_STOCK,"{""product_reference"":""that one"",""quantity"":5}",Extra Day 3–4 example; likely 0.70–0.89 confidence because product is ambiguous
+EN-BUY-001,English,"I'll give you 30,000",BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 buyer offer; comma format
+EN-BUY-002,English,N30k,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 buyer offer; N+k format
+EN-BUY-003,English,thirty thousand,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 buyer offer; number words
+EN-BUY-004,English,"Can you do 32,000?",BUYER_OFFER,"{""amount_ngn"":32000}",Day 5 buyer offer; question form
+EN-BUY-005,English,I offer 40k,BUYER_OFFER,"{""amount_ngn"":40000}",Day 5 buyer offer; k format
+EN-BUY-006,English,"My price is 35,000 naira",BUYER_OFFER,"{""amount_ngn"":35000}",Day 5 buyer offer; naira suffix
+EN-BUY-007,English,30?,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 buyer offer; bare number; low-confidence 0.70-0.89
+EN-BUY-008,English,I accept,BUYER_ACCEPT,{},Day 5 buyer acceptance
+EN-BUY-009,English,Deal,BUYER_ACCEPT,{},Day 5 buyer acceptance
+EN-BUY-010,English,I'll take it,BUYER_ACCEPT,{},Day 5 buyer acceptance
+EN-BUY-011,English,Do you deliver to Abuja?,BUYER_UNKNOWN,{},Day 5 buyer off-topic
+EN-BUY-012,English,30k or 32k,BUYER_UNKNOWN,{},Day 5 ambiguous multiple amounts
+EN-BUY-013,English,Between 30 and 32k,BUYER_OFFER,"{""amount_ngn"":30000}",Day 6 range; lower bound
+EN-BUY-014,English,I go pay 30k if you deliver,BUYER_OFFER,"{""amount_ngn"":30000}",Day 6 conditional offer; code-switching
+EN-BUY-015,English,30k? Never,BUYER_UNKNOWN,{},Day 6 sarcasm/refusal
+EN-BUY-016,English,Is this still available?,BUYER_UNKNOWN,{},Day 6 off-topic question
+EN-BUY-017,English,Sold,BUYER_ACCEPT,{},Day 6 clear acceptance
+EN-BUY-018,English,"Ok, na so",BUYER_ACCEPT,{},Day 6 acceptance; code-switching; native-speaker read-aloud approved 2026-10-24
+EN-KNOW-001,English,I just sold two bags for 70k,RECORD_SALE,"{""product_name"":""bags"",""quantity"":2,""total_amount"":70000}",Day 7 KNOW; total amount
+EN-KNOW-002,English,I don sell two bags,RECORD_SALE,"{""product_name"":""bags"",""quantity"":2}",Day 7 KNOW; missing amount must be requested
+EN-KNOW-003,English,"Sold three shoes for 45,000 to Tunde",RECORD_SALE,"{""product_name"":""shoes"",""quantity"":3,""total_amount"":45000,""customer"":""Tunde""}",Day 7 KNOW; optional customer
+EN-KNOW-004,English,Sold 2 bags at 35k each,RECORD_SALE,"{""product_name"":""bags"",""quantity"":2,""total_amount"":70000}",Day 7 KNOW; unit price converted to total
+EN-KNOW-005,English,I spent 5k on transport today,RECORD_EXPENSE,"{""amount"":5000,""item"":""transport""}",Day 7 KNOW
+EN-KNOW-006,English,"Paid 3,500 for packaging",RECORD_EXPENSE,"{""amount"":3500,""item"":""packaging""}",Day 7 KNOW
+EN-KNOW-007,English,Spent 10k,RECORD_EXPENSE,"{""amount"":10000}",Day 7 KNOW; optional item absent
+EN-KNOW-008,English,"I bought these shoes again at 34,000",RECORD_COST_UPDATE,"{""product_name"":""shoes"",""new_cost_price"":34000}",Day 7 KNOW; PRD 17.9 exact AI input
+EN-KNOW-009,English,I restock the bag at 12k each,RECORD_COST_UPDATE,"{""product_name"":""bag"",""new_cost_price"":12000}",Day 7 KNOW
+EN-KNOW-010,English,Cost of heels don increase to 32k,RECORD_COST_UPDATE,"{""product_name"":""heels"",""new_cost_price"":32000}",Day 7 KNOW; code-switching
+EN-KNOW-011,English,How market be today?,DAILY_REPORT,{},"Day 7 KNOW; query, no confirmation"
+EN-KNOW-012,English,Market report,DAILY_REPORT,{},"Day 7 KNOW; query, no confirmation"
+EN-KNOW-013,English,Show me today's numbers,DAILY_REPORT,{},"Day 7 KNOW; query, no confirmation"
+EN-KNOW-014,English,How many heels remain?,STOCK_QUERY,"{""product_name"":""heels""}",Day 7 KNOW
+EN-KNOW-015,English,Wetin remain?,STOCK_QUERY,{},Day 7 KNOW; optional product absent
+EN-KNOW-016,English,Do I still have bags?,STOCK_QUERY,"{""product_name"":""bags""}",Day 7 KNOW
+EN-KNOW-017,English,"Yes, update am",APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 7 KNOW; context:pending_price_suggestion
+EN-KNOW-018,English,Na so,APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 7 KNOW; context:pending_price_suggestion
+EN-KNOW-019,English,Update am,APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 7 KNOW; context:pending_price_suggestion
+EN-KNOW-020,English,Yes,CONFIRM,"{""confirmation"":true}",Day 7 KNOW; context:no_price_suggestion
+EN-KNOW-021,English,E correct,CONFIRM,"{""confirmation"":true}",Day 7 KNOW; context:no_price_suggestion
+EN-KNOW-050,English,I sell one bag,RECORD_SALE,"{""product_name"":""bag"",""quantity"":1}",Day 8 KNOW; missing amount must be requested
+EN-KNOW-051,English,Sold 2 for 70,RECORD_SALE,"{""quantity"":2,""total_amount"":70000}",Day 8 KNOW; bare amount and missing product
+EN-KNOW-052,English,I just sold four heels for 120k,RECORD_SALE,"{""product_name"":""heels"",""quantity"":4,""total_amount"":120000}",Day 8 KNOW; context:available_stock=3; must block save
+EN-KNOW-053,English,Sold one blue gown for 25k to Amaka,RECORD_SALE,"{""product_name"":""blue gown"",""quantity"":1,""total_amount"":25000,""customer"":""Amaka""}",Day 8 KNOW; optional customer
+EN-KNOW-054,English,Spent minus 5k,RECORD_EXPENSE,{},Day 8 KNOW; invalid negative amount
+EN-KNOW-055,English,Spent 0,RECORD_EXPENSE,"{""amount"":0}",Day 8 KNOW; invalid zero amount
+EN-KNOW-056,English,I don spend 8k for delivery,RECORD_EXPENSE,"{""amount"":8000,""item"":""delivery""}",Day 8 KNOW; code-switching
+EN-KNOW-057,English,"I bought these shoes again at 34,000",RECORD_COST_UPDATE,"{""product_name"":""shoes"",""new_cost_price"":34000}",Day 8 KNOW; exact PRD 17.9 extraction
+EN-KNOW-058,English,I restock 20 bags at 12k each,RECORD_COST_UPDATE,"{""product_name"":""bags"",""new_cost_price"":12000,""quantity"":20}",Day 8 KNOW; optional quantity
+EN-KNOW-059,English,Cost of black heels don increase to 34k,RECORD_COST_UPDATE,"{""product_name"":""black heels"",""new_cost_price"":34000}",Day 8 KNOW; context:product_matches=2; must ask which one
+EN-KNOW-060,English,Wetin dey happen today?,DAILY_REPORT,{},Day 8 KNOW
+EN-KNOW-061,English,Give me today report,DAILY_REPORT,{},Day 8 KNOW
+EN-KNOW-062,English,How did business go today?,DAILY_REPORT,{},Day 8 KNOW
+EN-KNOW-063,English,Check heels stock,STOCK_QUERY,"{""product_name"":""heels""}",Day 8 KNOW
+EN-KNOW-064,English,Do I still get Ankara bags?,STOCK_QUERY,"{""product_name"":""Ankara bags""}",Day 8 KNOW; code-switching
+EN-KNOW-065,English,Check stock,STOCK_QUERY,{},Day 8 KNOW; optional product absent
+EN-KNOW-066,English,Yes,APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 8 KNOW; context:pending_price_suggestion
+EN-KNOW-067,English,No,DENY,"{""confirmation"":false}",Day 8 KNOW; context:pending_price_suggestion
+EN-KNOW-068,English,Yes,CONFIRM,"{""confirmation"":true}",Day 8 KNOW; context:no_price_suggestion
+EN-T2-001,English,Dispatched #1043,MARK_DISPATCHED,"{""order_id"":""1043""}",Day 10 Tier 2; exact required variant
+EN-T2-002,English,dispatched 1044,MARK_DISPATCHED,"{""order_id"":""1044""}",Day 10 Tier 2; no hash
+EN-T2-003,English,I have sent out 1045,MARK_DISPATCHED,"{""order_id"":""1045""}",Day 10 Tier 2; natural Nigerian English
+EN-T2-004,English,Order #1046 dispatched,MARK_DISPATCHED,"{""order_id"":""1046""}",Day 10 Tier 2; order-first form
+EN-T2-005,English,Order ES-104 has gone out for delivery,MARK_DISPATCHED,"{""order_id"":""ES-104""}",Day 10 Tier 2; prefixed identifier
+EN-T2-006,English,I have not received order #1047,UNKNOWN,"{""type"":""dispute_report"",""reason"":""not_received"",""reporter"":""buyer"",""order_id"":""1047""}",Day 10 dispute language layer; not a seller intent
+EN-T2-007,English,Order #1048 came with the wrong item,UNKNOWN,"{""type"":""dispute_report"",""reason"":""wrong_or_damaged_item"",""reporter"":""buyer"",""order_id"":""1048""}",Day 10 dispute language layer; not a seller intent
+EN-T2-008,English,I want a refund for #1049,UNKNOWN,"{""type"":""dispute_report"",""reason"":""refund_request"",""reporter"":""buyer"",""order_id"":""1049""}",Day 10 dispute language layer; not a seller intent
+EN-T2-009,English,Buyer refused to give the delivery code for order #1050,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_refused_delivery_code"",""reporter"":""seller"",""order_id"":""1050""}",Day 10 dispute language layer; no code value stored
+EN-T2-010,English,Customer did not show up for order #1051,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_no_show"",""reporter"":""seller"",""order_id"":""1051""}",Day 10 dispute language layer
+EN-T2-011,English,There is an issue with that order,UNKNOWN,{},Day 10 deliberately unclear dispute reason; ask what happened and which order
+EN-T2-012,English,The delivery matter is somehow,UNKNOWN,{},Day 10 deliberately unclear dispute reason; no invention
+EN-T2B-001,English,"Tunde owes 15k, pays end of month",RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000,""due_date"":""2026-10-31""}",Day 12; amount-only debt; context date 2026-10-24
+EN-T2B-002,English,"Tunde owes 15k for the bag, pays tomorrow",RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000,""due_date"":""2026-10-25"",""product"":""bag""}",Day 13; product-naming credit sale
+EN-T2B-003,English,"Chidi owes 8k, pays next week",RECORD_CREDIT_SALE,"{""customer_name"":""Chidi"",""amount"":8000,""due_date"":""2026-10-31""}",Day 13; relative date
+EN-T2B-004,English,"Ngozi owes 20k, pays on Friday, phone 08031234567",RECORD_CREDIT_SALE,"{""customer_name"":""Ngozi"",""amount"":20000,""due_date"":""2026-10-30"",""phone"":""08031234567""}",Day 13; next Friday; optional phone
+EN-T2B-005,English,Tunde owes 15k,RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000}",Day 13 edge; missing due date must be requested
+EN-T2B-006,English,Tunde has paid,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 12
+EN-T2B-007,English,Tunde paid me,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13 variant
+EN-T2B-008,English,Tunde has settled,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13 variant
+EN-T2B-009,English,Mark Tunde debt paid,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13 read-back required
+EN-T2B-010,English,"Bought 20 bags from Alaba Bags at 12k each, I owe 100k",RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Alaba Bags"",""product"":""bags"",""quantity"":20,""cost_per_unit"":12000,""amount_owed"":100000}",PRD 11.14 example; no total computed
+EN-T2B-011,English,I bought 10 shoes from ABC at 8k each,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""ABC"",""product"":""shoes"",""quantity"":10,""cost_per_unit"":8000}",Day 12; fully paid
+EN-T2B-012,English,Restock 15 bags from Alaba at 12k,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Alaba"",""product"":""bags"",""quantity"":15,""cost_per_unit"":12000}",Day 13 variant
+EN-T2B-013,English,I bought 6 gowns from Main Market at 9k each,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Main Market"",""product"":""gowns"",""quantity"":6,""cost_per_unit"":9000}",Day 12
+EN-T2B-014,English,Bought bags from ABC at 8k,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""ABC"",""product"":""bags"",""cost_per_unit"":8000}",Day 13 edge; missing quantity
+EN-T2B-015,English,Who are my best customers?,CUSTOMER_QUERY,{},Day 12; no entities and no confirmation
+EN-T2B-016,English,My top customers,CUSTOMER_QUERY,{},Day 12; no entities
+EN-T2B-017,English,Top 5 customers,CUSTOMER_QUERY,{},Day 13; Backend supplies results
+EN-T2B-018,English,What did Tunde buy?,CUSTOMER_HISTORY,"{""customer_name"":""Tunde""}",Day 12; no confirmation
+EN-T2B-019,English,Tunde purchase history,CUSTOMER_HISTORY,"{""customer_name"":""Tunde""}",Day 12
+EN-T2B-020,English,Show me Ngozi buying history,CUSTOMER_HISTORY,"{""customer_name"":""Ngozi""}",Day 13
+EN-T2B-021,English,What has Chidi bought before?,CUSTOMER_HISTORY,"{""customer_name"":""Chidi""}",Day 13
+EN-T2B-022,English,Stop reminding Tunde,PAUSE_REMINDER,"{""customer_name"":""Tunde""}",Day 12; confirmation required
+EN-T2B-023,English,No more reminders for Ngozi,PAUSE_REMINDER,"{""customer_name"":""Ngozi""}",Day 12
+EN-T2B-024,English,Pause Chidi's reminder,PAUSE_REMINDER,"{""customer_name"":""Chidi""}",Day 13
+EN-T2B-025,English,Hold Tunde debt reminder,PAUSE_REMINDER,"{""customer_name"":""Tunde""}",Day 13; low-confidence phrasing expected to clarify if needed

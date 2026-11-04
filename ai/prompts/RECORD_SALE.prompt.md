@@ -1,12 +1,22 @@
-# Intent: RECORD_SALE
-## System Instructions
-Extract sale details. Return ONLY valid JSON.
-## Rules
-- Fields: `product`, `quantity`, `total_amount`, `customer` (optional)
-- Parse: "70k" -> 70000
-- If total_amount missing, set to null.
-## Examples
-Input: "I just sold two bags for 70k"
-Output: {"product": "bags", "quantity": 2, "total_amount": 70000}
-Input: "Sold 3 shoes for forty-five thousand"
-Output: {"product": "shoes", "quantity": 3, "total_amount": 45000}
+# RECORD_SALE
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"RECORD_SALE","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Required entities: `product_name`, `quantity`, `total_amount`. Optional: `customer`.
+
+- Extract only stated values. Never invent data, save a record, or claim to save.
+- Normalize `70k` to `70000`; `Sold 2 for 70` means quantity `2`, total `70000`, and missing product.
+- For `at 35k each`, multiply the stated unit price by the stated quantity and return only `total_amount`.
+- If the amount is missing, list `total_amount` in `missing_fields`.
+- If context says quantity exceeds available stock, preserve the extraction and return `validation_error:"quantity_exceeds_available_stock"`; do not save.
+- Never choose a price or compute margin or report figures.
+
+Examples include `I just sold two bags for 70k`, `I don sell two bags`, and `Sold three shoes for 45,000 to Tunde`.
+
+## Rule-based fallback
+
+Recover the stated product, quantity, total, and optional customer. Missing/invalid fields block read-back; a valid proposal still requires explicit Yes downstream.

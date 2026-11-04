@@ -1,0 +1,109 @@
+id,language,text,intent,entities,notes
+PG-001,Nigerian Pidgin,I don sell two Ankara bags for 18k each.,RECORD_SALE,"{""product_name"":""Ankara bags"",""quantity"":2,""total_amount"":36000}",Required 'I don sell' pattern
+PG-002,Nigerian Pidgin,How market be today?,DAILY_REPORT,{},Required daily-report pattern
+PG-003,Nigerian Pidgin,Ngozi don pay the 25k wey she owe me.,MARK_DEBT_PAID,"{""customer_name"":""Ngozi""}",Day 15 correction; frozen customer-only debt-paid contract
+PG-004,Nigerian Pidgin,Wetin remain for black T-shirt stock?,STOCK_QUERY,"{""product_name"":""black T-shirt""}",Required 'Wetin remain?' pattern
+PG-005,Nigerian Pidgin,Lowest price for the heels na 32k.,SET_FLOOR_PRICE,"{""product_name"":""heels"",""floor_price_ngn"":32000}",Required 'lowest price na' pattern
+PG-006,Nigerian Pidgin,"Give Chinedu one standing fan on credit, e go pay next week.",RECORD_CREDIT_SALE,"{""customer_name"":""Chinedu"",""product"":""standing fan"",""due_date"":""2026-10-31""}",Frozen raw credit-sale contract; missing amount must be clarified
+PG-007,Nigerian Pidgin,I buy 20 cartons of noodles from Mama T for 4.8k each.,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Mama T"",""product"":""cartons of noodles"",""quantity"":20,""cost_per_unit"":4800}",Day 15 correction; frozen raw-entity contract; AI does not compute totals; native-speaker approved 2026-10-24
+PG-008,Nigerian Pidgin,I pay 5k for delivery this morning.,RECORD_EXPENSE,"{""expense_type"":""delivery"",""amount_ngn"":5000,""expense_date_text"":""this morning""}",Business expense
+PG-009,Nigerian Pidgin,"Abeg update the cost price of brown sandals to 12,500.",RECORD_COST_UPDATE,"{""product_name"":""brown sandals"",""cost_price_ngn"":12500}",Code-switching example 2; update pattern
+PG-010,Nigerian Pidgin,Who still dey owe me money?,DEBT_QUERY,{},Outstanding-debt request
+PG-011,Nigerian Pidgin,Find Amina customer details for me.,CUSTOMER_QUERY,{},Frozen top-customer query contract has no entities
+PG-012,Nigerian Pidgin,Wetin Emeka don buy from me before?,CUSTOMER_HISTORY,"{""customer_name"":""Emeka""}",Customer purchase-history request
+PG-013,Nigerian Pidgin,Comot the old leather belt from my catalogue.,HIDE_PRODUCT,"{""product_name"":""old leather belt""}",Hide product from catalogue
+PG-014,Nigerian Pidgin,Make my target margin be 25 percent.,SET_TARGET_MARGIN,"{""target_margin_percent"":25}",Business-wide target margin
+PG-015,Nigerian Pidgin,"Delivery fee for Lekki make e be ₦3,500.",SET_DELIVERY_FEE,"{""location"":""Lekki"",""delivery_fee_ngn"":3500}",Code-switching example 3
+PG-016,Nigerian Pidgin,"Order ES-104 don dispatch, update the status.",MARK_DISPATCHED,"{""order_id"":""ES-104""}",Code-switching example 4
+PG-017,Nigerian Pidgin,Pause Blessing reminder till Friday.,PAUSE_REMINDER,"{""customer_name"":""Blessing""}",Frozen pause-reminder contract
+PG-018,Nigerian Pidgin,Send the new-arrivals flyer give my customers.,SEND_FLYER,"{""flyer_name"":""new arrivals"",""audience"":""customers""}",Marketing flyer request
+PG-019,Nigerian Pidgin,Abeg send my dashboard link.,DASHBOARD_LINK,{},Code-switching example 5
+PG-020,Nigerian Pidgin,Approve the new price for the blue gown.,APPROVE_PRICE_CHANGE,"{""product_name"":""blue gown""}",Approval of pending price change
+PG-021,Nigerian Pidgin,Cancel wetin I dey do.,CANCEL,"{""target"":""pending_action""}",Cancels the active flow
+PG-022,Nigerian Pidgin,"Abeg help me, wetin I fit tell EasyShop make e do?",HELP,{},Capability-help request
+PG-023,Nigerian Pidgin,Do that thing we talk.,UNKNOWN,{},Deliberately unclear UNKNOWN example
+PG-024,Nigerian Pidgin,"That black one, update am to 40k.",EDIT_PRODUCT,"{""product_reference"":""that black one"",""field"":""selling_price"",""new_value"":40000}",Required 'update am' pattern; likely 0.70–0.89 confidence because the product reference is ambiguous; Day 3 entity schema
+PG-025,Nigerian Pidgin,"I wan list blue slippers, 8 pairs, sell am 12k, cost na 7k.",LIST_PRODUCT,"{""product_name"":""blue slippers"",""quantity"":8,""selling_price_ngn"":12000,""cost_price_ngn"":7000}",Day 3 LIST_PRODUCT; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-026,Nigerian Pidgin,"Yes, update am.",CONFIRM,"{""confirmation"":true}",Day 3 CONFIRM; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-027,Nigerian Pidgin,"No be so, no save am.",DENY,"{""confirmation"":false}",Day 3 DENY; native-speaker read-aloud approved 2026-10-23
+PG-028,Nigerian Pidgin,Make the heels price 50k.,EDIT_PRODUCT,"{""product_name"":""heels"",""field"":""selling_price"",""new_value"":50000}",Day 3 EDIT_PRODUCT; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-029,Nigerian Pidgin,Put 5 heels join stock.,ADD_STOCK,"{""product_name"":""heels"",""quantity"":5}",Day 3 ADD_STOCK; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-030,Nigerian Pidgin,"Abeg list this red gown, ten pieces, selling ₦45,000, cost thirty thousand.",LIST_PRODUCT,"{""product_name"":""red gown"",""quantity"":10,""selling_price_ngn"":45000,""cost_price_ngn"":30000}",Day 3 LIST_PRODUCT; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-031,Nigerian Pidgin,Abeg change the cost price of the blue slippers to 8k.,EDIT_PRODUCT,"{""product_name"":""blue slippers"",""field"":""cost_price"",""new_value"":8000}",Day 4 EDIT_PRODUCT; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-032,Nigerian Pidgin,Make red gown category be evening wear.,EDIT_PRODUCT,"{""product_name"":""red gown"",""field"":""category"",""new_value"":""evening wear""}",Day 4 EDIT_PRODUCT; Pidgin; native-speaker read-aloud approved 2026-10-23
+PG-033,Nigerian Pidgin,Add 7 more Ankara bags.,ADD_STOCK,"{""product_name"":""Ankara bags"",""quantity"":7}",Day 4 ADD_STOCK; code-switching; native-speaker read-aloud approved 2026-10-23
+PG-034,Nigerian Pidgin,Put ten white shirts join stock.,ADD_STOCK,"{""product_name"":""white shirts"",""quantity"":10}",Day 4 ADD_STOCK; Pidgin; native-speaker read-aloud approved 2026-10-23
+PG-035,Nigerian Pidgin,"Na lie, no save am.",DENY,"{""confirmation"":false}",Day 4 DENY; Pidgin; native-speaker read-aloud approved 2026-10-23
+PG-036,Nigerian Pidgin,"E correct, go ahead.",CONFIRM,"{""confirmation"":true}",Day 4 CONFIRM; Pidgin; native-speaker read-aloud approved 2026-10-23
+PG-BUY-001,Nigerian Pidgin,I go give you 30k,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 buyer offer; native-speaker read-aloud approved 2026-10-23
+PG-BUY-002,Nigerian Pidgin,"Na 32,000 I get",BUYER_OFFER,"{""amount_ngn"":32000}",Day 5 buyer offer; native-speaker read-aloud approved 2026-10-23
+PG-BUY-003,Nigerian Pidgin,Make e be 30k,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 buyer offer; native-speaker read-aloud approved 2026-10-23
+PG-BUY-004,Nigerian Pidgin,"I fit do 32,500",BUYER_OFFER,"{""amount_ngn"":32500}",Day 5 buyer offer; native-speaker read-aloud approved 2026-10-23
+PG-BUY-005,Nigerian Pidgin,I go pay 30k for the bag,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 code-switching; native-speaker read-aloud approved 2026-10-23
+PG-BUY-006,Nigerian Pidgin,Abeg 30k naira for am,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 code-switching; native-speaker read-aloud approved 2026-10-23
+PG-BUY-007,Nigerian Pidgin,30?,BUYER_OFFER,"{""amount_ngn"":30000}",Day 5 bare offer; low-confidence 0.70-0.89; native-speaker read-aloud approved 2026-10-23
+PG-BUY-008,Nigerian Pidgin,Na so,BUYER_ACCEPT,{},Day 5 buyer acceptance; native-speaker read-aloud approved 2026-10-23
+PG-BUY-009,Nigerian Pidgin,I gree,BUYER_ACCEPT,{},Day 5 buyer acceptance; native-speaker read-aloud approved 2026-10-23
+PG-BUY-010,Nigerian Pidgin,"Yes, I gree",BUYER_ACCEPT,{},Day 5 code-switching; native-speaker read-aloud approved 2026-10-23
+PG-BUY-011,Nigerian Pidgin,Reduce am small,BUYER_UNKNOWN,{},Day 5 no clear amount; native-speaker read-aloud approved 2026-10-23
+PG-BUY-012,Nigerian Pidgin,30k or 32k,BUYER_UNKNOWN,{},Day 5 ambiguous multiple amounts; native-speaker read-aloud approved 2026-10-23
+PG-BUY-013,Nigerian Pidgin,"Between 30 and 32k, make we do 30k",BUYER_OFFER,"{""amount_ngn"":30000}",Day 6 range; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-BUY-014,Nigerian Pidgin,I go pay 30k if you deliver am,BUYER_OFFER,"{""amount_ngn"":30000}",Day 6 conditional offer; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-BUY-015,Nigerian Pidgin,30k? Never o,BUYER_UNKNOWN,{},Day 6 refusal; native-speaker read-aloud approved 2026-10-24
+PG-BUY-016,Nigerian Pidgin,This one still dey available?,BUYER_UNKNOWN,{},Day 6 question; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-BUY-017,Nigerian Pidgin,No wahala,BUYER_ACCEPT,{},Day 6 acceptance; native-speaker read-aloud approved 2026-10-24
+PG-BUY-018,Nigerian Pidgin,"Ok, na so",BUYER_ACCEPT,{},Day 6 acceptance; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-001,Nigerian Pidgin,I don sell two bags for 70k,RECORD_SALE,"{""product_name"":""bags"",""quantity"":2,""total_amount"":70000}",Day 7 KNOW; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-002,Nigerian Pidgin,I just sell three shoes for 45k give Tunde,RECORD_SALE,"{""product_name"":""shoes"",""quantity"":3,""total_amount"":45000,""customer"":""Tunde""}",Day 7 KNOW; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-003,Nigerian Pidgin,I don spend 5k for transport,RECORD_EXPENSE,"{""amount"":5000,""item"":""transport""}",Day 7 KNOW; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-004,Nigerian Pidgin,"I pay 3,500 for packaging",RECORD_EXPENSE,"{""amount"":3500,""item"":""packaging""}",Day 7 KNOW; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-005,Nigerian Pidgin,Cost of heels don increase to 32k,RECORD_COST_UPDATE,"{""product_name"":""heels"",""new_cost_price"":32000}",Day 7 KNOW; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-006,Nigerian Pidgin,I restock 20 bags at 12k each,RECORD_COST_UPDATE,"{""product_name"":""bags"",""new_cost_price"":12000,""quantity"":20}",Day 7 KNOW; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-007,Nigerian Pidgin,How market be today?,DAILY_REPORT,{},Day 7 KNOW; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-008,Nigerian Pidgin,Wetin dey happen today?,DAILY_REPORT,{},Day 7 KNOW; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-009,Nigerian Pidgin,Wetin remain?,STOCK_QUERY,{},Day 7 KNOW; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-010,Nigerian Pidgin,Do I still get bags?,STOCK_QUERY,"{""product_name"":""bags""}",Day 7 KNOW; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-011,Nigerian Pidgin,"Yes, update am",APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 7 KNOW; context:pending_price_suggestion; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-012,Nigerian Pidgin,This market thing somehow,UNKNOWN,{},Day 7 KNOW; deliberately unclear; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-013,Nigerian Pidgin,I sell one bag but I no remember the amount,RECORD_SALE,"{""product_name"":""bag"",""quantity"":1}",Day 8 KNOW; missing amount; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-014,Nigerian Pidgin,I spend zero naira for delivery,RECORD_EXPENSE,"{""amount"":0,""item"":""delivery""}",Day 8 KNOW; invalid amount; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-015,Nigerian Pidgin,I buy these shoes again at 34k,RECORD_COST_UPDATE,"{""product_name"":""shoes"",""new_cost_price"":34000}",Day 8 KNOW; PRD 17.9; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-016,Nigerian Pidgin,Show me today market report,DAILY_REPORT,{},Day 8 KNOW; code-switching; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-017,Nigerian Pidgin,This stock matter nko?,STOCK_QUERY,{},Day 8 KNOW; likely low-confidence 0.70-0.89; native-speaker read-aloud approved 2026-10-24
+PG-KNOW-018,Nigerian Pidgin,"Na so, update am",APPROVE_PRICE_CHANGE,"{""confirmation"":true}",Day 8 KNOW; context:pending_price_suggestion; native-speaker read-aloud approved 2026-10-24
+PG-T2-001,Nigerian Pidgin,I don dispatch #1043,MARK_DISPATCHED,"{""order_id"":""1043""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-002,Nigerian Pidgin,Order 1044 don dispatch,MARK_DISPATCHED,"{""order_id"":""1044""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-003,Nigerian Pidgin,Rider don carry order #1045,MARK_DISPATCHED,"{""order_id"":""1045""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-004,Nigerian Pidgin,I don send out 1046,MARK_DISPATCHED,"{""order_id"":""1046""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-005,Nigerian Pidgin,Order ES-105 don go for delivery,MARK_DISPATCHED,"{""order_id"":""ES-105""}",Day 10 Tier 2; native-speaker approved 2026-10-24
+PG-T2-006,Nigerian Pidgin,I never receive order #1047,UNKNOWN,"{""type"":""dispute_report"",""reason"":""not_received"",""reporter"":""buyer"",""order_id"":""1047""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-007,Nigerian Pidgin,Order #1048 come damaged,UNKNOWN,"{""type"":""dispute_report"",""reason"":""wrong_or_damaged_item"",""reporter"":""buyer"",""order_id"":""1048""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-008,Nigerian Pidgin,I want make una refund me for #1049,UNKNOWN,"{""type"":""dispute_report"",""reason"":""refund_request"",""reporter"":""buyer"",""order_id"":""1049""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-009,Nigerian Pidgin,Buyer no gree give delivery code for order #1050,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_refused_delivery_code"",""reporter"":""seller"",""order_id"":""1050""}",Day 10 dispute language layer; no code value stored; native-speaker approved 2026-10-24
+PG-T2-010,Nigerian Pidgin,Customer no come for order #1051,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_no_show"",""reporter"":""seller"",""order_id"":""1051""}",Day 10 dispute language layer; native-speaker approved 2026-10-24
+PG-T2-011,Nigerian Pidgin,The buyer no gree give code for order #1052,UNKNOWN,"{""type"":""dispute_report"",""reason"":""buyer_refused_delivery_code"",""reporter"":""seller"",""order_id"":""1052""}",Day 10 code-switched dispute; native-speaker approved 2026-10-24
+PG-T2B-001,Nigerian Pidgin,"Tunde owe me 15k, e go pay end of month",RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000,""due_date"":""2026-10-31""}",Day 12; native-speaker approved 2026-10-24
+PG-T2B-002,Nigerian Pidgin,"Tunde owe 15k for bag, e go pay tomorrow",RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000,""due_date"":""2026-10-25"",""product"":""bag""}",Day 13; code-switched; native-speaker approved 2026-10-24
+PG-T2B-003,Nigerian Pidgin,"Chidi owe me 8k, e go pay next week",RECORD_CREDIT_SALE,"{""customer_name"":""Chidi"",""amount"":8000,""due_date"":""2026-10-31""}",Day 13; native-speaker approved 2026-10-24
+PG-T2B-004,Nigerian Pidgin,"Ngozi owe 20k, e go pay on Friday, number na 08031234567",RECORD_CREDIT_SALE,"{""customer_name"":""Ngozi"",""amount"":20000,""due_date"":""2026-10-30"",""phone"":""08031234567""}",Day 13; code-switched; optional phone; native-speaker approved 2026-10-24
+PG-T2B-005,Nigerian Pidgin,Tunde owe me 15k,RECORD_CREDIT_SALE,"{""customer_name"":""Tunde"",""amount"":15000}",Missing due date; native-speaker approved 2026-10-24
+PG-T2B-006,Nigerian Pidgin,Tunde don pay,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 12; native-speaker approved 2026-10-24
+PG-T2B-007,Nigerian Pidgin,Tunde don settle,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13; native-speaker approved 2026-10-24
+PG-T2B-008,Nigerian Pidgin,Tunde don clear the debt,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13; native-speaker approved 2026-10-24
+PG-T2B-009,Nigerian Pidgin,Tunde pay me finish,MARK_DEBT_PAID,"{""customer_name"":""Tunde""}",Day 13; native-speaker approved 2026-10-24
+PG-T2B-010,Nigerian Pidgin,"I buy 20 bags from Alaba Bags at 12k each, I still owe 100k",RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Alaba Bags"",""product"":""bags"",""quantity"":20,""cost_per_unit"":12000,""amount_owed"":100000}",Day 12; code-switched; no total computed; native-speaker approved 2026-10-24
+PG-T2B-011,Nigerian Pidgin,I buy 10 shoes from ABC at 8k each,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""ABC"",""product"":""shoes"",""quantity"":10,""cost_per_unit"":8000}",Day 12; native-speaker approved 2026-10-24
+PG-T2B-012,Nigerian Pidgin,I restock 15 bags from Alaba at 12k,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Alaba"",""product"":""bags"",""quantity"":15,""cost_per_unit"":12000}",Day 13; code-switched; native-speaker approved 2026-10-24
+PG-T2B-013,Nigerian Pidgin,I buy 6 gowns from Main Market at 9k each,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""Main Market"",""product"":""gowns"",""quantity"":6,""cost_per_unit"":9000}",Day 12; native-speaker approved 2026-10-24
+PG-T2B-014,Nigerian Pidgin,I buy bags from ABC at 8k,RECORD_SUPPLIER_PURCHASE,"{""supplier"":""ABC"",""product"":""bags"",""cost_per_unit"":8000}",Missing quantity; native-speaker approved 2026-10-24
+PG-T2B-015,Nigerian Pidgin,Who buy pass?,CUSTOMER_QUERY,{},Day 12; no entities; native-speaker approved 2026-10-24
+PG-T2B-016,Nigerian Pidgin,Show me my top customers,CUSTOMER_QUERY,{},Day 12; code-switched; native-speaker approved 2026-10-24
+PG-T2B-017,Nigerian Pidgin,Who be my best buyers?,CUSTOMER_QUERY,{},Day 13; code-switched; native-speaker approved 2026-10-24
+PG-T2B-018,Nigerian Pidgin,Wetin Tunde buy?,CUSTOMER_HISTORY,"{""customer_name"":""Tunde""}",Day 12; no confirmation; native-speaker approved 2026-10-24
+PG-T2B-019,Nigerian Pidgin,Tunde don buy wetin?,CUSTOMER_HISTORY,"{""customer_name"":""Tunde""}",Day 12; native-speaker approved 2026-10-24
+PG-T2B-020,Nigerian Pidgin,Show me Ngozi purchase history,CUSTOMER_HISTORY,"{""customer_name"":""Ngozi""}",Day 13; code-switched; native-speaker approved 2026-10-24
+PG-T2B-021,Nigerian Pidgin,Wetin Chidi don buy before?,CUSTOMER_HISTORY,"{""customer_name"":""Chidi""}",Day 13; native-speaker approved 2026-10-24
+PG-T2B-022,Nigerian Pidgin,Make I no remind Tunde,PAUSE_REMINDER,"{""customer_name"":""Tunde""}",Day 12; confirmation required; native-speaker approved 2026-10-24
+PG-T2B-023,Nigerian Pidgin,No more reminder for Ngozi,PAUSE_REMINDER,"{""customer_name"":""Ngozi""}",Day 12; code-switched; native-speaker approved 2026-10-24
+PG-T2B-024,Nigerian Pidgin,Pause Chidi reminder,PAUSE_REMINDER,"{""customer_name"":""Chidi""}",Day 13; code-switched; native-speaker approved 2026-10-24
+PG-T2B-025,Nigerian Pidgin,Make Tunde reminder rest small,PAUSE_REMINDER,"{""customer_name"":""Tunde""}",Day 13 low-confidence phrasing; native-speaker approved 2026-10-24
