@@ -31,7 +31,7 @@
     "test:day16": "node --test ai/lib/day16-hardening.test.js && node ai/test-intent.js --run 8 --final"
   },
   "dependencies": {
-    "openai": "^7.43.0"
+    "openai": "^7.66.0"
   },
   "engines": {
     "node": ">=20"

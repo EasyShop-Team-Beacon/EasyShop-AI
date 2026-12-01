@@ -1,0 +1,3431 @@
+REPOSITORY SUMMARY
+Base Directory: C:\Users\Univers\Desktop\Tech Crush\BUILDATHON 3.0\EasyShop-AI
+================================================================================
+
+FILE: .gitattributes
+--------------------------------------------------------------------------------
+* text=auto
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+
+
+================================================================================
+
+FILE: .gitignore
+--------------------------------------------------------------------------------
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#   Usually these files are written by a python script from a template
+#   before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+# Pipfile.lock
+
+# UV
+#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+# uv.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+# poetry.lock
+# poetry.toml
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
+#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
+# pdm.lock
+# pdm.toml
+.pdm-python
+.pdm-build/
+
+# pixi
+#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
+# pixi.lock
+#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
+#   in the .venv directory. It is recommended not to include this directory in version control.
+.pixi
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# Redis
+*.rdb
+*.aof
+*.pid
+
+# RabbitMQ
+mnesia/
+rabbitmq/
+rabbitmq-data/
+
+# ActiveMQ
+activemq-data/
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.env.*
+!.env.example
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+#   and can be added to the global gitignore or merged into this file.  For a more nuclear
+#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
+# .idea/
+
+# Abstra
+#   Abstra is an AI-powered process automation framework.
+#   Ignore directories containing user credentials, local state, and settings.
+#   Learn more at https://abstra.io/docs
+.abstra/
+
+# Visual Studio Code
+#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
+#   that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+#   and can be added to the global gitignore or merged into this file. However, if you prefer, 
+#   you could uncomment the following to ignore the entire vscode folder
+# .vscode/
+# Temporary file for partial code execution
+tempCodeRunnerFile.py
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+.nyc_output/
+
+# Ruff stuff:
+.ruff_cache/
+
+# PyPI configuration file
+.pypirc
+
+# Marimo
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+
+# Streamlit
+.streamlit/secrets.toml
+
+
+================================================================================
+
+FILE: dump_repo.py
+--------------------------------------------------------------------------------
+import os
+import fnmatch
+
+def generate_repo_summary(output_filename="repository_summary_AI.txt"):
+    # Files/directories to exclude
+    exclude_patterns = [
+        'package.json', 'package-lock.json', '.env', '.env.*', '.git', 'node_modules',
+    '*.txt', '*.pdf', '*.png', '*.jpg', '*.webp', '*.ogg', '*.csv',
+    'docs', 'scripts', 'test-*', '*.test.js', 'activate.js', 'setup-whatsapp.js'
+    ]
+    
+    current_dir = os.getcwd()
+    
+    with open(output_filename, 'w', encoding='utf-8') as outfile:
+        outfile.write(f"REPOSITORY SUMMARY\n")
+        outfile.write(f"Base Directory: {current_dir}\n")
+        outfile.write("="*80 + "\n\n")
+        
+        for root, dirs, files in os.walk(current_dir):
+            # Prune directories we want to exclude (like node_modules or .git)
+            dirs[:] = [d for d in dirs if not any(fnmatch.fnmatch(d, p) for p in exclude_patterns)]
+            
+            for file in files:
+                # Check if the file matches any exclusion pattern
+                if any(fnmatch.fnmatch(file, p) for p in exclude_patterns):
+                    continue
+                    
+                file_path = os.path.join(root, file)
+                relative_path = os.path.relpath(file_path, current_dir)
+                
+                outfile.write(f"FILE: {relative_path}\n")
+                outfile.write("-" * 80 + "\n")
+                
+                try:
+                    with open(file_path, 'r', encoding='utf-8', errors='replace') as infile:
+                        outfile.write(infile.read())
+                except Exception as e:
+                    outfile.write(f"[Error reading file: {str(e)}]\n")
+                    
+                outfile.write("\n\n" + "="*80 + "\n\n")
+
+    print(f"Successfully generated summary in {output_filename}")
+
+if __name__ == '__main__':
+    generate_repo_summary()
+
+
+================================================================================
+
+FILE: dump_repo_paths.py
+--------------------------------------------------------------------------------
+import os
+
+def list_repo_paths():
+    # Files to completely exclude
+    excluded_files = {"package.json", "package-lock.json"}
+    # Folders to completely skip (standard defaults for safety)
+    excluded_dirs = {".git", "node_modules"}
+    
+    output_filename = "repository_paths_AI.txt"
+    
+    print("Gathering repository paths...")
+    with open(output_filename, "w", encoding="utf-8") as out_file:
+        for root, dirs, files in os.walk("."):
+            # Filter directories in-place to avoid traversing excluded ones
+            dirs[:] = [d for d in dirs if d not in excluded_dirs]
+            
+            for file in files:
+                if file in excluded_files or file.endswith(".env") or ".env." in file:
+                    continue
+                
+                # Get and format the relative path
+                rel_path = os.path.relpath(os.path.join(root, file), ".")
+                out_file.write(rel_path + "\n")
+                
+    print(f"Done! All file paths written to {output_filename}")
+
+if __name__ == "__main__":
+    list_repo_paths()
+
+
+================================================================================
+
+FILE: README.md
+--------------------------------------------------------------------------------
+# EasyShop AI
+
+AI foundations for EasyShop, Team Beacon's WhatsApp-first assistant for Nigerian
+micro and small businesses.
+
+Day 1 is limited to environment setup, configuration, documentation, evaluation
+assets, and connectivity checks. Production prompts, intent classification, and
+entity-extraction logic begin on Day 3.
+
+## Repository layout
+
+All AI-track work lives under [`ai/`](ai/). See [`ai/README.md`](ai/README.md)
+for folder ownership and contribution rules.
+
+## Security
+
+- Keep credentials in the approved team secret store and expose them to local
+  processes through environment variables.
+- Never commit `.env` files, API keys, raw credentials, or credential-bearing
+  logs and screenshots.
+- Model identifiers must be defined only in `ai/config/models.js`.
+
+## Current status
+
+The Day 1 foundation is being established. Connection-test code and outputs are
+owned by the assigned AI/ML engineer and should only be added after the central
+configuration is reviewed.
+
+## Local checks
+
+Use Node.js 20 or newer:
+
+```sh
+npm test
+npm run check
+```
+
+
+================================================================================
+
+FILE: ai\README.md
+--------------------------------------------------------------------------------
+# AI workspace
+
+This directory contains EasyShop's AI-track configuration, evaluation assets,
+documentation, and provider connectivity checks.
+
+## Folders
+
+- `config/` — central provider, model, threshold, and fallback configuration.
+  Model identifiers must not appear elsewhere in the codebase.
+- `prompts/` — prompt-engineering documentation and, from Day 3, reviewed prompt
+  files owned by the AI Prompt Engineer.
+- `golden-set/` — labelled English and Nigerian Pidgin evaluation examples and
+  entity-format references. Labels require peer review before merging.
+- `docs/` — AI pipeline, evaluation, provider policy, edge cases, and verified
+  connection-test evidence.
+- `test-assets/` — small, non-sensitive test inputs such as the approved audio
+  clip used by the provider connection test.
+
+## Current scope
+
+Days 1–13 implement and test the LIST → SELL → KNOW and Tier 2 language layers.
+Days 14–16 freeze feature scope, harden existing rules, run the 239-message
+evaluation, verify load/security/fallback behaviour, and prepare the submission
+pack. Backend still owns real order state, prices, calculations, payment,
+delivery code, payout, dispute resolution, Products, photo/flyer processing and
+WhatsApp integration. Frontend owns the public catalog and demo simulator UI.
+
+Current deterministic result: 239/239 intent cases and 141/141 automated tests.
+Raw representative voice accuracy and live cross-track/provider runs remain
+explicit external/open gates; see `docs/day16-kpi-evidence-final.md`.
+
+## Configuration rules
+
+1. Import model and provider values from `config/models.js`.
+2. Read `GROQ_API_KEY` from the environment; never hardcode or log it.
+3. Treat every model response as untrusted input and validate it before use.
+4. Never persist a business record without the downstream confirmation step.
+5. Follow `docs/provider-policy.md` for retries, logging, and fallbacks.
+
+## Contribution workflow
+
+Use a focused feature branch, keep commits small, request review from the track
+lead, and run the applicable checks before opening a pull request.
+
+
+================================================================================
+
+FILE: ai\config\models.js
+--------------------------------------------------------------------------------
+'use strict';
+
+/**
+ * Central AI provider and model configuration.
+ *
+ * Model identifiers must not be duplicated anywhere else in application code.
+ * Re-verify provider availability and limits before changing these values.
+ */
+const MODEL_CONFIG = Object.freeze({
+  STT_MODEL: 'whisper-large-v3-turbo',
+  LLM_MODEL: 'openai/gpt-oss-20b',
+  LLM_MODEL_FALLBACK: 'openai/gpt-oss-120b',
+  CONFIDENCE_HIGH: 0.9,
+  CONFIDENCE_MEDIUM: 0.7,
+  MAX_VOICE_NOTE_SECONDS: 60,
+  FALLBACK_ENABLED: true,
+  FALLBACK_MODE: 'rule-based',
+  LOG_AI_REQUESTS: true,
+  PROVIDER_BASE_URL: 'https://api.groq.com/openai/v1',
+});
+
+module.exports = MODEL_CONFIG;
+
+
+================================================================================
+
+FILE: ai\golden-set\coverage-matrix.md
+--------------------------------------------------------------------------------
+# Golden-set coverage matrix
+
+**Verified:** 2026-10-24 (Africa/Lagos)
+**Sources:** `english-messages.csv` and `pidgin-messages.csv`
+
+| Intent | English count | Pidgin count | Combined count |
+| --- | ---: | ---: | ---: |
+| LIST_PRODUCT | 3 | 2 | 5 |
+| RECORD_SALE | 9 | 4 | 13 |
+| RECORD_CREDIT_SALE | 1 | 1 | 2 |
+| MARK_DEBT_PAID | 1 | 1 | 2 |
+| RECORD_SUPPLIER_PURCHASE | 1 | 1 | 2 |
+| RECORD_EXPENSE | 7 | 4 | 11 |
+| RECORD_COST_UPDATE | 7 | 4 | 11 |
+| DAILY_REPORT | 7 | 4 | 11 |
+| STOCK_QUERY | 7 | 4 | 11 |
+| DEBT_QUERY | 1 | 1 | 2 |
+| CUSTOMER_QUERY | 1 | 1 | 2 |
+| CUSTOMER_HISTORY | 1 | 1 | 2 |
+| EDIT_PRODUCT | 2 | 4 | 6 |
+| ADD_STOCK | 3 | 3 | 6 |
+| HIDE_PRODUCT | 1 | 1 | 2 |
+| SET_FLOOR_PRICE | 1 | 1 | 2 |
+| SET_TARGET_MARGIN | 1 | 1 | 2 |
+| SET_DELIVERY_FEE | 1 | 1 | 2 |
+| MARK_DISPATCHED | 6 | 6 | 12 |
+| PAUSE_REMINDER | 1 | 1 | 2 |
+| SEND_FLYER | 1 | 1 | 2 |
+| DASHBOARD_LINK | 1 | 1 | 2 |
+| APPROVE_PRICE_CHANGE | 5 | 3 | 8 |
+| CONFIRM | 5 | 2 | 7 |
+| DENY | 3 | 2 | 5 |
+| CANCEL | 1 | 1 | 2 |
+| HELP | 1 | 1 | 2 |
+| UNKNOWN | 9 | 8 | 17 |
+| BUYER_OFFER | 9 | 9 | 18 |
+| BUYER_ACCEPT | 5 | 5 | 10 |
+| BUYER_UNKNOWN | 4 | 4 | 8 |
+| **Total** | **106** | **83** | **189** |
+
+Every PRD 17.2 intent has at least two labelled examples across the combined
+set. The original 60-message baseline, six Day 3 additions, and six Day 4
+additions are structurally validated. The Day 3 additions and Day 4 rows
+`PG-031` through `PG-036` passed native-speaker read-aloud review on 2026-10-23
+(Africa/Lagos).
+
+The Day 6 buyer slice adds 12 messages and brings the set to 108, above the PRD
+17.12 target of 100+. English and Pidgin buyer coverage are both 18 messages.
+The six new Day 6 Pidgin rows and `EN-BUY-018` passed native-speaker read-aloud
+review on 2026-10-24 (Africa/Lagos).
+
+Days 7–8 add 58 KNOW messages: 40 English and 18 Pidgin.
+
+Day 10 adds 23 messages: ten MARK_DISPATCHED variants, eleven structured
+dispute-language reports represented outside the PRD seller-intent set, and
+two deliberately unclear dispute messages. The combined set is now 189,
+safely above the PRD 17.12 target. Native-speaker review for the 11 Day 10
+Pidgin rows, phrase section and two prompt files was approved on 2026-10-24
+(Africa/Lagos).
+
+
+================================================================================
+
+FILE: ai\golden-set\english-entity-formats.md
+--------------------------------------------------------------------------------
+# English entity formats
+
+This reference defines the Day 1 English parsing expectations from PRD 17.3.
+Parsed values are proposed values only. EasyShop must read them back and receive
+explicit confirmation before saving a record.
+
+## Prices
+
+| Spoken or typed form | Parsed value | Rule |
+| --- | ---: | --- |
+| `45k` | `45000` | Multiply the number before `k` by 1,000. |
+| `₦45,000` | `45000` | Remove the Naira symbol and grouping comma. |
+| `45,000 naira` | `45000` | Remove the currency word and grouping comma. |
+| `forty-five thousand` | `45000` | Convert the English number words to an integer. |
+| `45` in a listing context | `45000` | Interpret as ₦45,000, then read back ₦45,000 for confirmation. |
+
+A bare `45` is expanded only when the active listing context clearly expects a
+price. Outside that context, EasyShop asks what the number means. Zero,
+negative, missing, or ambiguous prices are not accepted.
+
+## Quantities
+
+| Spoken or typed form | Parsed value | Unit handling |
+| --- | ---: | --- |
+| `10 pairs` | `10` | Preserve `pairs` as the unit. |
+| `ten` | `10` | Convert the English number word to an integer. |
+| `10` | `10` | Use the integer directly. |
+
+When a unit is supplied, preserve it with the quantity. A missing, zero,
+negative, fractional, or ambiguous stock quantity requires clarification.
+
+## Due dates
+
+All relative dates use the `Africa/Lagos` timezone.
+
+| Phrase | Parsed date rule |
+| --- | --- |
+| `end of month` | The last calendar day of the current month. If today is already the last day, use today. |
+| `next week` | Today plus 7 calendar days. |
+| `on Friday` | The next Friday strictly after today. If today is Friday, use the Friday 7 days later. |
+| `tomorrow` | Today plus 1 calendar day. |
+
+If a credit sale has no due date, EasyShop asks the seller for one before the
+confirmation read-back.
+
+## Nigerian Pidgin patterns
+
+These PRD 17.3 patterns are recognised alongside English and code-switched
+messages. They identify a likely intent but do not bypass entity validation or
+explicit confirmation.
+
+| Pattern | Expected interpretation |
+| --- | --- |
+| `How market be?` | `DAILY_REPORT` |
+| `I don sell…` | `RECORD_SALE` |
+| `<customer> don pay` | `MARK_DEBT_PAID` |
+| `Wetin remain?` | `STOCK_QUERY` |
+| `Abeg` | Politeness marker; infer the intent from the rest of the message. |
+| `lowest price na…` | `SET_FLOOR_PRICE` |
+| `update am` | `EDIT_PRODUCT`; clarify the product or field when ambiguous. |
+
+
+================================================================================
+
+FILE: ai\golden-set\pidgin-phrases.md
+--------------------------------------------------------------------------------
+# Nigerian Pidgin phrase reference
+
+## Days 11–13 Tier 2 second-half phrases
+
+- Credit sale: `owe me`, `e go pay`, `end of month`, `next week`, `on Friday`.
+- Debt paid: `don pay`, `pay me finish`, `don settle`, `don clear`.
+- Supplier purchase: `I buy ... from ... at ...`, `I still owe ...`.
+- Customer ranking: `Who buy pass?`, `Who be my best buyers?`.
+- Customer history: `Wetin Tunde buy?`, `Tunde don buy wetin?`.
+- Pause reminder: `Make I no remind Tunde`, `Make Tunde reminder rest small`.
+
+These additions passed the Days 11–13 native-speaker read-aloud gate on
+2026-10-24 (Africa/Lagos).
+This Day 1 reference supports golden-set labelling and later prompt design. It
+does not replace entity validation, confidence handling, read-back, or explicit
+confirmation.
+
+## Intent triggers
+
+| Intent | Example Nigerian Pidgin triggers |
+| --- | --- |
+| `LIST_PRODUCT` | `I wan list…`, `Put this one for my shop`, `Add new product` |
+| `RECORD_SALE` | `I don sell…`, `Customer buy…`, `I sell two` |
+| `RECORD_CREDIT_SALE` | `Give am on credit`, `E go pay next week`, `Write am for debt` |
+| `MARK_DEBT_PAID` | `X don pay`, `E don clear the debt`, `Mark am paid` |
+| `RECORD_SUPPLIER_PURCHASE` | `I buy stock from…`, `Supplier bring…`, `Record wetin I buy` |
+| `RECORD_EXPENSE` | `I pay… for delivery`, `Record this expense`, `Money comot for…` |
+| `RECORD_COST_UPDATE` | `Update cost price`, `Cost don change`, `Change wetin I buy am` |
+| `DAILY_REPORT` | `How market be?`, `How today sales be?`, `Give me today report` |
+| `STOCK_QUERY` | `Wetin remain?`, `How many I get?`, `Check stock` |
+| `DEBT_QUERY` | `Who still owe me?`, `Show me debt`, `How much dem never pay?` |
+| `CUSTOMER_QUERY` | `Find this customer`, `Show me X details`, `Check X for me` |
+| `CUSTOMER_HISTORY` | `Wetin X don buy before?`, `Show X history`, `X dey buy which things?` |
+| `EDIT_PRODUCT` | `Update am`, `Change the price`, `Rename this product` |
+| `ADD_STOCK` | `Add more stock`, `I receive ten more`, `Increase am by five` |
+| `HIDE_PRODUCT` | `Comot am from catalogue`, `Hide this product`, `No show am again` |
+| `SET_FLOOR_PRICE` | `Lowest price na…`, `My last price na…`, `No go below…` |
+| `SET_TARGET_MARGIN` | `Make my margin…`, `Set target margin`, `I want … percent profit` |
+| `SET_DELIVERY_FEE` | `Delivery fee for X na…`, `Charge … for delivery`, `Set delivery money` |
+| `MARK_DISPATCHED` | `Order don dispatch`, `Rider don carry am`, `Mark am sent` |
+| `PAUSE_REMINDER` | `Pause reminder`, `No remind am till…`, `Hold the reminder` |
+| `SEND_FLYER` | `Send flyer give customers`, `Share new-arrivals flyer`, `Send promo` |
+| `DASHBOARD_LINK` | `Send my dashboard link`, `Give me dashboard`, `Where my dashboard dey?` |
+| `APPROVE_PRICE_CHANGE` | `Approve the new price`, `Price change correct`, `Use that suggested price` |
+| `CONFIRM` | `Yes`, `Correct`, `Na so`, `Go ahead` |
+| `DENY` | `No`, `No be so`, `E no correct`, `No save am` |
+| `CANCEL` | `Cancel am`, `Stop wetin I dey do`, `Leave am` |
+| `HELP` | `Abeg help me`, `Wetin I fit do?`, `How I go use am?` |
+| `UNKNOWN` | Unclear phrases with no recoverable action, such as `Do that thing` |
+
+### Day 4 editor and confirmation examples
+
+| Intent | Example |
+| --- | --- |
+| `EDIT_PRODUCT` | `Abeg change the cost price of the blue slippers to 8k.` |
+| `EDIT_PRODUCT` | `Make red gown category be evening wear.` |
+| `ADD_STOCK` | `Add 7 more Ankara bags.` |
+| `ADD_STOCK` | `Put ten white shirts join stock.` |
+| `DENY` | `Na lie, no save am.` |
+| `CONFIRM` | `E correct, go ahead.` |
+
+## Buyer phrases (bargain chat)
+
+Native-speaker read-aloud approved on 2026-10-23 (Africa/Lagos).
+
+| Meaning | Nigerian Pidgin / code-switched forms |
+| --- | --- |
+| Offer | `I go give you…`, `Make e be…`, `Na … I get`, `I fit do…` |
+| Accept | `Yes`, `Na so`, `I gree`, `E go`, `Deal`, `Ok` |
+| Ask for reduction / decline | `Reduce am small`, `Last price?`, `Abeg` |
+| Code-switched offer | `I go pay 30k for the bag` |
+| Buyer money | `30k`, `fifty thousand`, `32,500` |
+
+The interpreter reports only `offer`, `accept`, or `unknown`. It never chooses
+a price, returns a counter, or receives the seller's floor or cost price.
+
+### Day 6 buyer hardening patterns
+
+Native-speaker read-aloud approved on 2026-10-24 (Africa/Lagos).
+
+| Edge case | Pattern |
+| --- | --- |
+| Range with chosen lower bound | `Between 30 and 32k, make we do 30k` |
+| Conditional offer | `I go pay 30k if you deliver am` |
+| Refusal | `30k? Never o` |
+| Availability question | `This one still dey available?` |
+| Clear acceptance | `No wahala`, `Ok, na so` |
+
+## KNOW phrases (Days 7–8)
+
+Native-speaker review: **Approved on 2026-10-24 (Africa/Lagos)**.
+
+| Meaning | Nigerian Pidgin / code-switched forms |
+| --- | --- |
+| Sale | `I don sell…`, `I just sell…`, `I sell… give Tunde` |
+| Expense | `I don spend…`, `I spend…`, `I pay… for packaging` |
+| Cost update | `I buy these shoes again at…`, `Cost don increase to…`, `I restock… at… each` |
+| Daily report | `How market be today?`, `Wetin dey happen today?`, `Show me today market report` |
+| Stock query | `Wetin remain?`, `Do I still get…?`, `This stock matter nko?` |
+| Approve pending price | `Yes, update am`, `Na so, update am`, `E correct` |
+
+The six KNOW prompt files, `PG-KNOW-001` through `PG-KNOW-018`, and the new Pidgin seller copy were read aloud and approved on 2026-10-24. Two or more rows are code-switched; `PG-KNOW-012` is deliberately unclear; `PG-KNOW-017` is the low-confidence candidate.
+
+## Dispatch and dispute phrases (Day 10)
+
+Native-speaker review: **Approved on 2026-10-24 (Africa/Lagos)**.
+
+| Meaning | Nigerian Pidgin / code-switched forms |
+| --- | --- |
+| Order dispatched | `I don dispatch #1043`, `Order 1044 don dispatch`, `Rider don carry order #1045` |
+| Buyer did not receive order | `I never receive order #1047`, `Order no reach me` |
+| Wrong or damaged item | `Order #1048 come damaged`, `Dem bring wrong item` |
+| Refund request | `I want make una refund me for #1049`, `Abeg return my money` |
+| Buyer refused delivery code | `Buyer no gree give delivery code for order #1050` |
+| Buyer did not show | `Customer no come for order #1051` |
+
+Dispatch extraction keeps only the stated order identifier. Dispute
+classification returns only the report type, reason, reporter and stated order
+identifier. AI does not decide a dispute, create a delivery code, or add any
+financial information.
+
+## Numbers and money
+
+| Phrase | Interpretation |
+| --- | --- |
+| `two bags for 70k` | Quantity `2`; total amount `70000` Naira |
+| `fifty thousand` | Amount `50000` Naira when the context expects money |
+| `5k` | Amount `5000` Naira |
+| `₦45,000` | Amount `45000` Naira |
+| `ten packs` | Quantity `10`; preserve `packs` as the unit |
+| `one` | Quantity `1` when the context expects a count |
+
+`k` means thousand. Preserve whether a stated price is per item or a total.
+Ask a clarifying question when the message contains several possible amounts or
+when the context does not show whether a bare number is money or quantity.
+
+## Politeness markers
+
+- `Abeg` softens a request and does not change the intent.
+- `Small small` asks for patience, moderation, or gradual action; use the rest
+  of the message to determine the intent.
+- `No wahala` signals agreement or reassurance but is `CONFIRM` only when a
+  pending read-back exists.
+
+### Day 3 code-switching examples
+
+| Intent | Example |
+| --- | --- |
+| `LIST_PRODUCT` | `I wan list blue slippers, 8 pairs, sell am 12k, cost na 7k.` |
+| `CONFIRM` | `Yes, update am.` |
+| `DENY` | `No be so, no save am.` |
+| `EDIT_PRODUCT` | `Make the heels price 50k.` |
+| `ADD_STOCK` | `Put 5 heels join stock.` |
+
+## Native-speaker review record
+
+Before commit, the designated native Nigerian Pidgin speaker must read the
+phrase list and every Pidgin message aloud. Record the reviewer, review date,
+and any corrections in `../docs/pidgin-label-review.md`.
+
+The AI Track native Pidgin speaker read the six Day 3 additions (`PG-025`
+through `PG-030`) and all six Day 3 prompts aloud on 2026-10-23
+(Africa/Lagos). The tone was confirmed as natural and approved.
+
+The AI Track native Pidgin speaker read rows `PG-031` through `PG-036` aloud on
+2026-10-23 (Africa/Lagos). Their tone was confirmed as natural and the Day 4
+native-speaker review was approved.
+
+The AI Track native Pidgin speaker read the Buyer phrases section, the Pidgin
+examples in all four Day 5 prompt files, and rows `PG-BUY-001` through
+`PG-BUY-012` aloud on 2026-10-23 (Africa/Lagos). The English and Pidgin tone
+was confirmed as natural and the Day 5 native-speaker review was approved.
+
+The AI Track native Pidgin speaker read the new examples in all four hardened
+Day 6 prompts, the Day 6 buyer hardening phrase section, `EN-BUY-018`, and
+`PG-BUY-013` through `PG-BUY-018` aloud on 2026-10-24 (Africa/Lagos). The
+English and Pidgin tone was confirmed as natural and the Day 6 native-speaker
+review was approved.
+
+The AI Track native Pidgin speaker read the Pidgin/code-switched examples in
+the six Days 7–8 KNOW prompts, the KNOW phrase section, `PG-KNOW-001` through
+`PG-KNOW-018`, and the new Pidgin seller copy aloud on 2026-10-24
+(Africa/Lagos). The English and Pidgin tone was confirmed as natural and the
+Days 7–8 native-speaker review was approved. No corrections were requested.
+
+The AI Track native Pidgin speaker read `PG-T2-001` through `PG-T2-011`,
+the Day 10 dispatch/dispute phrase section, and the Pidgin examples in
+`MARK_DISPATCHED.prompt.md` and `DISPUTE_REPORT.prompt.md` aloud on
+2026-10-24 (Africa/Lagos). The English and Pidgin tone was confirmed as natural
+and approved. No corrections were requested.
+
+
+================================================================================
+
+FILE: ai\lib\buyer-interpreter.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const OpenAI = require('openai');
+const MODEL_CONFIG = require('../config/models');
+const { parseMoney } = require('./parsers');
+const { withProviderBackoff } = require('./nlu');
+
+const OUTPUT_KEYS = new Set(['type', 'amount_ngn', 'reason']);
+const ACCEPTANCE = /^(?:yes|yes[, ]+i (?:gree|accept)|i accept(?: am)?|deal|ok(?:ay)?|ok[, ]+na so|fine|i(?:'|’)ll take it|send it|sold|na so|i gree|e go|no wahala)[.! ]*$/i;
+const EXPLICIT_REFUSAL = /\b(?:never(?:\s+o)?|no way|too much|too expensive)\b/i;
+const OFFER_CUE = /\b(?:give|offer|price|pay|do|make e be|i get|i fit|fit do|for am)\b/i;
+
+function createClient(apiKey = process.env.GROQ_API_KEY) {
+  return new OpenAI({ apiKey, baseURL: MODEL_CONFIG.PROVIDER_BASE_URL, timeout: 30000, maxRetries: 0 });
+}
+
+function amountCandidates(text) {
+  const source = String(text);
+  const matches = source.match(/(?:₦|\bN\s*)?\d[\d,]*(?:\.\d+)?\s*k\b|(?:₦|\bN\s*)?\d[\d,]*\b|\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+thousand\b/gi) ?? [];
+  return matches.map((raw) => ({ raw, value: parseMoney(raw, { listingContext: true }) })).filter((item) => Number.isInteger(item.value) && item.value > 0);
+}
+
+function sanitizeBuyerResult(value) {
+  const type = value?.type;
+  if (type === 'accept') return { type: 'accept' };
+  if (type === 'offer' && Number.isInteger(Number(value.amount_ngn)) && Number(value.amount_ngn) > 0) {
+    return { type: 'offer', amount_ngn: Number(value.amount_ngn) };
+  }
+  return { type: 'unknown', reason: String(value?.reason || 'off-topic').slice(0, 80) };
+}
+
+function interpretBuyerMessage(text) {
+  const value = String(text).trim();
+  if (ACCEPTANCE.test(value)) return { type: 'accept', confidence: 0.97, source: 'rule-based' };
+  if (EXPLICIT_REFUSAL.test(value)) return { type: 'unknown', reason: 'explicit refusal', confidence: 0.4, source: 'rule-based' };
+  const amounts = amountCandidates(value);
+  if (/\bbetween\b.+\band\b/i.test(value) && amounts.length >= 2) return { type: 'offer', amount_ngn: Math.min(...amounts.map((item) => item.value)), confidence: 0.9, source: 'rule-based' };
+  if (amounts.length > 1 && new Set(amounts.map((item) => item.value)).size > 1) return { type: 'unknown', reason: 'ambiguous multiple amounts', confidence: 0.45, source: 'rule-based' };
+  if (amounts.length === 1 && (OFFER_CUE.test(value) || /^(?:(?:₦|N\s*)?\d[\d,]*(?:\s*k)?|(?:thirty|fifty)\s+thousand)[.!? ]*$/i.test(value))) {
+    const confidence = /^(?:₦|N\s*)?\d{1,2}[? ]*$/.test(value) ? 0.78 : 0.95;
+    return { type: 'offer', amount_ngn: amounts[0].value, confidence, source: 'rule-based' };
+  }
+  return { type: 'unknown', reason: 'off-topic or no clear offer', confidence: 0.4, source: 'rule-based' };
+}
+
+function safeJson(text) {
+  return JSON.parse(String(text).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+}
+
+async function interpretBuyerMessageWithProvider(text, { client = null, context = {}, logger = () => {} } = {}) {
+  const started = performance.now();
+  const deterministic = interpretBuyerMessage(text);
+  if (deterministic.type !== 'unknown' || deterministic.reason === 'explicit refusal') {
+    return { ...deterministic, latency_ms: Math.round(performance.now() - started), usage: null };
+  }
+  try {
+    const safeContext = {
+      product_id: context.product_id ?? null,
+      listed_price: context.listed_price ?? null,
+      counters_made: context.counters_made ?? null,
+      previous_offer: context.previous_offer ?? null,
+    };
+    const response = await withProviderBackoff(() => (client ?? createClient()).chat.completions.create({
+      model: MODEL_CONFIG.LLM_MODEL,
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: 'Interpret a buyer bargaining message. Return strict JSON only: {"type":"offer","amount_ngn":integer}, {"type":"accept"}, or {"type":"unknown","reason":"short reason"}. A bare number in an offer context means thousands of naira. Never choose or return a counter, floor, cost, max counters, decided price, reply, or prose.' },
+        { role: 'user', content: JSON.stringify({ message: String(text), context: safeContext }) },
+      ],
+    }));
+    const result = sanitizeBuyerResult(safeJson(response.choices[0]?.message?.content));
+    const enriched = { ...result, confidence: result.type === 'unknown' ? 0.45 : 0.9, source: 'provider', usage: response.usage ?? null, latency_ms: Math.round(performance.now() - started) };
+    await logger({ event: 'buyer_interpretation', type: result.type, source: 'provider', latency_ms: enriched.latency_ms, tokens: response.usage?.total_tokens ?? null });
+    return enriched;
+  } catch (error) {
+    await logger({ event: 'buyer_interpretation_fallback', source: 'rule-based', status: error?.status ?? null, error_name: error?.name ?? 'Error' });
+    return { ...deterministic, latency_ms: Math.round(performance.now() - started), usage: null };
+  }
+}
+
+function publicBuyerJson(result) {
+  return Object.fromEntries(Object.entries(sanitizeBuyerResult(result)).filter(([key]) => OUTPUT_KEYS.has(key)));
+}
+
+module.exports = { ACCEPTANCE, EXPLICIT_REFUSAL, amountCandidates, interpretBuyerMessage, interpretBuyerMessageWithProvider, publicBuyerJson, sanitizeBuyerResult };
+
+
+================================================================================
+
+FILE: ai\lib\dedupe.js
+--------------------------------------------------------------------------------
+'use strict';
+
+class MessageDedupe {
+  constructor() { this.results = new Map(); this.inflight = new Map(); }
+  has(messageId) { return this.results.has(messageId); }
+  get(messageId) { return this.results.get(messageId); }
+  remember(messageId, result) { this.results.set(messageId, result); return result; }
+
+  async once(messageId, operation) {
+    if (this.results.has(messageId)) return this.results.get(messageId);
+    if (this.inflight.has(messageId)) return this.inflight.get(messageId);
+    const pending = Promise.resolve()
+      .then(operation)
+      .then((result) => this.remember(messageId, result))
+      .finally(() => this.inflight.delete(messageId));
+    this.inflight.set(messageId, pending);
+    return pending;
+  }
+}
+
+module.exports = { MessageDedupe };
+
+
+================================================================================
+
+FILE: ai\lib\dispute-interpreter.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const REASONS = Object.freeze({
+  NOT_RECEIVED: 'not_received',
+  WRONG_OR_DAMAGED_ITEM: 'wrong_or_damaged_item',
+  REFUND_REQUEST: 'refund_request',
+  BUYER_REFUSED_CODE: 'buyer_refused_delivery_code',
+  BUYER_NO_SHOW: 'buyer_no_show',
+});
+
+function extractOrderId(text) {
+  const match = String(text).match(/(?:order\s*)?#?([a-z]{2,5}-\d+|\d{2,})\b/i);
+  return match ? match[1].toUpperCase() : null;
+}
+
+function interpretDisputeReport(text) {
+  const value = String(text).trim();
+  let reason = null;
+  let reporter = null;
+  if (/\b(?:not|never|no)\s+(?:receive|received|get|got)|\bitem never reach|\border no reach\b/i.test(value)) {
+    reason = REASONS.NOT_RECEIVED; reporter = 'buyer';
+  } else if (/\b(?:wrong item|damaged|damage|broken|spoilt|bad item)\b/i.test(value)) {
+    reason = REASONS.WRONG_OR_DAMAGED_ITEM; reporter = 'buyer';
+  } else if (/\b(?:refund|money back|return my money)\b/i.test(value)) {
+    reason = REASONS.REFUND_REQUEST; reporter = 'buyer';
+  } else if (/\b(?:buyer|customer)\b.*\b(?:refus(?:e|ed|ing)|no gree)\b.*\b(?:code|delivery code)\b|\bno gree give.*\bcode\b/i.test(value)) {
+    reason = REASONS.BUYER_REFUSED_CODE; reporter = 'seller';
+  } else if (/\b(?:buyer|customer)\b.*\b(?:no[- ]?show|not show|never show|no come|didn'?t come)\b/i.test(value)) {
+    reason = REASONS.BUYER_NO_SHOW; reporter = 'seller';
+  }
+  if (!reason) return null;
+  const orderId = extractOrderId(value);
+  return {
+    type: 'dispute_report',
+    reason,
+    reporter,
+    ...(orderId ? { order_id: orderId } : {}),
+  };
+}
+
+module.exports = { REASONS, extractOrderId, interpretDisputeReport };
+
+
+================================================================================
+
+FILE: ai\lib\fulfilment-flow.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const { renderMessage } = require('./messages');
+
+const STATE_TTL_MS = 30 * 60 * 1000;
+
+class FulfilmentFlow {
+  constructor({ ordersApi = {}, now = () => Date.now() }) {
+    this.ordersApi = ordersApi;
+    this.now = now;
+    this.pending = new Map();
+  }
+
+  hasPending(sellerId) { return this.pending.has(sellerId); }
+
+  proposeDispatch(sellerId, entities, language = 'English') {
+    const state = { type: 'MARK_DISPATCHED', entities, language, expiresAt: this.now() + STATE_TTL_MS };
+    this.pending.set(sellerId, state);
+    return {
+      saved: false,
+      pendingIntent: state.type,
+      message: renderMessage('DISPATCH_READBACK', { id: entities.order_id }, language),
+    };
+  }
+
+  async confirm(sellerId, intent) {
+    const state = this.pending.get(sellerId);
+    if (intent === 'CANCEL') {
+      this.pending.delete(sellerId);
+      return { saved: false, message: renderMessage('CANCELLED', {}, state?.language) };
+    }
+    if (!state) return { saved: false, message: renderMessage('STALE_CONFIRM') };
+    if (state.expiresAt <= this.now()) {
+      this.pending.delete(sellerId);
+      return { saved: false, message: renderMessage('EXPIRED_CONFIRM', {}, state.language) };
+    }
+    if (intent === 'DENY') {
+      this.pending.delete(sellerId);
+      return { saved: false, message: renderMessage('DISPATCH_CANCELLED', {}, state.language) };
+    }
+    if (intent !== 'CONFIRM') return { saved: false, message: renderMessage('M17', {}, state.language) };
+    if (typeof this.ordersApi.markDispatched !== 'function') {
+      return { saved: false, operation: state.type, message: renderMessage('DISPATCH_FAILED', {}, state.language) };
+    }
+    try {
+      const order = await this.ordersApi.markDispatched(state.entities.order_id);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, order, message: renderMessage('DISPATCH_SAVED', { id: state.entities.order_id }, state.language) };
+    } catch (error) {
+      this.pending.delete(sellerId);
+      const status = String(error?.code ?? error?.status ?? '').toUpperCase();
+      const message = status.includes('NOT_PAID') || status.includes('PENDING_PAYMENT')
+        ? 'That order is not paid yet, so it cannot be marked as dispatched.'
+        : status.includes('CANCEL') ? 'That order is cancelled and cannot be dispatched.'
+          : status.includes('ALREADY') ? `Order #${state.entities.order_id} is already marked as dispatched.`
+            : status.includes('NOT_FOUND') || status === '404' ? `I cannot find order #${state.entities.order_id}.`
+              : renderMessage('DISPATCH_FAILED', {}, state.language);
+      return { saved: false, operation: state.type, message };
+    }
+  }
+}
+
+module.exports = { FulfilmentFlow, STATE_TTL_MS };
+
+
+================================================================================
+
+FILE: ai\lib\know-flow.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const { renderMessage } = require('./messages');
+
+const STATE_TTL_MS = 30 * 60 * 1000;
+
+class KnowFlow {
+  constructor({ knowApi = {}, now = () => Date.now() } = {}) {
+    this.knowApi = knowApi;
+    this.now = now;
+    this.pending = new Map();
+  }
+
+  getPending(sellerId) { return this.pending.get(sellerId) ?? null; }
+  hasPending(sellerId) { return this.pending.has(sellerId); }
+
+  propose(sellerId, intent, entities, language = 'English', context = {}) {
+    const state = { intent, entities, language, context, expiresAt: this.now() + STATE_TTL_MS };
+    this.pending.set(sellerId, state);
+    const code = intent === 'RECORD_SALE' ? 'SALE_READBACK' : intent === 'RECORD_EXPENSE' ? 'EXPENSE_READBACK' : 'COST_UPDATE_READBACK';
+    return { saved: false, pendingIntent: intent, message: renderMessage(code, entities, language) };
+  }
+
+  async confirm(sellerId, intent) {
+    const state = this.pending.get(sellerId);
+    if (!state) return { saved: false, message: renderMessage('STALE_CONFIRM') };
+    if (state.expiresAt <= this.now()) {
+      this.pending.delete(sellerId);
+      return { saved: false, message: renderMessage('EXPIRED_CONFIRM', {}, state.language) };
+    }
+    if (intent === 'DENY' || intent === 'CANCEL') {
+      this.pending.delete(sellerId);
+      return { saved: false, cancelled: true, message: renderMessage('CANCELLED', {}, state.language) };
+    }
+    if (intent !== 'CONFIRM') return { saved: false, message: renderMessage('M17', {}, state.language) };
+
+    const handlers = {
+      RECORD_SALE: ['recordSale', 'POST /api/v1/sales'],
+      RECORD_EXPENSE: ['recordExpense', 'POST /api/v1/expenses'],
+      RECORD_COST_UPDATE: ['updateCost', 'POST /api/v1/products/:id/cost'],
+    };
+    const [method, backendAction] = handlers[state.intent];
+    const data = typeof this.knowApi[method] === 'function'
+      ? await this.knowApi[method](state.entities, state.context)
+      : null;
+    this.pending.delete(sellerId);
+    return { saved: Boolean(data), confirmed: true, operation: state.intent, backendAction, payload: state.entities, data, message: renderMessage('RECORD_CONFIRMED', {}, state.language) };
+  }
+
+  async query(intent, entities, language = 'English', context = {}) {
+    if (intent === 'DAILY_REPORT') {
+      const report = typeof this.knowApi.getDailyReport === 'function' ? await this.knowApi.getDailyReport(context) : null;
+      return { saved: false, query: true, backendAction: 'GET /api/v1/reports/daily', payload: {}, data: report, message: report ? renderMessage('M16', report, language) : null };
+    }
+    const stock = typeof this.knowApi.getStock === 'function' ? await this.knowApi.getStock(entities.product_name ?? null, context) : null;
+    return { saved: false, query: true, backendAction: 'READ products table', payload: entities, data: stock };
+  }
+
+  approval(entities, context = {}) {
+    return { saved: false, approved: true, backendAction: 'PUT /api/v1/products/:id', payload: { confirmation: entities.confirmation === true, suggestion_id: context.priceSuggestionId ?? null } };
+  }
+}
+
+module.exports = { KnowFlow, STATE_TTL_MS };
+
+
+================================================================================
+
+FILE: ai\lib\list-flow.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const { renderMessage } = require('./messages');
+const { parseMoney, parseQuantity } = require('./parsers');
+
+const STATE_TTL_MS = 30 * 60 * 1000;
+
+class ListFlow {
+  constructor({ productsApi, settingsApi = {}, now = () => Date.now() }) {
+    this.productsApi = productsApi;
+    this.settingsApi = settingsApi;
+    this.now = now;
+    this.pending = new Map();
+  }
+
+  hasPending(sellerId) { return this.pending.has(sellerId); }
+  getPending(sellerId) { return this.pending.get(sellerId) ?? null; }
+
+  readBack(state) {
+    if (state.type === 'EDIT_PRODUCT') {
+      return renderMessage('EDIT_READBACK', { name: state.entities.product_name, field: state.entities.field, new_value: state.entities.new_value }, state.language);
+    }
+    if (state.type === 'ADD_STOCK') {
+      return renderMessage('STOCK_READBACK', { name: state.entities.product_name, qty: state.entities.quantity }, state.language);
+    }
+    if (state.type === 'SET_FLOOR_PRICE') {
+      const code = state.entities.negotiation_enabled === false ? 'NO_BARGAIN_READBACK' : 'FLOOR_READBACK';
+      return renderMessage(code, { name: state.entities.product_name, ...state.entities }, state.language);
+    }
+    if (state.type === 'HIDE_PRODUCT') {
+      return renderMessage('HIDE_READBACK', { name: state.entities.product_name }, state.language);
+    }
+    if (state.type === 'SET_TARGET_MARGIN') {
+      return renderMessage('TARGET_MARGIN_READBACK', { margin: state.entities.target_margin_percent }, state.language);
+    }
+    const message = renderMessage('M2', { name: state.entities.product_name, price: state.entities.selling_price_ngn, cost: state.entities.cost_price_ngn, qty: state.entities.quantity }, state.language);
+    return state.warnings.includes('cost_above_selling_price_warning') ? `${message} ${renderMessage('COST_WARNING', {}, state.language)}` : message;
+  }
+
+  store(sellerId, state) {
+    const pending = { warnings: [], context: {}, ...state, awaitingCorrection: false, expiresAt: this.now() + STATE_TTL_MS };
+    this.pending.set(sellerId, pending);
+    return { message: this.readBack(pending), saved: false, pendingIntent: pending.type };
+  }
+
+  propose(sellerId, entities, language = 'English', warnings = [], context = {}) {
+    return { code: 'M2', ...this.store(sellerId, { type: 'LIST_PRODUCT', entities, language, warnings, context }) };
+  }
+
+  proposeEdit(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'EDIT_PRODUCT', entities, language, context });
+  }
+
+  proposeAddStock(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'ADD_STOCK', entities, language, context });
+  }
+
+  proposeFloor(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'SET_FLOOR_PRICE', entities, language, context });
+  }
+
+  proposeHide(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'HIDE_PRODUCT', entities, language, context });
+  }
+
+  proposeTargetMargin(sellerId, entities, language = 'English', context = {}) {
+    return this.store(sellerId, { type: 'SET_TARGET_MARGIN', entities, language, context });
+  }
+
+  applyCorrection(sellerId, text) {
+    const state = this.pending.get(sellerId);
+    if (!state?.awaitingCorrection || state.type !== 'LIST_PRODUCT') return null;
+    const value = String(text).trim();
+    const updates = {};
+    const selling = value.match(/(?:selling\s+price|sell(?:ing)?)(?:\s+price)?\s*(?:is|na|to)?\s*(.+)$/i);
+    const cost = value.match(/cost(?:\s+price)?\s*(?:is|na|to)?\s*(.+)$/i);
+    const quantity = value.match(/(?:quantity|stock)\s*(?:is|na|to)?\s*(.+)$/i);
+    const name = value.match(/(?:name|product(?:\s+name)?)\s*(?:is|na|to)?\s*(.+)$/i);
+    if (selling) updates.selling_price_ngn = parseMoney(selling[1], { listingContext: true });
+    else if (cost) updates.cost_price_ngn = parseMoney(cost[1], { listingContext: true });
+    else if (quantity) updates.quantity = parseQuantity(quantity[1]);
+    else if (name) updates.product_name = name[1].trim();
+    if (Object.keys(updates).length === 0 || Object.values(updates).some((item) => item == null || item === '')) return null;
+    state.entities = { ...state.entities, ...updates };
+    state.awaitingCorrection = false;
+    state.expiresAt = this.now() + STATE_TTL_MS;
+    return { message: this.readBack(state), saved: false, corrected: true, pendingIntent: state.type };
+  }
+
+  async requestFlyer(productId) {
+    if (!this.productsApi.createFlyer) return null;
+    let lastError;
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try { return await this.productsApi.createFlyer(productId); } catch (error) { lastError = error; }
+    }
+    return { status: 'pending', error: lastError?.message ?? 'Flyer generation failed' };
+  }
+
+  async handle(sellerId, intent) {
+    const state = this.pending.get(sellerId);
+    if (intent === 'CANCEL') {
+      this.pending.delete(sellerId);
+      return { message: renderMessage('CANCELLED', {}, state?.language), saved: false };
+    }
+    if (!state) return { message: renderMessage('STALE_CONFIRM'), saved: false };
+    if (state.expiresAt <= this.now()) {
+      this.pending.delete(sellerId);
+      return { message: renderMessage('EXPIRED_CONFIRM', {}, state.language), saved: false };
+    }
+    if (intent === 'DENY') {
+      state.awaitingCorrection = true;
+      return { message: renderMessage('CORRECTION_QUESTION', {}, state.language), saved: false };
+    }
+    if (intent !== 'CONFIRM') return { message: renderMessage('M17', {}, state.language), saved: false };
+
+    if (state.type === 'EDIT_PRODUCT') {
+      const product = await this.productsApi.update(state.context.productId, state.entities);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, product, message: renderMessage('EDIT_SAVED', { name: state.entities.product_name }, state.language) };
+    }
+    if (state.type === 'ADD_STOCK') {
+      const product = await this.productsApi.addStock(state.context.productId, state.entities.quantity);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, product, message: renderMessage('STOCK_SAVED', { name: state.entities.product_name, qty: state.entities.quantity }, state.language) };
+    }
+    if (state.type === 'SET_FLOOR_PRICE') {
+      const change = {
+        floor_price_ngn: state.entities.floor_price_ngn,
+        negotiation_enabled: state.entities.negotiation_enabled,
+        max_counter_offers: state.entities.max_counter_offers ?? 2,
+      };
+      const product = await this.productsApi.update(state.context.productId, change);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, product, message: renderMessage('FLOOR_SAVED', { name: state.entities.product_name }, state.language) };
+    }
+    if (state.type === 'HIDE_PRODUCT') {
+      const product = await this.productsApi.update(state.context.productId, { status: 'Hidden' });
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, product, message: renderMessage('HIDE_SAVED', { name: state.entities.product_name }, state.language) };
+    }
+    if (state.type === 'SET_TARGET_MARGIN') {
+      if (typeof this.settingsApi.setTargetMargin !== 'function') {
+        return { saved: false, operation: state.type, message: renderMessage('TARGET_MARGIN_FAILED', {}, state.language) };
+      }
+      const setting = await this.settingsApi.setTargetMargin(state.entities.target_margin_percent, state.context);
+      this.pending.delete(sellerId);
+      return { saved: true, operation: state.type, setting, message: renderMessage('TARGET_MARGIN_SAVED', { margin: state.entities.target_margin_percent }, state.language) };
+    }
+
+    const product = await this.productsApi.create(state.entities);
+    const photoUrls = state.context.photoUrls ?? [];
+    const photos = photoUrls.length > 0 && this.productsApi.addPhotos ? await this.productsApi.addPhotos(product.id, photoUrls) : null;
+    const flyer = await this.requestFlyer(product.id);
+    this.pending.delete(sellerId);
+    const data = { name: product.name ?? state.entities.product_name, price: product.selling_price_ngn ?? state.entities.selling_price_ngn, qty: product.quantity ?? state.entities.quantity, catalog_url: product.catalog_url };
+    const messages = [renderMessage('M3', data, state.language), renderMessage('M4', data, state.language), renderMessage('M5', data, state.language)];
+    if (flyer?.url) messages.push(renderMessage('FLYER_READY', { flyer_url: flyer.url }, state.language));
+    else if (flyer?.status === 'pending') messages.push(renderMessage('FLYER_PENDING', {}, state.language));
+    if (state.warnings.includes('photo_missing_warning')) messages.push(renderMessage('PHOTO_WARNING', {}, state.language));
+    return { saved: true, operation: state.type, product, photos, flyer, messages };
+  }
+}
+
+module.exports = { ListFlow, STATE_TTL_MS };
+
+
+================================================================================
+
+FILE: ai\lib\messages.js
+--------------------------------------------------------------------------------
+'use strict';
+
+function formatNaira(value) {
+  return Number(value).toLocaleString('en-NG');
+}
+
+const COPY = Object.freeze({
+  en: Object.freeze({
+    M17: "I did not understand that. Please tell me what you would like to do.",
+    M18: "I could not hear that clearly. Please send the voice note again or type your message.",
+    LONG_VOICE: 'Please keep voice notes under one minute.',
+    STALE_CONFIRM: 'There is nothing waiting. What would you like to do?',
+    EXPIRED_CONFIRM: 'That request expired. Please send it again.',
+    COST_WARNING: 'Warning: cost is more than the selling price. Please check it carefully before you confirm.',
+    PHOTO_WARNING: 'Your listing was saved without a photo. Adding a photo can help it sell.',
+    CORRECTION_QUESTION: 'Which detail is wrong: name, selling price, cost price or quantity?',
+    CANCELLED: 'Cancelled.',
+    CONTINUE_PENDING: 'Your earlier request is still waiting. Would you like to continue?',
+    FLYER_READY: 'Your flyer is ready: {flyer_url}',
+    FLYER_PENDING: 'Your listing is saved. The flyer is delayed and will follow shortly.',
+    EDIT_SAVED: 'Done. {name} was updated.',
+    STOCK_SAVED: 'Done. Added {qty} to {name} stock.',
+    FLOOR_READBACK: 'I heard: set the lowest price for {name} to N{floor}, with up to {max_counter_offers} counter offers. Correct? Reply Yes or No.',
+    NO_BARGAIN_READBACK: 'I heard: turn off bargaining for {name}. Correct? Reply Yes or No.',
+    FLOOR_SAVED: 'Done. Bargaining settings for {name} were updated.',
+    HIDE_READBACK: 'Confirm: hide {name} from your catalogue? Reply Yes or No.',
+    HIDE_SAVED: 'Done. {name} is hidden from your catalogue.',
+    TARGET_MARGIN_READBACK: 'Confirm: set your target margin to {margin}%? Reply Yes or No.',
+    TARGET_MARGIN_SAVED: 'Done. Your target margin is now {margin}%.',
+    TARGET_MARGIN_FAILED: 'I could not update your target margin. Please try again.',
+    HELP: 'You can list or edit products, manage stock and bargaining, record sales or expenses, and ask for stock or today’s report.',
+    SALE_READBACK: 'I heard: sold {quantity} {product_name} for N{total_amount}{customer_text}. Correct? Reply Yes or No.',
+    EXPENSE_READBACK: 'I heard: expense of N{amount}{item_text}. Correct? Reply Yes or No.',
+    COST_UPDATE_READBACK: 'I heard: update {product_name} cost to N{new_cost_price}{quantity_text}. Correct? Reply Yes or No.',
+    RECORD_CONFIRMED: 'Confirmed. I am sending that record to the business system.',
+    CREDIT_SALE_READBACK: 'I heard: {customer_name} owes N{amount}, due {due_date}{product_text}{phone_text}. Correct? Reply Yes or No.',
+    DEBT_PAID_READBACK: 'Confirm: mark {customer_name} debt as paid? Reply Yes or No.',
+    SUPPLIER_PURCHASE_READBACK: 'I heard: bought {quantity} {product} from {supplier} at N{cost_per_unit} each{amount_owed_text}. Correct? Reply Yes or No.',
+    PAUSE_REMINDER_READBACK: 'Confirm: pause reminders for {customer_name}? Reply Yes or No.',
+    TIER2_NOT_FOUND: 'I cannot find that record. Please check the name and try again.',
+    NO_ACTIVE_DEBT: 'I cannot find an active debt for that customer.',
+    MULTIPLE_MATCHES: 'I found more than one match. Which one do you mean?',
+    TIER2_FAILED: 'I could not complete that request. Please try again.',
+    DISPATCH_READBACK: 'I heard: mark order #{id} as dispatched. Correct? Reply Yes or No.',
+    DISPATCH_SAVED: 'Done. Order #{id} is marked as dispatched.',
+    DISPATCH_CANCELLED: 'Okay. I did not change the order status.',
+    DISPATCH_FAILED: 'I could not mark that order as dispatched. Please try again.',
+    DISPUTE_ORDER_QUESTION: 'Which order has the problem? Please send the order number.',
+    DISPUTE_CLARIFY: 'What happened, and which order has the problem?',
+    DISPUTE_RECEIVED: 'I understand the problem is for order #{id}. The support team needs to review it.',
+    M11: "Payment received for #{id}. Please dispatch the order, then say 'dispatched #{id}'.",
+    M12: 'Order #{id} confirmed. Your delivery code is {code}. Give it to the rider only when you are happy with the item.',
+    M13: 'Order #{id} delivered ☑ Payout of N{net} released (test mode).',
+    M14: 'Your current selling price is {price}. Estimated gross margin has fallen from {old}% to {new}%. Would you like to update the price to {suggested}?',
+    M15: 'Hello {customer}, this is a friendly reminder from {shop}. Your payment of N{amount} is due today. Please send it when you can. Thank you!',
+    M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. Low stock: {items}. Owing you: {debts}. {warnings}',
+  }),
+  pg: Object.freeze({
+    M17: 'I no understand that one. Abeg tell me wetin you want do.',
+    M18: 'I no hear that one well. Abeg send the voice note again or type am.',
+    LONG_VOICE: 'Please keep voice notes under one minute.',
+    STALE_CONFIRM: 'Nothing dey wait for confirmation. Wetin you want do?',
+    EXPIRED_CONFIRM: 'That request don expire. Abeg send am again.',
+    COST_WARNING: 'Warning: cost pass selling price. Abeg check am well before you confirm.',
+    PHOTO_WARNING: 'Your listing save without photo. Photo fit help am sell better.',
+    CORRECTION_QUESTION: 'Which detail no correct: name, selling price, cost price or quantity?',
+    CANCELLED: 'I don cancel am.',
+    CONTINUE_PENDING: 'Your former request still dey wait. You want continue?',
+    FLYER_READY: 'Your flyer don ready: {flyer_url}',
+    FLYER_PENDING: 'Your listing don save. Flyer delay small and e go follow.',
+    EDIT_SAVED: 'Done. I don update {name}.',
+    STOCK_SAVED: 'Done. I add {qty} join {name} stock.',
+    FLOOR_READBACK: 'I hear: set the lowest price for {name} to N{floor}, with up to {max_counter_offers} counter offers. E correct? Reply Yes or No.',
+    NO_BARGAIN_READBACK: 'I hear: no bargain for {name}. E correct? Reply Yes or No.',
+    FLOOR_SAVED: 'Done. I don update bargain settings for {name}.',
+    HIDE_READBACK: 'You want make I hide {name} from your catalogue? Reply Yes or No.',
+    HIDE_SAVED: 'Done. I don hide {name} from your catalogue.',
+    TARGET_MARGIN_READBACK: 'You want make I set your target margin to {margin}%? Reply Yes or No.',
+    TARGET_MARGIN_SAVED: 'Done. Your target margin don set to {margin}%.',
+    TARGET_MARGIN_FAILED: 'I no fit update your target margin now. Abeg try again.',
+    HELP: 'You fit list or edit product, manage stock and bargain, record sale or expense, and ask for stock or today report.',
+    SALE_READBACK: 'I hear: you sell {quantity} {product_name} for N{total_amount}{customer_text}. E correct? Reply Yes or No.',
+    EXPENSE_READBACK: 'I hear: expense of N{amount}{item_text}. E correct? Reply Yes or No.',
+    COST_UPDATE_READBACK: 'I hear: update {product_name} cost to N{new_cost_price}{quantity_text}. E correct? Reply Yes or No.',
+    RECORD_CONFIRMED: 'Confirmed. I dey send the record to the business system.',
+    CREDIT_SALE_READBACK: 'I hear: {customer_name} owe N{amount}, due {due_date}{product_text}{phone_text}. E correct? Reply Yes or No.',
+    DEBT_PAID_READBACK: 'You want make I mark {customer_name} debt as paid? Reply Yes or No.',
+    SUPPLIER_PURCHASE_READBACK: 'I hear: you buy {quantity} {product} from {supplier} at N{cost_per_unit} each{amount_owed_text}. E correct? Reply Yes or No.',
+    PAUSE_REMINDER_READBACK: 'You want make I pause reminder for {customer_name}? Reply Yes or No.',
+    TIER2_NOT_FOUND: 'I no fit find that record. Abeg check the name and try again.',
+    NO_ACTIVE_DEBT: 'I no fit find active debt for that customer.',
+    MULTIPLE_MATCHES: 'I find more than one match. Which one you mean?',
+    TIER2_FAILED: 'I no fit complete that request now. Abeg try again.',
+    DISPATCH_READBACK: 'I hear: mark order #{id} as dispatched. E correct? Reply Yes or No.',
+    DISPATCH_SAVED: 'Done. Order #{id} don dispatch.',
+    DISPATCH_CANCELLED: 'Okay. I no change the order status.',
+    DISPATCH_FAILED: 'I no fit mark that order as dispatched now. Abeg try again.',
+    DISPUTE_ORDER_QUESTION: 'Which order get the problem? Abeg send the order number.',
+    DISPUTE_CLARIFY: 'Wetin happen, and which order get the problem?',
+    DISPUTE_RECEIVED: 'I understand say the problem na for order #{id}. Support team need check am.',
+    M11: "Payment don enter for #{id}. Abeg send the order, then talk 'dispatched #{id}'.",
+    M12: 'Order #{id} don confirm. Your delivery code na {code}. Give the rider only when you don see the item and e good.',
+    M13: 'Order #{id} don reach ☑ Payout of N{net} don release (test mode).',
+    M14: 'Your selling price now na {price}. Your margin don drop from {old}% to {new}%. You want make I change price to {suggested}?',
+    M15: 'Hello {customer}, na friendly reminder from {shop}. Your N{amount} don reach due date today. Abeg send am when you fit. Thank you!',
+    M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. We tin dey finish: {items}. Who owe you: {debts}. {warnings}',
+  }),
+});
+
+function languageKey(language) {
+  return /pidgin|\bpg\b/i.test(language ?? '') ? 'pg' : 'en';
+}
+
+function renderMessage(code, data = {}, language = 'English') {
+  const key = languageKey(language);
+  const price = formatNaira(data.selling_price_ngn ?? data.price ?? 0);
+  const cost = formatNaira(data.cost_price_ngn ?? data.cost ?? 0);
+  const values = {
+    ...data,
+    price,
+    cost,
+    floor: formatNaira(data.floor_price_ngn ?? data.floor ?? 0),
+    total_amount: formatNaira(data.total_amount ?? 0),
+    amount: formatNaira(data.amount ?? 0),
+    new_cost_price: formatNaira(data.new_cost_price ?? 0),
+    sales: formatNaira(data.sales ?? 0),
+    profit: formatNaira(data.profit ?? 0),
+    suggested: formatNaira(data.suggested ?? 0),
+    net: formatNaira(data.net ?? 0),
+    customer_text: data.customer ? ` to ${data.customer}` : '',
+    item_text: data.item ? ` for ${data.item}` : '',
+    quantity_text: data.quantity ? ` for ${data.quantity} units` : '',
+    product_text: data.product ? ` for ${data.product}` : '',
+    phone_text: data.phone ? `, phone ${data.phone}` : '',
+    cost_per_unit: formatNaira(data.cost_per_unit ?? 0),
+    amount_owed_text: data.amount_owed != null ? `, with N${formatNaira(data.amount_owed)} owed` : '',
+    warnings: data.warnings ? String(data.warnings) : '',
+  };
+  const templates = {
+    M2: key === 'pg'
+      ? 'I hear: {name}, sell N{price}, cost N{cost}, stock {qty}. E correct? Reply Yes or No.'
+      : 'I heard: {name}, sell N{price}, cost N{cost}, stock {qty}. Correct? Reply Yes or No.',
+    M3: key === 'pg'
+      ? 'E don land ☑ {name} dey live: {catalog_url}'
+      : 'Done ☑ {name} is live: {catalog_url}',
+    M4: key === 'pg'
+      ? "You want make buyers bargain? Tell me the lowest price for {name}, or talk 'No bargain'."
+      : "Want buyers to bargain? Tell me your lowest price for {name}, or say 'No bargain'.",
+    M5: key === 'pg'
+      ? '☑ {name} — N{price}. {qty} remain. Tap link make you order: {catalog_url}'
+      : '☑ {name} — N{price}. Only {qty} available. Tap link to order: {catalog_url}',
+    EDIT_READBACK: key === 'pg'
+      ? 'I hear: change {name} {field} to {new_value}. E correct? Reply Yes or No.'
+      : 'I heard: change {name} {field} to {new_value}. Correct? Reply Yes or No.',
+    STOCK_READBACK: key === 'pg'
+      ? 'I hear: add {qty} join {name} stock. E correct? Reply Yes or No.'
+      : 'I heard: add {qty} to {name} stock. Correct? Reply Yes or No.',
+    ...COPY[key],
+  };
+  const template = templates[code];
+  if (!template) throw new Error(`Unknown message code: ${code}`);
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? '')).trimEnd();
+}
+
+module.exports = { COPY, formatNaira, languageKey, renderMessage };
+
+
+================================================================================
+
+FILE: ai\lib\nlu-log.js
+--------------------------------------------------------------------------------
+'use strict';
+
+function createNluLogger(repository) {
+  return async function logNluExtraction(record) {
+    const safeRecord = {
+      task: record.event,
+      model: record.model ?? null,
+      latency_ms: record.latency_ms ?? null,
+      tokens: record.tokens ?? null,
+      confidence: record.confidence ?? null,
+      intent: record.intent ?? null,
+      source: record.source ?? null,
+      error_name: record.error_name ?? null,
+      error_message: record.error_message ?? null,
+      created_at: new Date().toISOString(),
+    };
+    await repository.insert('nlu_extractions', safeRecord);
+    return safeRecord;
+  };
+}
+
+module.exports = { createNluLogger };
+
+
+================================================================================
+
+FILE: ai\lib\nlu.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const OpenAI = require('openai');
+const MODEL_CONFIG = require('../config/models');
+const { parseDueDate, parseMoney, parseQuantity } = require('./parsers');
+
+const INTENTS = Object.freeze(['LIST_PRODUCT','RECORD_SALE','RECORD_CREDIT_SALE','MARK_DEBT_PAID','RECORD_SUPPLIER_PURCHASE','RECORD_EXPENSE','RECORD_COST_UPDATE','DAILY_REPORT','STOCK_QUERY','DEBT_QUERY','CUSTOMER_QUERY','CUSTOMER_HISTORY','EDIT_PRODUCT','ADD_STOCK','HIDE_PRODUCT','SET_FLOOR_PRICE','SET_TARGET_MARGIN','SET_DELIVERY_FEE','MARK_DISPATCHED','PAUSE_REMINDER','SEND_FLYER','DASHBOARD_LINK','APPROVE_PRICE_CHANGE','CONFIRM','DENY','CANCEL','HELP','UNKNOWN']);
+const DAY3_INTENTS = new Set(['LIST_PRODUCT', 'EDIT_PRODUCT', 'ADD_STOCK', 'CONFIRM', 'DENY']);
+const TIER1_INTENTS = new Set(['LIST_PRODUCT', 'CONFIRM', 'DENY', 'CANCEL', 'EDIT_PRODUCT', 'ADD_STOCK', 'HIDE_PRODUCT', 'SET_FLOOR_PRICE', 'SET_TARGET_MARGIN', 'RECORD_SALE', 'RECORD_EXPENSE', 'RECORD_COST_UPDATE', 'DAILY_REPORT', 'STOCK_QUERY', 'APPROVE_PRICE_CHANGE', 'HELP', 'UNKNOWN']);
+const INTENT_GUIDE = 'LIST_PRODUCT=create a catalogue item; RECORD_SALE=completed sale; RECORD_CREDIT_SALE=sale to be paid later; MARK_DEBT_PAID=customer repaid debt; RECORD_SUPPLIER_PURCHASE=bought stock from supplier; RECORD_EXPENSE=business expense; RECORD_COST_UPDATE=change cost price; DAILY_REPORT=today business report; STOCK_QUERY=stock remaining; DEBT_QUERY=who owes; CUSTOMER_QUERY=customer details; CUSTOMER_HISTORY=past purchases; EDIT_PRODUCT=edit catalogue field other than cost-only update; ADD_STOCK=increase stock; HIDE_PRODUCT=remove from catalogue view; SET_FLOOR_PRICE=lowest bargaining price; SET_TARGET_MARGIN=profit margin target; SET_DELIVERY_FEE=delivery charge; MARK_DISPATCHED=order sent; PAUSE_REMINDER=hold reminder; SEND_FLYER=send flyer; DASHBOARD_LINK=request dashboard URL; APPROVE_PRICE_CHANGE=approve suggested change; CONFIRM=yes; DENY=no; CANCEL=stop current flow; HELP=capability help; UNKNOWN=unrecoverable action.';
+
+function languageOf(text) {
+  return /\b(?:abeg|dey|don|wetin|wan|am|na so|no be so|e correct|e no correct|na lie|join stock|make the)\b/i.test(text) ? 'Nigerian Pidgin' : 'English';
+}
+
+function isAffirmative(value) {
+  return /^(?:yes|correct|na so|e correct|go ahead|update am)(?:\b|[,.])/i.test(value);
+}
+
+function fallbackIntent(text, context = {}) {
+  const value = String(text).toLowerCase().trim();
+  if (context.pendingPriceSuggestion && (isAffirmative(value) || /\b(?:approve|update)\b.*\bprice\b/i.test(value))) return ['APPROVE_PRICE_CHANGE', 0.97];
+  if (context.pendingPriceSuggestion && /^(?:maybe|i no sure)(?:\b|[,.])/i.test(value)) return ['UNKNOWN', 0.45];
+  if (/\bno bargain\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.94];
+  if (isAffirmative(value)) return ['CONFIRM', 0.96];
+  if (/\b(?:hold .+ debt reminder|make .+ reminder rest small)\b/i.test(value)) return ['PAUSE_REMINDER', 0.78];
+  if (/\b(?:stop reminding|no more reminders? for|pause .+ reminders?|make i no remind|hold .+ reminders?|make .+ reminder rest)\b/i.test(value)) return ['PAUSE_REMINDER', 0.95];
+  if (/^(no|no o|no be so|e no correct|na lie)(\b|,)/i.test(value)) return ['DENY', 0.96];
+  if (/\b(cancel|cancel am|leave am|stop)\b/i.test(value)) return ['CANCEL', 0.95];
+  if (/\b(?:dispatch(?:ed)?|sent out|send out|gone out for delivery|don dispatch|don go for delivery|rider don carry)\b/i.test(value)) return ['MARK_DISPATCHED', 0.95];
+  if (/\b(?:hide|remove|comot)\b.*\b(?:catalogue|catalog|shop)\b|\bhide\b\s+.+$/i.test(value)) return ['HIDE_PRODUCT', 0.93];
+  if (/\b(?:set|make|change)\b.*\btarget margin\b|\bmargin\b.*\b(?:percent|%)\b/i.test(value)) return ['SET_TARGET_MARGIN', 0.93];
+  if (/\b(add|put)\b.*(?:\bmore\b|\bstock\b|\bjoin\b)|\breceiv(?:e|ed)\b.*\bmore\b/i.test(value)) return ['ADD_STOCK', /\bthat one\b/i.test(value) ? 0.78 : 0.92];
+  if (/\bupdate\b.*\bcost price\b/i.test(value)) return ['RECORD_COST_UPDATE', 0.95];
+  if (/\brename\b.+\bto\b|\b(change|rename|update|make)\b.*\b(?:price|name|description|category|quantity|stock)\b|\bupdate am\b/i.test(value)) return ['EDIT_PRODUCT', /\bthat .+update am\b/i.test(value) ? 0.78 : 0.91];
+  if (/\b(?:list|put)\b.*\b(?:shop|product|selling|sell|cost|stock)\b|\bi wan list\b|^[^,]+,.*\bselling\b.*\bcost\b|^[^,]+,\s*selling\s+for\s+.+\bcost\b.+\bi have\b/i.test(value)) return ['LIST_PRODUCT', 0.93];
+  if (/\b(?:how market be|market report|wetin dey happen today|show me today'?s numbers|today'?s report|give me today report|how did business go today)\b/i.test(value)) return ['DAILY_REPORT', 0.94];
+  if (/\b(?:who (?:is|be) my best customer|find customer|customer details)\b/i.test(value)) return ['CUSTOMER_QUERY', 0.91];
+  if (/\b(?:who (?:is|be|are) my best customers?|my top customers?|who buy pass|best buyers?|top \d+ customers?)\b/i.test(value)) return ['CUSTOMER_QUERY', 0.95];
+  if (/\b(?:what did|what has|wetin)\b.*\b(?:buy|bought)|\b(?:purchase|buying) history\b|\bdon buy wetin\b|\bwetin\b.*\bdon buy before\b/i.test(value)) return ['CUSTOMER_HISTORY', 0.94];
+  if (/\b(?:bought|buy|restock)\b.*\bfrom\b.*\b(?:at|each)\b/i.test(value)) return ['RECORD_SUPPLIER_PURCHASE', 0.96];
+  if (/\b(?:don pay|has paid|paid me|pay me|has settled|don settle|don clear|mark .+ debt paid)\b/i.test(value)) return ['MARK_DEBT_PAID', 0.94];
+  if (/\b(?:who still (?:dey )?owes? me|who owes? me|show (?:my )?debts?|debt list)\b/i.test(value)) return ['DEBT_QUERY', 0.95];
+  if (/\b(?:owes?|owe me|credit sale|pays? (?:end of month|next week|tomorrow|on friday))\b/i.test(value)) return ['RECORD_CREDIT_SALE', 0.95];
+  if (/\bdelivery fee\b.*\b(?:is|be|to|na|should be)\b|\bset\b.*\bdelivery fee\b/i.test(value)) return ['SET_DELIVERY_FEE', 0.95];
+  if (/\b(?:send|share)\b.*\bflyer\b/i.test(value)) return ['SEND_FLYER', 0.94];
+  if (/\b(?:send|show|give)\b.*\bdashboard link\b|\bdashboard link\b/i.test(value)) return ['DASHBOARD_LINK', 0.95];
+  if (/\bapprove\b.*\b(?:suggested|new) price\b/i.test(value)) return ['APPROVE_PRICE_CHANGE', 0.96];
+  if (/\b(?:i (?:just )?(?:don )?sell|sold)\b/i.test(value)) return ['RECORD_SALE', 0.94];
+  if (/\b(?:i (?:don )?spend|i pay|spent|paid)\b/i.test(value)) return ['RECORD_EXPENSE', 0.94];
+  if (/\b(?:bought|buy) (?:these |this )?.+ again at\b|\brestock\b.+\bat\b|\bcost of\b.+\b(?:increase|change) to\b/i.test(value)) return ['RECORD_COST_UPDATE', 0.95];
+  if (/\bthis stock matter nko\b/i.test(value)) return ['STOCK_QUERY', 0.78];
+  if (/\b(?:wetin remain|how many .+ (?:remain|do i have left)|do i still (?:have|get)|check (?:.+ )?stock)\b/i.test(value)) return ['STOCK_QUERY', 0.92];
+  if (/\b(?:lowest|last price|no bargain)\b/i.test(value)) return ['SET_FLOOR_PRICE', 0.92];
+  if (/\bhelp\b|wetin i fit do/i.test(value)) return ['HELP', 0.9];
+  return ['UNKNOWN', 0.45];
+}
+
+function extractSale(value) {
+  const bare = value.match(/(?:i\s+(?:just\s+)?(?:don\s+)?sell|sold)\s+(\w+|\d+)\s+for\s+(.+?)[.!]?$/i);
+  if (bare) return { quantity: parseQuantity(bare[1]), total_amount: parseMoney(bare[2], { listingContext: true }) };
+  const match = value.match(/(?:i\s+(?:just\s+)?(?:don\s+)?sell|sold)\s+(\w+|\d+)\s+(.*?)(?:\s+(?:for|at)\s+(.+?))?(?:\s+(?:to|give)\s+([\p{L}'-]+))?[.!]?$/iu);
+  if (!match) return {};
+  const quantity = parseQuantity(match[1]);
+  let productPart = match[2].trim();
+  let moneyPart = match[3] ?? '';
+  let customer = match[4] ?? null;
+  const toCustomer = productPart.match(/^(.+?)\s+to\s+([\p{L}'-]+)$/u);
+  if (toCustomer) { productPart = toCustomer[1]; customer = toCustomer[2]; }
+  productPart = productPart.replace(/\s+but\s+i\s+no\s+remember.*$/i, '');
+  const embedded = productPart.match(/^(.+?)\s+(?:for|at)\s+(.+)$/i);
+  if (embedded) { productPart = embedded[1]; moneyPart = embedded[2]; }
+  const each = /\beach\b/i.test(moneyPart);
+  const amount = parseMoney(moneyPart, { listingContext: true });
+  const total = amount == null ? null : each ? amount * quantity : amount;
+  return Object.fromEntries(Object.entries({ product_name: cleanName(productPart), quantity, total_amount: total, customer: cleanName(customer) }).filter(([, item]) => item !== null));
+}
+
+function extractExpense(value) {
+  const match = value.match(/(?:i\s+(?:don\s+)?spend|i\s+pay|spent|paid)\s+(.+?)(?:\s+(?:on|for)\s+(.+?))?(?:\s+today)?[.!]?$/i);
+  if (!match) return {};
+  const negative = /\bminus\b|^-/.test(match[1]);
+  const amount = negative ? null : parseMoney(match[1], { listingContext: true });
+  return Object.fromEntries(Object.entries({ amount, item: cleanName(match[2]?.replace(/\s+(?:today|this morning)$/i, '')) }).filter(([, item]) => item !== null));
+}
+
+function extractCostUpdate(value) {
+  const match = value.match(/(?:bought|buy)\s+(?:these\s+|this\s+)?(.+?)\s+again\s+at\s+(.+?)[.!]?$/i)
+    ?? value.match(/restock(?:ed)?\s+(?:(\w+|\d+)\s+)?(?:the\s+)?(.+?)\s+at\s+(.+?)(?:\s+each)?[.!]?$/i)
+    ?? value.match(/cost of\s+(.+?)\s+(?:don\s+)?(?:increase|change)\s+to\s+(.+?)[.!]?$/i)
+    ?? value.match(/(?:abeg\s+)?update\s+(?:the\s+)?cost price of\s+(.+?)\s+to\s+(.+?)[.!]?$/i);
+  if (!match) return {};
+  const restockForm = match.length === 4;
+  const quantity = restockForm && match[1] ? parseQuantity(match[1]) : null;
+  const product = restockForm ? match[2] : match[1];
+  const priceText = restockForm ? match[3] : match[2];
+  return Object.fromEntries(Object.entries({ product_name: cleanName(product), new_cost_price: parseMoney(priceText, { listingContext: true }), quantity }).filter(([, item]) => item !== null));
+}
+
+function extractStockQuery(value) {
+  const product = value.match(/how many\s+(.+?)\s+remain/i)?.[1]
+    ?? value.match(/how many\s+(.+?)\s+do i have left/i)?.[1]
+    ?? value.match(/do i still (?:have|get)\s+(.+?)[?!.]?$/i)?.[1]
+    ?? value.match(/(?:check|show)\s+(.+?)\s+stock/i)?.[1]
+    ?? value.match(/wetin remain for\s+(.+?)\s+stock/i)?.[1];
+  return product ? { product_name: cleanName(product) } : {};
+}
+
+function cleanName(value) {
+  return value?.trim().replace(/^(?:the|this)\s+/i, '').replace(/[,:.]$/, '') || null;
+}
+
+function extractCreditSale(value, context = {}) {
+  const give = value.match(/^\s*give\s+([\p{L}'-]+)\s+(?:one|a|an|\d+)\s+(.+?)\s+on credit(?:\s+for\s+(.+?))?[,;]\s*(?:he|she|e)\s+(?:will|go)\s+pay\s+(.+?)[.!]?$/iu);
+  if (give) {
+    return Object.fromEntries(Object.entries({
+      customer_name: cleanName(give[1]),
+      amount: parseMoney(give[3] ?? '', { listingContext: true }),
+      due_date: parseDueDate(`pay ${give[4]}`, context.now ? new Date(context.now) : new Date()),
+      product: cleanName(give[2]),
+    }).filter(([, item]) => item != null));
+  }
+  const match = value.match(/^\s*([\p{L}'-]+)\s+(?:owes?|owe me)\s+(.+?)(?=\s+(?:for\s+|pays?\s+|due\s+)|[,.]|$)/iu);
+  const customer = match?.[1];
+  const amount = parseMoney(match?.[2] ?? '', { listingContext: true });
+  const product = value.match(/\bfor\s+(?:the\s+)?(.+?)(?=\s*,?\s*(?:pays?|due)\b|[,.]|$)/i)?.[1];
+  const phone = value.match(/(?:phone|number)\s*(?:is|na|:)?\s*(\+?\d[\d\s-]{8,})/i)?.[1]?.replace(/[\s-]/g, '');
+  return Object.fromEntries(Object.entries({
+    customer_name: cleanName(customer), amount, due_date: parseDueDate(value, context.now ? new Date(context.now) : new Date()),
+    product: cleanName(product), phone,
+  }).filter(([, item]) => item != null));
+}
+
+function extractCustomerName(value, intent) {
+  const patterns = intent === 'MARK_DEBT_PAID'
+    ? [/^\s*([\p{L}'-]+)\s+(?:don pay|has paid|paid me|pay me(?: finish)?|has settled|don settle|don clear)\b/iu, /mark\s+([\p{L}'-]+)\s+debt paid/iu]
+    : intent === 'PAUSE_REMINDER'
+      ? [/(?:stop reminding|no more reminders? for|make i no remind|hold)\s+([\p{L}'-]+)/iu, /pause\s+(?:the\s+reminder\s+for\s+)?([\p{L}-]+)(?:'s)?(?:\s+reminder)?/iu, /make\s+([\p{L}'-]+)\s+reminder rest/iu]
+      : [/(?:what did|what has|wetin)\s+([\p{L}'-]+)\s+(?:buy|bought|don buy)/iu, /^\s*([\p{L}'-]+)\s+(?:purchase history|don buy wetin)/iu, /show me\s+([\p{L}'-]+)\s+(?:purchase|buying) history/iu];
+  for (const pattern of patterns) {
+    const name = value.match(pattern)?.[1];
+    if (name) return { customer_name: cleanName(name) };
+  }
+  return {};
+}
+
+function extractSupplierPurchase(value) {
+  const moneyToken = '((?:₦|n)?\\s*\\d[\\d,]*(?:\\.\\d+)?\\s*k?)';
+  const match = value.match(new RegExp(`(?:bought|buy|restock(?:ed)?)\\s+(\\w+|\\d+)\\s+(.+?)\\s+from\\s+(.+?)\\s+(?:at|for)\\s+${moneyToken}(?:\\s+each)?(?:[,.;]|\\s+i\\s+(?:still\\s+)?owe\\b|$)`, 'i'));
+  const withoutQuantity = value.match(new RegExp(`(?:bought|buy|restock(?:ed)?)\\s+(.+?)\\s+from\\s+(.+?)\\s+(?:at|for)\\s+${moneyToken}(?:\\s+each)?(?:[,.;]|$)`, 'i'));
+  if (!match && !withoutQuantity) return {};
+  const owed = value.match(/\bi\s+(?:still\s+)?owe\s+(.+?)[.!]?$/i)?.[1];
+  return Object.fromEntries(Object.entries({
+    supplier: cleanName(match?.[3] ?? withoutQuantity?.[2]), product: cleanName(match?.[2] ?? withoutQuantity?.[1]), quantity: match ? parseQuantity(match[1]) : null,
+    cost_per_unit: parseMoney(match?.[4] ?? withoutQuantity?.[3] ?? '', { listingContext: true }),
+    amount_owed: owed ? parseMoney(owed, { listingContext: true }) : null,
+  }).filter(([, item]) => item != null));
+}
+
+function extractEntities(text, intent, context = {}) {
+  const value = String(text);
+  if (intent === 'MARK_DISPATCHED') {
+    const orderId = value.match(/(?:order\s*)?#?([a-z]{2,5}-\d+|\d{2,})\b/i)?.[1];
+    return orderId ? { order_id: orderId.toUpperCase() } : {};
+  }
+  if (intent === 'APPROVE_PRICE_CHANGE') {
+    const product = value.match(/(?:approve|update)\s+(?:the\s+)?(?:suggested|new)?\s*price(?:\s+change)?\s+for\s+(?:the\s+)?(.+?)[.!]?$/i)?.[1];
+    return Object.fromEntries(Object.entries({ confirmation: true, product_name: cleanName(product) }).filter(([, item]) => item !== null));
+  }
+  if (intent === 'CONFIRM') return { confirmation: true };
+  if (intent === 'DENY') return { confirmation: false };
+  if (intent === 'RECORD_SALE') return extractSale(value);
+  if (intent === 'RECORD_EXPENSE') return extractExpense(value);
+  if (intent === 'RECORD_COST_UPDATE') return extractCostUpdate(value);
+  if (intent === 'STOCK_QUERY') return extractStockQuery(value);
+  if (intent === 'DAILY_REPORT') return {};
+  if (intent === 'DEBT_QUERY' || intent === 'DASHBOARD_LINK') return {};
+  if (intent === 'SET_DELIVERY_FEE') {
+    const match = value.match(/delivery fee for\s+(.+?)\s+(?:should be|make e be|is|na|to)\s+(.+?)[.!]?$/i);
+    return match ? { location: cleanName(match[1]), delivery_fee_ngn: parseMoney(match[2], { listingContext: true }) } : {};
+  }
+  if (intent === 'SEND_FLYER') {
+    const match = value.match(/send\s+(?:the\s+)?(.+?)\s+flyer\s+(?:to|give)\s+my\s+(.+?)[.!]?$/i);
+    return match ? { flyer_name: cleanName(match[1]).replace(/-/g, ' '), audience: cleanName(match[2]) } : {};
+  }
+  if (intent === 'RECORD_CREDIT_SALE') return extractCreditSale(value, context);
+  if (intent === 'MARK_DEBT_PAID' || intent === 'CUSTOMER_HISTORY' || intent === 'PAUSE_REMINDER') return extractCustomerName(value, intent);
+  if (intent === 'RECORD_SUPPLIER_PURCHASE') return extractSupplierPurchase(value);
+  if (intent === 'CUSTOMER_QUERY') return {};
+  if (intent === 'HIDE_PRODUCT') {
+    const product = value.match(/(?:hide|remove|comot)\s+(?:the\s+)?(.+?)(?=\s+from\s+(?:my\s+)?(?:catalogue|catalog|shop)|[.!]?$)/i)?.[1];
+    return product ? { product_name: cleanName(product) } : {};
+  }
+  if (intent === 'SET_TARGET_MARGIN') {
+    const margin = value.match(/(?:target\s+margin(?:\s+to)?|margin\s+(?:be|to|na))\s+(\d+(?:\.\d+)?)\s*(?:percent|%)?/i)?.[1];
+    return margin == null ? {} : { target_margin_percent: Number(margin) };
+  }
+  if (intent === 'SET_FLOOR_PRICE') {
+    const noBargain = value.match(/no bargain\s+(?:for\s+)?(?:the\s+)?(.+?)[.]?$/i);
+    const floor = value.match(/lowest(?:\s+price)?\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is|to)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
+      ?? value.match(/for\s+(?:the\s+)?(.+?),?\s+my last price\s+(?:na|is)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i)
+      ?? value.match(/my last price\s+for\s+(?:the\s+)?(.+?)\s+(?:na|is)\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only|three counters)|$)/i)
+      ?? value.match(/set\s+my\s+lowest\s+for\s+(?:the\s+)?(.+?)\s+to\s+(.+?)(?:[,.;]|\s+(?:only one counter|two counters only)|$)/i);
+    const maxMatch = value.match(/\b(?:only\s+)?(one|two|three|\d+)\s+counters?\b|\b(two)\s+counters?\s+only\b/i);
+    const maxCounterOffers = maxMatch ? parseQuantity(maxMatch[1] ?? maxMatch[2]) : 2;
+    if (noBargain) return { product_name: cleanName(noBargain[1]), floor_price_ngn: null, negotiation_enabled: false, max_counter_offers: maxCounterOffers };
+    return Object.fromEntries(Object.entries({ product_name: cleanName(floor?.[1]), floor_price_ngn: parseMoney(floor?.[2] ?? '', { listingContext: true }), negotiation_enabled: true, max_counter_offers: maxCounterOffers }).filter(([, item]) => item !== undefined));
+  }
+  if (intent === 'ADD_STOCK') {
+    const quantityMatch = value.match(/(?:add|put|received?)\s+([\w-]+|\d+)\s+(?:more\s+)?(?:packs?\s+of\s+)?(.+?)(?:\s+(?:to|join)\s+(?:my\s+)?stock|[.;]|$)/i);
+    const product = quantityMatch ? cleanName(quantityMatch[2]?.replace(/^of\s+/i, '')) : cleanName(value.match(/of\s+(.+?)(?:;|,|$)/i)?.[1]);
+    const quantity = parseQuantity(quantityMatch?.[1] ?? value);
+    return Object.fromEntries(Object.entries({ product_name: product, quantity }).filter(([, item]) => item !== null));
+  }
+  if (intent === 'EDIT_PRODUCT') {
+    const rename = value.match(/rename\s+(.+?)\s+to\s+(.+?)[.]?$/i);
+    if (rename) return { product_name: cleanName(rename[1]), field: 'name', new_value: cleanName(rename[2]) };
+    const priceOf = value.match(/(?:change|update|set)\s+(?:the\s+)?(?:(selling|cost)\s+)?price\s+of\s+(.+?)\s+to\s+(.+?)[.]?$/i);
+    if (priceOf) return { product_name: cleanName(priceOf[2]), field: priceOf[1]?.toLowerCase() === 'cost' ? 'cost_price' : 'selling_price', new_value: parseMoney(priceOf[3]) };
+    const productField = value.match(/(?:change|make|update|set)\s+(?:the\s+)?(.+?)\s+(selling\s+price|cost\s+price|price|quantity|name|description|category)\s*(?:to|be|na)?\s*(.+?)[.]?$/i)
+      ?? value.match(/(.+?),?\s*update am to\s+(.+?)[.]?$/i);
+    if (productField) {
+      const rawField = productField[2] && productField[3] ? productField[2].toLowerCase().replace(/\s+/g, '_') : 'selling_price';
+      const rawValue = productField[3] ?? productField[2];
+      const field = rawField === 'price' ? 'selling_price' : rawField;
+      const newValue = ['selling_price', 'cost_price'].includes(field) ? parseMoney(rawValue) : field === 'quantity' ? parseQuantity(rawValue) : cleanName(rawValue);
+      return { product_name: cleanName(productField[1]), field, new_value: newValue };
+    }
+    return {};
+  }
+  if (intent === 'LIST_PRODUCT') {
+    const normalizedValue = value.replace(/(?<=\d),(?=\d{3}\b)/g, '');
+    const start = normalizedValue.match(/(?:i wan list|list|put)\s+(?:this\s+|the\s+)?(.+?)(?=[:,]|\s+\d+\s+(?:pairs?|pieces?|packs?)|\s+ten\s+(?:pairs?|pieces?|packs?)|\s+selling|\s+sell am|$)/i)
+      ?? normalizedValue.match(/^(.+?),\s*(?:\d+|[a-z-]+)\s+(?:pairs?|pieces?|packs?|units?)\s*,/i)
+      ?? normalizedValue.match(/^(.+?)(?=,\s*(?:selling|sell|cost))/i);
+    const selling = normalizedValue.match(/([^,;:]+?)\s+selling\s+price/i)
+      ?? normalizedValue.match(/(?:selling(?:\s+price)?|sell am|sell)\s*(?:for|is|na)?\s*([^,.;]+)/i)
+      ?? normalizedValue.match(/,\s*((?:₦|n)?\s*\d+(?:\.\d+)?\s*k?)\s+each/i);
+    const cost = normalizedValue.match(/cost(?:\s+price)?\s*(?:is|na)?\s*([^,.;]+)/i)
+      ?? normalizedValue.match(/,\s*([^,;]+?)\s+cost\b/i);
+    const quantityText = normalizedValue.match(/(?:[:,]\s*|have\s+)(\d+|[a-z-]+)\s+(pairs?|pieces?|packs?|units?)/i);
+    const category = normalizedValue.match(/\bcategory\s*(?:is|na|:)?\s*([^,.;]+)/i);
+    const description = normalizedValue.match(/\bdescription\s*(?:is|na|:)?\s*([^,.;]+)/i);
+    const result = {
+      product_name: cleanName(start?.[1]?.replace(/\s+in my shop$/i, '')),
+      selling_price_ngn: parseMoney(selling?.[1] ?? '', { listingContext: true }),
+      cost_price_ngn: parseMoney(cost?.[1] ?? '', { listingContext: true }),
+      quantity: parseQuantity(quantityText?.[1] ?? ''),
+      category: cleanName(category?.[1]),
+      description: cleanName(description?.[1]),
+    };
+    return Object.fromEntries(Object.entries(result).filter(([, item]) => item !== null));
+  }
+  return {};
+}
+
+function validateDay3(intent, entities, context = {}) {
+  const issues = [];
+  if (intent === 'LIST_PRODUCT') {
+    for (const field of ['product_name', 'selling_price_ngn', 'cost_price_ngn', 'quantity']) if (!entities[field]) issues.push(`missing_${field}`);
+    if ((entities.selling_price_ngn ?? 0) <= 0 || (entities.cost_price_ngn ?? 0) <= 0) issues.push('amount_missing_zero_or_negative');
+    if ((entities.quantity ?? 0) <= 0) issues.push('quantity_missing_zero_or_negative');
+    if (entities.cost_price_ngn > entities.selling_price_ngn) issues.push('cost_above_selling_price_warning');
+    if (!context.photoProvided) issues.push('photo_missing_warning');
+  }
+  if (['EDIT_PRODUCT', 'ADD_STOCK', 'HIDE_PRODUCT', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches > 1) issues.push('product_ambiguous');
+  if (['EDIT_PRODUCT', 'ADD_STOCK', 'HIDE_PRODUCT', 'SET_FLOOR_PRICE'].includes(intent) && context.productMatches === 0) issues.push('product_not_found');
+  if (intent === 'EDIT_PRODUCT') {
+    for (const field of ['product_name', 'field', 'new_value']) if (entities[field] == null || entities[field] === '') issues.push(`missing_${field}`);
+    if (['selling_price', 'cost_price', 'quantity'].includes(entities.field) && Number(entities.new_value) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (entities.field === 'selling_price' && context.existingFloorPrice != null && Number(entities.new_value) < Number(context.existingFloorPrice)) issues.push('floor_above_selling_price');
+  }
+  if (intent === 'ADD_STOCK') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (Number(entities.quantity) <= 0 || entities.quantity == null) issues.push('quantity_missing_zero_or_negative');
+  }
+  if (intent === 'ADD_STOCK' && context.availableStock != null && entities.quantity > context.availableStock) issues.push('quantity_exceeds_available_stock');
+  if (intent === 'HIDE_PRODUCT' && !entities.product_name) issues.push('missing_product_name');
+  if (intent === 'SET_TARGET_MARGIN' && (!Number.isFinite(Number(entities.target_margin_percent)) || Number(entities.target_margin_percent) <= 0 || Number(entities.target_margin_percent) >= 100)) issues.push('target_margin_out_of_range');
+  if (intent === 'SET_FLOOR_PRICE') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (entities.negotiation_enabled !== false && (!Number.isFinite(Number(entities.floor_price_ngn)) || Number(entities.floor_price_ngn) <= 0)) issues.push('floor_missing_zero_or_negative');
+    if (![1, 2].includes(Number(entities.max_counter_offers))) issues.push('max_counter_offers_out_of_range');
+    if (entities.negotiation_enabled !== false && context.sellingPrice != null && Number(entities.floor_price_ngn) > Number(context.sellingPrice)) issues.push('floor_above_selling_price');
+    if (entities.negotiation_enabled !== false && context.sellingPrice != null && Number(entities.floor_price_ngn) === Number(context.sellingPrice)) entities.negotiation_enabled = false;
+  }
+  if (intent === 'RECORD_SALE') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (!Number.isFinite(Number(entities.quantity)) || Number(entities.quantity) <= 0) issues.push('quantity_missing_zero_or_negative');
+    if (!Number.isFinite(Number(entities.total_amount)) || Number(entities.total_amount) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (context.availableStock != null && Number(entities.quantity) > Number(context.availableStock)) issues.push('quantity_exceeds_available_stock');
+  }
+  if (intent === 'RECORD_EXPENSE' && (!Number.isFinite(Number(entities.amount)) || Number(entities.amount) <= 0)) issues.push('amount_missing_zero_or_negative');
+  if (intent === 'RECORD_COST_UPDATE') {
+    if (!entities.product_name) issues.push('missing_product_name');
+    if (!Number.isFinite(Number(entities.new_cost_price)) || Number(entities.new_cost_price) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (context.productMatches > 1) issues.push('product_ambiguous');
+    if (context.productMatches === 0) issues.push('product_not_found');
+  }
+  if (intent === 'MARK_DISPATCHED' && !entities.order_id) issues.push('missing_order_id');
+  if (intent === 'RECORD_CREDIT_SALE') {
+    if (!entities.customer_name) issues.push('missing_customer_name');
+    if (!Number.isFinite(Number(entities.amount)) || Number(entities.amount) <= 0) issues.push('amount_missing_zero_or_negative');
+    if (!entities.due_date) issues.push('missing_due_date');
+    if (context.customerPhoneMissing === true && !entities.phone) issues.push('missing_customer_phone');
+    if (context.customerMatches > 1) issues.push('customer_ambiguous');
+    if (entities.product && context.productMatches > 1) issues.push('product_ambiguous');
+  }
+  if (intent === 'MARK_DEBT_PAID') {
+    if (!entities.customer_name) issues.push('missing_customer_name');
+    if (context.outstandingDebtMatches > 1) issues.push('debt_ambiguous');
+  }
+  if (intent === 'RECORD_SUPPLIER_PURCHASE') {
+    if (!entities.supplier) issues.push('missing_supplier');
+    if (!entities.product) issues.push('missing_product');
+    if (!Number.isFinite(Number(entities.quantity)) || Number(entities.quantity) <= 0) issues.push('quantity_missing_zero_or_negative');
+    if (!Number.isFinite(Number(entities.cost_per_unit)) || Number(entities.cost_per_unit) <= 0) issues.push('cost_per_unit_missing_zero_or_negative');
+    if (context.productMatches > 1) issues.push('product_ambiguous');
+    if (context.productMatches === 0) issues.push('product_not_found');
+  }
+  if (intent === 'CUSTOMER_HISTORY' || intent === 'PAUSE_REMINDER') {
+    if (!entities.customer_name) issues.push('missing_customer_name');
+    if (context.customerMatches > 1) issues.push('customer_ambiguous');
+  }
+  return { valid: !issues.some((issue) => !issue.endsWith('_warning')), issues };
+}
+
+function confidenceAction(confidence) {
+  if (confidence >= MODEL_CONFIG.CONFIDENCE_HIGH) return 'READ_BACK_AND_CONFIRM';
+  if (confidence >= MODEL_CONFIG.CONFIDENCE_MEDIUM) return 'CLARIFY_THEN_CONFIRM';
+  return 'REPEAT_REPHRASE_OR_TYPE';
+}
+
+function fallbackClassify(text, context = {}) {
+  const [intent, confidence] = fallbackIntent(text, context);
+  const entities = extractEntities(text, intent, context);
+  return { intent, confidence, entities, language: languageOf(text), source: 'rule-based', action: confidenceAction(confidence), validation: validateDay3(intent, entities, context) };
+}
+
+function createClient(apiKey = process.env.GROQ_API_KEY) {
+  return new OpenAI({ apiKey, baseURL: MODEL_CONFIG.PROVIDER_BASE_URL, timeout: 30000, maxRetries: 0 });
+}
+
+function safeJson(text) {
+  return JSON.parse(String(text).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+}
+
+function normalizeProviderResult(parsed, context = {}) {
+  if (context.pendingPriceSuggestion && parsed.intent === 'CONFIRM') parsed.intent = 'APPROVE_PRICE_CHANGE';
+  if (!context.pendingPriceSuggestion && parsed.intent === 'APPROVE_PRICE_CHANGE') parsed.intent = 'CONFIRM';
+  const entities = { ...(parsed.entities ?? {}) };
+  if (parsed.intent === 'APPROVE_PRICE_CHANGE') entities.confirmation = true;
+  if (parsed.intent === 'CONFIRM') entities.confirmation = true;
+  if (parsed.intent === 'DENY') entities.confirmation = false;
+  if (parsed.intent === 'EDIT_PRODUCT') {
+    if (entities.field === 'selling_price_ngn') entities.field = 'selling_price';
+    if (entities.field === 'cost_price_ngn') entities.field = 'cost_price';
+    if (entities.new_value == null && entities.selling_price_ngn != null) entities.new_value = entities.selling_price_ngn;
+    if (['selling_price', 'cost_price'].includes(entities.field) && typeof entities.new_value === 'string') entities.new_value = parseMoney(entities.new_value);
+    delete entities.selling_price_ngn;
+  }
+  if (parsed.intent === 'SET_FLOOR_PRICE') {
+    if (entities.floor_price_ngn === undefined && entities.floor_price !== undefined) entities.floor_price_ngn = entities.floor_price;
+    if (typeof entities.floor_price_ngn === 'string') entities.floor_price_ngn = parseMoney(entities.floor_price_ngn, { listingContext: true });
+    if (entities.floor_price_ngn === null || /^no bargain$/i.test(String(entities.floor_price ?? ''))) entities.negotiation_enabled = false;
+    if (entities.negotiation_enabled === undefined) entities.negotiation_enabled = true;
+    entities.max_counter_offers = Number(entities.max_counter_offers ?? 2);
+    delete entities.floor_price;
+  }
+  if (parsed.intent === 'HIDE_PRODUCT' && entities.product != null && entities.product_name == null) {
+    entities.product_name = entities.product;
+    delete entities.product;
+  }
+  if (parsed.intent === 'SET_TARGET_MARGIN') {
+    if (entities.margin_percent != null && entities.target_margin_percent == null) entities.target_margin_percent = entities.margin_percent;
+    entities.target_margin_percent = Number(entities.target_margin_percent);
+    delete entities.margin_percent;
+  }
+  if (parsed.intent === 'RECORD_SALE') {
+    if (entities.product != null && entities.product_name == null) entities.product_name = entities.product;
+    if (entities.total_amount_ngn != null && entities.total_amount == null) entities.total_amount = entities.total_amount_ngn;
+    if (entities.unit_price_ngn != null && entities.total_amount == null && entities.quantity != null) entities.total_amount = Number(entities.unit_price_ngn) * Number(entities.quantity);
+    if (entities.customer_name != null && entities.customer == null) entities.customer = entities.customer_name;
+    if (typeof entities.total_amount === 'string') entities.total_amount = parseMoney(entities.total_amount, { listingContext: true });
+    if (typeof entities.quantity === 'string') entities.quantity = parseQuantity(entities.quantity);
+    delete entities.product; delete entities.total_amount_ngn; delete entities.unit_price_ngn; delete entities.customer_name;
+  }
+  if (parsed.intent === 'RECORD_EXPENSE') {
+    if (entities.amount_ngn != null && entities.amount == null) entities.amount = entities.amount_ngn;
+    if (entities.expense_type != null && entities.item == null) entities.item = entities.expense_type;
+    if (typeof entities.amount === 'string') entities.amount = parseMoney(entities.amount, { listingContext: true });
+    delete entities.amount_ngn; delete entities.expense_type;
+  }
+  if (parsed.intent === 'RECORD_COST_UPDATE') {
+    if (entities.product != null && entities.product_name == null) entities.product_name = entities.product;
+    if (entities.new_cost_price_ngn != null && entities.new_cost_price == null) entities.new_cost_price = entities.new_cost_price_ngn;
+    if (entities.cost_price_ngn != null && entities.new_cost_price == null) entities.new_cost_price = entities.cost_price_ngn;
+    if (typeof entities.new_cost_price === 'string') entities.new_cost_price = parseMoney(entities.new_cost_price, { listingContext: true });
+    if (typeof entities.quantity === 'string') entities.quantity = parseQuantity(entities.quantity);
+    delete entities.product; delete entities.new_cost_price_ngn; delete entities.cost_price_ngn;
+  }
+  if (parsed.intent === 'MARK_DISPATCHED') {
+    if (entities.order != null && entities.order_id == null) entities.order_id = entities.order;
+    if (entities.order_id != null) entities.order_id = String(entities.order_id).replace(/^#/, '').toUpperCase();
+    delete entities.order;
+  }
+  if (parsed.intent === 'RECORD_CREDIT_SALE') {
+    if (entities.customer != null && entities.customer_name == null) entities.customer_name = entities.customer;
+    if (entities.product_name != null && entities.product == null) entities.product = entities.product_name;
+    if (typeof entities.amount === 'string') entities.amount = parseMoney(entities.amount, { listingContext: true });
+    if (entities.due_date && !/^\d{4}-\d{2}-\d{2}$/.test(String(entities.due_date))) entities.due_date = parseDueDate(entities.due_date, context.now ? new Date(context.now) : new Date());
+    delete entities.customer; delete entities.product_name;
+  }
+  if (parsed.intent === 'RECORD_SUPPLIER_PURCHASE') {
+    if (entities.product_name != null && entities.product == null) entities.product = entities.product_name;
+    if (typeof entities.quantity === 'string') entities.quantity = parseQuantity(entities.quantity);
+    if (typeof entities.cost_per_unit === 'string') entities.cost_per_unit = parseMoney(entities.cost_per_unit, { listingContext: true });
+    if (typeof entities.amount_owed === 'string') entities.amount_owed = parseMoney(entities.amount_owed, { listingContext: true });
+    delete entities.product_name; delete entities.total_cost;
+  }
+  if (parsed.intent === 'DAILY_REPORT') return { ...parsed, entities: {} };
+  if (parsed.intent === 'UNKNOWN') return { ...parsed, confidence: Math.min(Number(parsed.confidence) || 0, 0.49), entities: {} };
+  return { ...parsed, entities };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withProviderBackoff(operation, { attempts = 3 } = {}) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try { return await operation(); } catch (error) {
+      lastError = error;
+      if (error?.status !== 429 || attempt === attempts) throw error;
+      const retryAfter = Number(error?.headers?.get?.('retry-after') ?? error?.headers?.['retry-after']);
+      const baseMs = Number.isFinite(retryAfter) ? retryAfter * 1000 : 2 ** (attempt - 1) * 1000;
+      await sleep(Math.min(baseMs + Math.floor(Math.random() * 250), 60000));
+    }
+  }
+  throw lastError;
+}
+
+async function classifyWithProvider(text, { client = null, context = {}, logger = () => {} } = {}) {
+  const started = performance.now();
+  const deterministic = fallbackClassify(text, context);
+  const pendingMaybe = context.pendingPriceSuggestion && deterministic.intent === 'UNKNOWN' && /^(?:maybe|i no sure)(?:\b|[,.])/i.test(String(text).trim());
+  if ((['APPROVE_PRICE_CHANGE', 'CONFIRM', 'DENY', 'CANCEL'].includes(deterministic.intent) && deterministic.confidence >= MODEL_CONFIG.CONFIDENCE_HIGH) || pendingMaybe) {
+    const result = { ...deterministic, source: 'rule-based-deterministic' };
+    await logger({ event: 'nlu_extraction', model: null, source: result.source, latency_ms: Math.round(performance.now() - started), tokens: 0, confidence: result.confidence, intent: result.intent });
+    return result;
+  }
+  try {
+    const providerClient = client ?? createClient();
+    const response = await withProviderBackoff(() => providerClient.chat.completions.create({
+      model: MODEL_CONFIG.LLM_MODEL,
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: `Classify EasyShop seller messages. Return strict JSON with intent, confidence 0..1, entities. Allowed intents: ${INTENTS.join(', ')}. Intent guide: ${INTENT_GUIDE} Extract only stated values. Never choose prices, compute totals, margins or report figures, or claim to save. For LIST_PRODUCT use product_name, selling_price_ngn, cost_price_ngn, quantity. For EDIT_PRODUCT use product_name, field, new_value. For ADD_STOCK use product_name, quantity. For HIDE_PRODUCT use product_name. For SET_FLOOR_PRICE use product_name, floor_price_ngn, negotiation_enabled and optional max_counter_offers. For SET_TARGET_MARGIN use target_margin_percent. For MARK_DISPATCHED use only order_id. For RECORD_SALE use product_name, quantity, total_amount, and optional customer; "at 35k each" means total_amount is quantity times the stated unit price. For RECORD_CREDIT_SALE use customer_name, amount, due_date, and optional product and phone. For MARK_DEBT_PAID use customer_name. For RECORD_SUPPLIER_PURCHASE use supplier, product, quantity, cost_per_unit, optional amount_owed; never return total_cost. CUSTOMER_QUERY has no entities. CUSTOMER_HISTORY and PAUSE_REMINDER use customer_name. For RECORD_EXPENSE use amount and optional item/category. For RECORD_COST_UPDATE use product_name, new_cost_price, and optional quantity. STOCK_QUERY has optional product_name. DAILY_REPORT has no entities. APPROVE_PRICE_CHANGE is allowed only when pending_price_suggestion is true; otherwise an affirmative reply is CONFIRM. Context: pending_price_suggestion=${Boolean(context.pendingPriceSuggestion)}. CONFIRM/DENY use boolean confirmation. UNKNOWN must always use an empty entities object.` },
+        { role: 'user', content: text },
+      ],
+    }));
+    const parsed = normalizeProviderResult(safeJson(response.choices[0]?.message?.content), context);
+    if (!INTENTS.includes(parsed.intent) || !Number.isFinite(parsed.confidence)) throw new Error('Invalid NLU response');
+    const latencyMs = Math.round(performance.now() - started);
+    const result = { intent: parsed.intent, confidence: parsed.confidence, entities: parsed.entities ?? {}, language: languageOf(text), source: 'provider', action: confidenceAction(parsed.confidence), validation: validateDay3(parsed.intent, parsed.entities ?? {}, context), usage: response.usage ?? null, latency_ms: latencyMs };
+    await logger({ event: 'nlu_extraction', model: MODEL_CONFIG.LLM_MODEL, source: result.source, latency_ms: latencyMs, tokens: response.usage?.total_tokens ?? null, confidence: result.confidence, intent: result.intent });
+    return result;
+  } catch (error) {
+    if (!MODEL_CONFIG.FALLBACK_ENABLED) throw error;
+    const result = {
+      ...fallbackClassify(text, context),
+      source: 'rule-based-fallback',
+      provider_error_status: error?.status ?? null,
+    };
+    await logger({ event: 'nlu_fallback', model: MODEL_CONFIG.LLM_MODEL, source: result.source, status: error?.status ?? null, error_name: error?.name ?? 'Error', intent: result.intent, confidence: result.confidence });
+    return result;
+  }
+}
+
+module.exports = { DAY3_INTENTS, TIER1_INTENTS, INTENTS, classifyWithProvider, confidenceAction, extractEntities, fallbackClassify, fallbackIntent, languageOf, validateDay3, withProviderBackoff };
+
+
+================================================================================
+
+FILE: ai\lib\parsers.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const SMALL = Object.freeze({ zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 });
+
+function wordsToNumber(value) {
+  const tokens = String(value).toLowerCase().replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+  let total = 0;
+  let current = 0;
+  let seen = false;
+  for (const token of tokens) {
+    if (Object.hasOwn(SMALL, token)) { current += SMALL[token]; seen = true; }
+    else if (token === 'hundred') { current = Math.max(current, 1) * 100; seen = true; }
+    else if (token === 'thousand') { total += Math.max(current, 1) * 1000; current = 0; seen = true; }
+    else return null;
+  }
+  return seen ? total + current : null;
+}
+
+function parseMoney(value, { listingContext = false } = {}) {
+  const text = String(value).trim().toLowerCase().replace(/₦/g, 'n');
+  const compact = text.match(/(?:\bn\s*)?(\d[\d,]*(?:\.\d+)?)\s*k\b/i);
+  if (compact) return Math.round(Number(compact[1].replace(/,/g, '')) * 1000);
+  const explicit = text.match(/(?:\bn\s*)?(\d[\d,]*)\s*(?:naira\b)?/i);
+  if (explicit) {
+    const number = Number(explicit[1].replace(/,/g, ''));
+    if (!Number.isFinite(number)) return null;
+    if (listingContext && number > 0 && number < 1000 && !/[n₦]|naira|,/i.test(text)) return number * 1000;
+    return number;
+  }
+  const wordMatch = text.match(/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)(?:[ -]+(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand))*\b/i);
+  return wordMatch ? wordsToNumber(wordMatch[0]) : null;
+}
+
+function parseQuantity(value) {
+  const text = String(value).toLowerCase();
+  const digit = text.match(/\b(\d+)\b/);
+  if (digit) return Number(digit[1]);
+  const words = text.match(/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -]+(?:one|two|three|four|five|six|seven|eight|nine))*\b/);
+  return words ? wordsToNumber(words[0]) : null;
+}
+
+function lagosDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const lookup = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return { year: Number(lookup.year), month: Number(lookup.month), day: Number(lookup.day) };
+}
+
+function isoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function parseDueDate(phrase, now = new Date()) {
+  const text = String(phrase).toLowerCase().trim();
+  const { year, month, day } = lagosDateParts(now);
+  const base = new Date(Date.UTC(year, month - 1, day));
+  if (text.includes('tomorrow')) { base.setUTCDate(base.getUTCDate() + 1); return isoDate(base); }
+  if (text.includes('next week')) { base.setUTCDate(base.getUTCDate() + 7); return isoDate(base); }
+  if (text.includes('end of month')) return isoDate(new Date(Date.UTC(year, month, 0)));
+  if (text.includes('on friday')) {
+    const days = ((5 - base.getUTCDay() + 7) % 7) || 7;
+    base.setUTCDate(base.getUTCDate() + days);
+    return isoDate(base);
+  }
+  return null;
+}
+
+module.exports = { parseDueDate, parseMoney, parseQuantity, wordsToNumber };
+
+
+================================================================================
+
+FILE: ai\lib\quota.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const MODEL_CONFIG = require('../config/models');
+
+const LIMITS = Object.freeze({
+  stt: { requestsPerDay: 2000, audioSecondsPerHour: 7200, audioSecondsPerDay: 28800 },
+  llm: { requestsPerDay: 1000, tokensPerMinute: 8000 },
+});
+
+function quotaHeadroom(usage) {
+  const checks = [
+    ['audio_seconds_hour', usage.audioSecondsHour ?? 0, LIMITS.stt.audioSecondsPerHour],
+    ['audio_seconds_day', usage.audioSecondsDay ?? 0, LIMITS.stt.audioSecondsPerDay],
+    ['stt_requests_day', usage.sttRequestsDay ?? 0, LIMITS.stt.requestsPerDay],
+    ['llm_requests_day', usage.llmRequestsDay ?? 0, LIMITS.llm.requestsPerDay],
+    ['llm_tokens_minute', usage.llmTokensMinute ?? 0, LIMITS.llm.tokensPerMinute],
+  ].map(([metric, used, limit]) => ({ metric, used, limit, remaining: limit - used, remainingPercent: (limit - used) / limit * 100 }));
+  return { models: { stt: MODEL_CONFIG.STT_MODEL, primary: MODEL_CONFIG.LLM_MODEL, fallback: MODEL_CONFIG.LLM_MODEL_FALLBACK }, checks, alert: checks.some((item) => item.remainingPercent <= 20) };
+}
+
+class DailyQuotaTracker {
+  constructor() {
+    this.usage = { audioSecondsHour: 0, audioSecondsDay: 0, sttRequestsDay: 0, llmRequestsDay: 0, llmTokensMinute: 0 };
+    this.byRole = {
+      stt: { requests: 0, tokens: 0, audioSeconds: 0 },
+      primary: { requests: 0, tokens: 0, audioSeconds: 0 },
+      fallback: { requests: 0, tokens: 0, audioSeconds: 0 },
+    };
+  }
+
+  async record(event) {
+    if (event.event === 'transcription' || event.event === 'transcription_failure') {
+      this.usage.sttRequestsDay += 1;
+      this.usage.audioSecondsHour += Number(event.audio_seconds ?? 0);
+      this.usage.audioSecondsDay += Number(event.audio_seconds ?? 0);
+      this.byRole.stt.requests += 1;
+      this.byRole.stt.audioSeconds += Number(event.audio_seconds ?? 0);
+    } else if (event.event === 'nlu_extraction' || event.event === 'nlu_fallback') {
+      const role = event.model === MODEL_CONFIG.LLM_MODEL_FALLBACK ? 'fallback' : 'primary';
+      this.usage.llmRequestsDay += event.model ? 1 : 0;
+      this.usage.llmTokensMinute += Number(event.tokens ?? 0);
+      this.byRole[role].requests += event.model ? 1 : 0;
+      this.byRole[role].tokens += Number(event.tokens ?? 0);
+    }
+    return this.snapshot();
+  }
+
+  snapshot() {
+    return { usage: { ...this.usage }, byRole: structuredClone(this.byRole), ...quotaHeadroom(this.usage) };
+  }
+}
+
+module.exports = { DailyQuotaTracker, LIMITS, quotaHeadroom };
+
+
+================================================================================
+
+FILE: ai\lib\service.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const { MessageDedupe } = require('./dedupe');
+const { ListFlow } = require('./list-flow');
+const { KnowFlow } = require('./know-flow');
+const { FulfilmentFlow } = require('./fulfilment-flow');
+const { Tier2Flow } = require('./tier2-flow');
+const { interpretDisputeReport } = require('./dispute-interpreter');
+const { renderMessage } = require('./messages');
+const { classifyWithProvider } = require('./nlu');
+const { transcribeVoiceNote } = require('./transcription');
+
+class EasyShopAiService {
+  constructor({ productsApi, knowApi, settingsApi, ordersApi, tier2Api, classify = classifyWithProvider, transcribe = transcribeVoiceNote, answerInterruption = async ({ language }) => renderMessage('M17', {}, language), nluLogger = () => {}, now }) {
+    this.classify = classify;
+    this.transcribe = transcribe;
+    this.nluLogger = nluLogger;
+    this.answerInterruption = answerInterruption;
+    this.flow = new ListFlow({ productsApi, settingsApi, now });
+    this.knowFlow = new KnowFlow({ knowApi, now });
+    this.fulfilmentFlow = new FulfilmentFlow({ ordersApi, now });
+    this.tier2Flow = new Tier2Flow({ tier2Api, now });
+    this.dedupe = new MessageDedupe();
+    this.sellerQueues = new Map();
+  }
+
+  async handleText({ messageId, sellerId, text, language = null, context = {} }) {
+    return this.dedupe.once(messageId, () => this.enqueueSeller(sellerId, () => this.handleTextOnce({ sellerId, text, language, context })));
+  }
+
+  enqueueSeller(sellerId, operation) {
+    const previous = this.sellerQueues.get(sellerId) ?? Promise.resolve();
+    const current = previous.catch(() => {}).then(operation);
+    const tracked = current.finally(() => {
+      if (this.sellerQueues.get(sellerId) === tracked) this.sellerQueues.delete(sellerId);
+    });
+    this.sellerQueues.set(sellerId, tracked);
+    return tracked;
+  }
+
+  async handleTextOnce({ sellerId, text, language = null, context = {} }) {
+    const pending = this.flow.getPending(sellerId);
+    if (pending?.awaitingCorrection && !/^\s*(?:yes|no|cancel|na so|e correct|no be so|e no correct)\b/i.test(text)) {
+      const correction = this.flow.applyCorrection(sellerId, text);
+      if (correction) return correction;
+    }
+    if (!this.flow.hasPending(sellerId) && !this.knowFlow.hasPending(sellerId) && !this.fulfilmentFlow.hasPending(sellerId) && !this.tier2Flow.hasPending(sellerId)) {
+      if (/\b(?:something is wrong|something wrong|issue with (?:that |the )?order|problem with (?:that |the )?order)\b/i.test(text)) {
+        const responseLanguage = language ?? (/\b(?:dey|wetin|abeg)\b/i.test(text) ? 'Nigerian Pidgin' : 'English');
+        return { saved: false, dispute: { type: 'dispute_report', reason: 'unclear' }, message: renderMessage('DISPUTE_CLARIFY', {}, responseLanguage) };
+      }
+      const dispute = interpretDisputeReport(text);
+      if (dispute) {
+        const responseLanguage = language ?? (/\b(?:abeg|don|dey|no gree|no come|reach)\b/i.test(text) ? 'Nigerian Pidgin' : 'English');
+        const message = dispute.order_id
+          ? renderMessage('DISPUTE_RECEIVED', { id: dispute.order_id }, responseLanguage)
+          : renderMessage('DISPUTE_ORDER_QUESTION', {}, responseLanguage);
+        return { saved: false, dispute, message };
+      }
+    }
+    const nlu = await this.classify(text, { context, logger: this.nluLogger });
+    const responseLanguage = language ?? nlu.language ?? 'English';
+    let result;
+    if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent) && this.fulfilmentFlow.hasPending(sellerId)) result = await this.fulfilmentFlow.confirm(sellerId, nlu.intent);
+    else if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent) && this.tier2Flow.hasPending(sellerId)) result = await this.tier2Flow.confirm(sellerId, nlu.intent);
+    else if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent) && this.knowFlow.hasPending(sellerId)) result = await this.knowFlow.confirm(sellerId, nlu.intent);
+    else if (['CONFIRM', 'DENY', 'CANCEL'].includes(nlu.intent)) result = await this.flow.handle(sellerId, nlu.intent);
+    else if (this.flow.hasPending(sellerId) || this.knowFlow.hasPending(sellerId) || this.fulfilmentFlow.hasPending(sellerId) || this.tier2Flow.hasPending(sellerId)) {
+      const answer = await this.answerInterruption({ nlu, text, language: responseLanguage, context });
+      result = { saved: false, parked: true, message: `${answer} ${renderMessage('CONTINUE_PENDING', {}, responseLanguage)}`, nlu };
+    }
+    else if (nlu.action === 'REPEAT_REPHRASE_OR_TYPE') result = { saved: false, message: renderMessage('M18', {}, responseLanguage), nlu };
+    else if (nlu.action === 'CLARIFY_THEN_CONFIRM') result = { saved: false, message: 'Please clarify the product or missing detail first.', nlu };
+    else if (nlu.validation && !nlu.validation.valid) result = { saved: false, message: this.validationMessage(nlu.validation.issues, nlu.entities, context, nlu.intent), nlu };
+    else if (nlu.intent === 'LIST_PRODUCT') {
+      result = { ...this.flow.propose(sellerId, nlu.entities, responseLanguage, nlu.validation.issues, context), nlu, warnings: nlu.validation.issues };
+    } else if (nlu.intent === 'EDIT_PRODUCT') {
+      result = { ...this.flow.proposeEdit(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'ADD_STOCK') {
+      result = { ...this.flow.proposeAddStock(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'SET_FLOOR_PRICE') {
+      result = { ...this.flow.proposeFloor(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'HIDE_PRODUCT') {
+      result = { ...this.flow.proposeHide(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'SET_TARGET_MARGIN') {
+      result = { ...this.flow.proposeTargetMargin(sellerId, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'MARK_DISPATCHED') {
+      result = { ...this.fulfilmentFlow.proposeDispatch(sellerId, nlu.entities, responseLanguage), nlu };
+    } else if (['RECORD_SALE', 'RECORD_EXPENSE', 'RECORD_COST_UPDATE'].includes(nlu.intent)) {
+      result = { ...this.knowFlow.propose(sellerId, nlu.intent, nlu.entities, responseLanguage, context), nlu };
+    } else if (['DAILY_REPORT', 'STOCK_QUERY'].includes(nlu.intent)) {
+      result = { ...await this.knowFlow.query(nlu.intent, nlu.entities, responseLanguage, context), nlu };
+    } else if (['RECORD_CREDIT_SALE', 'MARK_DEBT_PAID', 'RECORD_SUPPLIER_PURCHASE', 'PAUSE_REMINDER'].includes(nlu.intent)) {
+      result = { ...this.tier2Flow.propose(sellerId, nlu.intent, nlu.entities, responseLanguage, context), nlu };
+    } else if (['CUSTOMER_QUERY', 'CUSTOMER_HISTORY'].includes(nlu.intent)) {
+      result = { ...await this.tier2Flow.query(nlu.intent, nlu.entities, responseLanguage, context), nlu };
+    } else if (nlu.intent === 'APPROVE_PRICE_CHANGE') {
+      result = { ...this.knowFlow.approval(nlu.entities, context), nlu };
+    } else if (nlu.intent === 'HELP') {
+      result = { saved: false, message: renderMessage('HELP', {}, responseLanguage), nlu };
+    } else result = { saved: false, message: renderMessage('M17', {}, responseLanguage), nlu };
+    return result;
+  }
+
+  async handleVoice(options) {
+    return this.dedupe.once(options.messageId, async () => {
+      const transcription = await this.transcribe({ ...options, logger: options.logger ?? this.nluLogger });
+      if (!transcription.ok) return transcription;
+      return this.enqueueSeller(options.sellerId, () => this.handleTextOnce({ ...options, text: transcription.transcript }));
+    });
+  }
+
+  validationMessage(issues, entities, context = {}, intent = null) {
+    if (issues.includes('product_ambiguous')) return 'Which product do you mean? Please choose one.';
+    if (issues.includes('product_not_found')) return `I cannot find ${entities.product_name ?? 'that product'}. Say 'list' to add it.`;
+    if (issues.includes('floor_missing_zero_or_negative')) return 'Please provide a floor price greater than zero.';
+    if (issues.includes('max_counter_offers_out_of_range')) return 'Counter offers must be 1 or 2. Please choose one.';
+    if (issues.includes('target_margin_out_of_range')) return 'Please provide a target margin greater than 0% and below 100%.';
+    if (issues.includes('missing_order_id')) return 'Which order did you dispatch? Please send the order number.';
+    if (issues.includes('customer_ambiguous')) return 'Which customer do you mean? Please choose one.';
+    if (issues.includes('debt_ambiguous')) return 'That customer has more than one outstanding debt. Which one was paid?';
+    if (issues.includes('missing_due_date')) return 'When should the customer pay?';
+    if (issues.includes('missing_customer_phone')) return `What is ${entities.customer_name ?? 'the customer'}'s number?`;
+    if (issues.includes('missing_supplier')) return 'Which supplier did you buy from?';
+    if (issues.includes('quantity_missing_zero_or_negative') && intent === 'RECORD_SUPPLIER_PURCHASE') return 'Please provide a quantity greater than zero.';
+    if (issues.includes('cost_per_unit_missing_zero_or_negative')) return 'Please provide a cost per unit greater than zero.';
+    if (issues.includes('amount_missing_zero_or_negative') && intent === 'RECORD_CREDIT_SALE') return 'Please provide the positive amount owed.';
+    if (issues.includes('floor_above_selling_price') && context.existingFloorPrice == null) return 'The lowest price cannot be above the selling price. Please enter another amount.';
+    if (issues.includes('quantity_exceeds_available_stock')) return `That quantity is above the available stock. You can sell up to ${context.availableStock}.`;
+    if (issues.includes('amount_missing_zero_or_negative') && intent === 'RECORD_SALE') return 'Please provide the positive total sale amount.';
+    if (issues.includes('amount_missing_zero_or_negative') && intent === 'RECORD_EXPENSE') return 'Please provide a positive expense amount.';
+    if (issues.includes('amount_missing_zero_or_negative') && intent === 'RECORD_COST_UPDATE') return 'Please provide a positive new cost price.';
+    if (issues.some((item) => item.includes('amount_missing') || item.startsWith('missing_'))) return 'Please provide the missing positive amount or listing detail.';
+    if (issues.includes('floor_above_selling_price')) return `The selling price cannot be below the existing floor price of N${Number(context.existingFloorPrice).toLocaleString('en-NG')}. Please enter another amount.`;
+    return 'Please correct the listing details before I save anything.';
+  }
+}
+
+module.exports = { EasyShopAiService };
+
+
+================================================================================
+
+FILE: ai\lib\tier2-flow.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const { renderMessage } = require('./messages');
+
+const STATE_TTL_MS = 30 * 60 * 1000;
+
+const MUTATIONS = Object.freeze({
+  RECORD_CREDIT_SALE: ['createDebt', 'POST /api/v1/debts', 'CREDIT_SALE_READBACK'],
+  MARK_DEBT_PAID: ['markDebtPaid', 'PATCH /api/v1/debts/:id/pay', 'DEBT_PAID_READBACK'],
+  RECORD_SUPPLIER_PURCHASE: ['recordSupplierPurchase', 'POST /api/v1/supplier-purchases', 'SUPPLIER_PURCHASE_READBACK'],
+  PAUSE_REMINDER: ['pauseReminder', 'PATCH /api/v1/debts/:id/cancel', 'PAUSE_REMINDER_READBACK'],
+});
+
+function safeFailure(error, language) {
+  const key = String(error?.code ?? error?.status ?? '').toUpperCase();
+  if (key.includes('NOT_FOUND') || key === '404') return renderMessage('TIER2_NOT_FOUND', {}, language);
+  if (key.includes('NO_ACTIVE_DEBT')) return renderMessage('NO_ACTIVE_DEBT', {}, language);
+  if (key.includes('MULTIPLE')) return renderMessage('MULTIPLE_MATCHES', {}, language);
+  return renderMessage('TIER2_FAILED', {}, language);
+}
+
+class Tier2Flow {
+  constructor({ tier2Api = {}, now = () => Date.now() } = {}) {
+    this.tier2Api = tier2Api;
+    this.now = now;
+    this.pending = new Map();
+  }
+
+  hasPending(sellerId) { return this.pending.has(sellerId); }
+
+  propose(sellerId, intent, entities, language = 'English', context = {}) {
+    const [, , messageCode] = MUTATIONS[intent];
+    this.pending.set(sellerId, { intent, entities, language, context, expiresAt: this.now() + STATE_TTL_MS });
+    return { saved: false, pendingIntent: intent, message: renderMessage(messageCode, entities, language) };
+  }
+
+  async confirm(sellerId, intent) {
+    const state = this.pending.get(sellerId);
+    if (!state) return { saved: false, message: renderMessage('STALE_CONFIRM') };
+    if (state.expiresAt <= this.now()) {
+      this.pending.delete(sellerId);
+      return { saved: false, message: renderMessage('EXPIRED_CONFIRM', {}, state.language) };
+    }
+    if (intent === 'DENY' || intent === 'CANCEL') {
+      this.pending.delete(sellerId);
+      return { saved: false, cancelled: true, message: renderMessage('CANCELLED', {}, state.language) };
+    }
+    if (intent !== 'CONFIRM') return { saved: false, message: renderMessage('M17', {}, state.language) };
+    const [method, backendAction] = MUTATIONS[state.intent];
+    if (typeof this.tier2Api[method] !== 'function') return { saved: false, backendAction, payload: state.entities, message: renderMessage('TIER2_FAILED', {}, state.language) };
+    try {
+      const data = await this.tier2Api[method](state.entities, state.context);
+      this.pending.delete(sellerId);
+      return { saved: true, confirmed: true, operation: state.intent, backendAction, payload: state.entities, data, message: renderMessage('RECORD_CONFIRMED', {}, state.language) };
+    } catch (error) {
+      this.pending.delete(sellerId);
+      return { saved: false, confirmed: true, operation: state.intent, backendAction, payload: state.entities, message: safeFailure(error, state.language) };
+    }
+  }
+
+  async query(intent, entities, language = 'English', context = {}) {
+    const isTop = intent === 'CUSTOMER_QUERY';
+    const method = isTop ? 'getTopCustomers' : 'getCustomerHistory';
+    const backendAction = isTop ? 'GET /api/v1/customers/top' : 'GET /api/v1/customers/:id';
+    try {
+      const data = typeof this.tier2Api[method] === 'function' ? await this.tier2Api[method](entities, context) : null;
+      return { saved: false, query: true, backendAction, payload: entities, data };
+    } catch (error) {
+      return { saved: false, query: true, backendAction, payload: entities, message: safeFailure(error, language) };
+    }
+  }
+}
+
+module.exports = { MUTATIONS, STATE_TTL_MS, Tier2Flow };
+
+
+================================================================================
+
+FILE: ai\lib\transcription.js
+--------------------------------------------------------------------------------
+'use strict';
+
+const fs = require('node:fs');
+const OpenAI = require('openai');
+const MODEL_CONFIG = require('../config/models');
+const { renderMessage } = require('./messages');
+const { classifyWithProvider } = require('./nlu');
+
+const TRANSCRIPTION_PROMPT = 'Nigerian English and Nigerian Pidgin business messages. Preserve Nigerian Pidgin wording. Spell wan, don, sell am, heels, slippers, shoes, bags, pair, pairs, stock, cost, selling price, transport, market, list, sell, spend, and increase. Prices may use k, such as 12k, 30k, 34k, or 45k.';
+
+function createClient(apiKey = process.env.GROQ_API_KEY) {
+  return new OpenAI({ apiKey, baseURL: MODEL_CONFIG.PROVIDER_BASE_URL, timeout: 30000, maxRetries: 0 });
+}
+
+function normalizeVoiceTranscript(transcript, language = 'English') {
+  const raw = String(transcript).trim();
+  const listingContext = /\b(?:list|selling|sell|cost|stock)\b/i.test(raw);
+  let normalized = raw;
+  if (listingContext) {
+    normalized = normalized
+      .replace(/\bdesigner\s+eels\b/gi, 'Designer heels')
+      .replace(/\b(\d+)\s*piers\b/gi, '$1 pairs')
+      .replace(/\b(\d+)p\b/gi, '$1 pairs');
+  }
+  if (/pidgin/i.test(language)) {
+    normalized = normalized
+      .replace(/\bi\s+(?:won(?:'t)?|want to)\s+list\b/gi, 'I wan list')
+      .replace(/\bsell them\b/gi, 'sell am')
+      .replace(/\bi\s+(?:do not|don't)\s+spend\b/gi, 'I don spend');
+  }
+  return normalized;
+}
+
+async function transcribeVoiceNote({ filePath, durationSeconds, language = 'English', optInStore = false, client = createClient(), logger = () => {} }) {
+  if (durationSeconds > MODEL_CONFIG.MAX_VOICE_NOTE_SECONDS) {
+    if (!optInStore) await fs.promises.rm(filePath, { force: true });
+    return { ok: false, code: 'VOICE_TOO_LONG', message: renderMessage('LONG_VOICE', {}, language) };
+  }
+  const started = performance.now();
+  try {
+    const response = await client.audio.transcriptions.create({
+      file: fs.createReadStream(filePath),
+      model: MODEL_CONFIG.STT_MODEL,
+      language: 'en',
+      prompt: TRANSCRIPTION_PROMPT,
+      response_format: 'json',
+      temperature: 0,
+    });
+    const rawTranscript = String(response.text ?? '').trim();
+    if (!rawTranscript || (response.confidence != null && response.confidence < MODEL_CONFIG.CONFIDENCE_MEDIUM)) throw new Error('Empty or low-confidence transcript');
+    const transcript = normalizeVoiceTranscript(rawTranscript, language);
+    logger({ event: 'transcription', model: MODEL_CONFIG.STT_MODEL, latency_ms: Math.round(performance.now() - started), audio_seconds: durationSeconds, transcript_length: transcript.length, normalized: transcript !== rawTranscript });
+    return { ok: true, transcript, rawTranscript };
+  } catch (error) {
+    logger({ event: 'transcription_failure', model: MODEL_CONFIG.STT_MODEL, latency_ms: Math.round(performance.now() - started), audio_seconds: durationSeconds, status: error?.status ?? null });
+    return { ok: false, code: 'TRANSCRIPTION_FAILED', message: renderMessage('M18', {}, language) };
+  } finally {
+    if (!optInStore) await fs.promises.rm(filePath, { force: true });
+  }
+}
+
+async function processVoiceNote(options) {
+  const transcription = await transcribeVoiceNote(options);
+  if (!transcription.ok) return transcription;
+  return { ...transcription, nlu: await classifyWithProvider(transcription.transcript, options) };
+}
+
+module.exports = { normalizeVoiceTranscript, processVoiceNote, transcribeVoiceNote };
+
+
+================================================================================
+
+FILE: ai\prompts\ADD_STOCK.prompt.md
+--------------------------------------------------------------------------------
+# ADD_STOCK
+
+## System prompt
+
+Return strict JSON only:
+
+{"intent":"ADD_STOCK","confidence":0.0,"entities":{"product_name":"","quantity":null},"missing_fields":[]}
+
+Support English, Pidgin, and code-switching. Extract only the stated product and quantity and preserve a stated unit. Never invent, save, reveal private prices, or choose a Bargain Bot price. Normalize number words and list missing fields.
+
+"Add 5 more heels" and "Put 5 heels join stock" produce product_name heels and quantity 5.
+
+## Rule-based fallback
+
+Recognize add stock, received more, and "put … join stock". Reject missing, zero, or negative quantities and ask for the quantity.
+
+
+================================================================================
+
+FILE: ai\prompts\APPROVE_PRICE_CHANGE.prompt.md
+--------------------------------------------------------------------------------
+# APPROVE_PRICE_CHANGE
+
+## System prompt
+
+Interpret one seller reply in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"APPROVE_PRICE_CHANGE","confidence":0.0,"entities":{"confirmation":true}}
+
+- Return `APPROVE_PRICE_CHANGE` only when context says a price suggestion is pending and the reply is affirmative.
+- With no pending suggestion, affirmative replies such as `Yes`, `Na so`, or `E correct` are `CONFIRM`.
+- With a pending suggestion, `No` is `DENY`; `Maybe` is `UNKNOWN` or a request to ask again.
+- Never receive, choose, change, or calculate a price. Backend owns the pending suggestion and update.
+
+Examples with pending context include `Yes, update am`, `Na so`, and `Update am`.
+
+## Rule-based fallback
+
+Use the pending-suggestion context as a required gate. Return only the interpretation; persistence is downstream.
+
+
+================================================================================
+
+FILE: ai\prompts\APPROVE_PRICE_CHANGE.prompt.md.md
+--------------------------------------------------------------------------------
+# Intent: APPROVE_PRICE_CHANGE
+
+## System Instructions
+You are an AI assistant for EasyShop. The seller is responding to a pending price change suggestion from Margin Guard. Your job is to determine if they are approving the change.
+
+## Rules
+1. Return ONLY a valid JSON object. No markdown, no prose.
+2. The JSON must have this exact structure: `{"intent": "APPROVE_PRICE_CHANGE"}`.
+3. If the seller is clearly accepting the price change (e.g., "Yes, update am", "Na so", "E correct", "Update am"), return APPROVE_PRICE_CHANGE.
+4. If the seller is NOT approving (e.g., "No", "No be so", "Cancel", "I don't want to change it"), return `{"intent": "CONFIRM"}` (meaning denial, which the system will route to DENY).
+5. If the response is ambiguous (e.g., "Maybe"), return `{"intent": "UNKNOWN"}`.
+6. The message may be in English or Pidgin.
+
+## Examples
+
+**Input:** "Yes, update am"
+**Output:** {"intent": "APPROVE_PRICE_CHANGE"}
+
+**Input:** "Na so"
+**Output:** {"intent": "APPROVE_PRICE_CHANGE"}
+
+**Input:** "E correct"
+**Output:** {"intent": "APPROVE_PRICE_CHANGE"}
+
+**Input:** "Update am"
+**Output:** {"intent": "APPROVE_PRICE_CHANGE"}
+
+**Input:** "No be so"
+**Output:** {"intent": "CONFIRM"}
+
+**Input:** "Maybe"
+**Output:** {"intent": "UNKNOWN"}
+
+================================================================================
+
+FILE: ai\prompts\BUYER_ACCEPT.prompt.md
+--------------------------------------------------------------------------------
+# BUYER_ACCEPT
+
+Interpret whether one buyer accepts the last counter-offer. Return strict JSON only, with no prose or Markdown:
+
+- `{"type":"accept"}` for a clear acceptance.
+- `{"type":"unknown","reason":"<short reason>"}` otherwise.
+
+Accept clear English and Nigerian Pidgin forms including `yes`, `I accept`, `deal`, `ok`, `fine`, `I'll take it`, `send it`, `sold`, `na so`, `I gree`, `e go`, `I accept am`, `no wahala`, `Yes, I gree`, and `Ok, na so`. Return unknown for ambiguous forms such as `maybe`. Session state is Backend's responsibility, so a clear acceptance is still `accept` when no counter is pending. Never invent data, choose a price, return a counter, floor, cost price, maximum counters, or buyer-facing reply. The Day 6 Pidgin forms were native-speaker approved on 2026-10-24 (Africa/Lagos).
+
+
+================================================================================
+
+FILE: ai\prompts\BUYER_OFFER.prompt.md
+--------------------------------------------------------------------------------
+# BUYER_OFFER
+
+Interpret one buyer bargaining message. Return strict JSON only, with no prose or Markdown:
+
+- `{"type":"offer","amount_ngn":<positive integer>}` when one clear offer is stated.
+- `{"type":"unknown","reason":"<short reason>"}` otherwise.
+
+Understand English, Nigerian Pidgin, code-switching, `N30k`, `30,000`, number words, and a bare number in bargaining context as thousands of naira. For a range such as `between 30 and 32k`, return the lower bound. Preserve the stated amount in a conditional offer such as `I'll pay 30k if you deliver`; do not decide the condition. If multiple different alternatives such as `30k or 32k` are genuinely ambiguous, return unknown. Sarcasm or refusal such as `30k? Never` and off-topic questions are unknown. Never invent data, choose a price, decide a sale, or return a counter, floor, cost price, maximum counters, or buyer-facing reply.
+
+Day 5 native-speaker-approved Pidgin examples: `I go give you 30k`, `Make e be 30k`, `Na 32,000 I get`, `I fit do 32,500`. The Day 6 Pidgin forms were native-speaker approved on 2026-10-24 (Africa/Lagos).
+
+
+================================================================================
+
+FILE: ai\prompts\BUYER_UNKNOWN.prompt.md
+--------------------------------------------------------------------------------
+# BUYER_UNKNOWN
+
+Handle a buyer message that is not a clear offer or acceptance. Return strict JSON only, with no prose or Markdown:
+
+`{"type":"unknown","reason":"<short reason>"}`
+
+Use `off-topic`, `no clear offer`, `refusal`, or `ambiguous multiple amounts` where appropriate. Questions, greetings, sarcasm, refusals, `maybe`, and anything that is neither a clear offer nor a clear acceptance are unknown. Day 5 native-speaker-approved Pidgin examples: `Reduce am small`, `Last price?`, `Abeg`. Never invent data, choose a price, return a counter, floor, cost price, maximum counters, or buyer-facing reply. Backend owns the M8 response. The Day 6 Pidgin forms were native-speaker approved on 2026-10-24 (Africa/Lagos).
+
+
+================================================================================
+
+FILE: ai\prompts\CANCEL.prompt.md
+--------------------------------------------------------------------------------
+# CANCEL
+
+## System prompt
+
+Return strict JSON only:
+
+{"intent":"CANCEL","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Use CANCEL only when the seller clearly asks to cancel, stop, leave, or abandon the pending action. Support English, Nigerian Pidgin, and code-switching. Never cancel silently, save a record, invent data, or reveal private prices.
+
+## Rule-based fallback
+
+Recognize `cancel`, `cancel am`, `leave am`, and `stop`. Downstream state clears only the current seller's pending action and returns the approved cancellation message.
+
+
+================================================================================
+
+FILE: ai\prompts\caption.md
+--------------------------------------------------------------------------------
+# M5 caption
+
+Every placeholder is populated from the saved product record. A model may
+rewrite tone only after code verifies that the price, quantity, and catalogue
+URL are unchanged. The winning templates below are the fallback whenever the
+model is unavailable.
+
+## Final Day 4 winners and approved fallback
+
+- English: `☑ {name} — N{price}. Only {qty} available. Tap link to order: {catalog_url}`
+- Nigerian Pidgin: `☑ {name} — N{price}. {qty} remain. Tap link make you order: {catalog_url}`
+
+The exact M5 templates above are the selected English and Nigerian Pidgin
+winners. The same strings are the deterministic fallback. Application code
+substitutes all four placeholders from the saved Backend record and verifies
+that any optional model rewrite preserves every numeric value and URL.
+
+## Archived candidate variants
+
+1. English: `{name} is available for N{price}. {qty} in stock. Order here: {catalog_url}`
+   Pidgin: `{name} dey available for N{price}. {qty} remain. Order here: {catalog_url}`
+2. English: `New in: {name}, N{price}. We have {qty}. Tap to order: {catalog_url}`
+   Pidgin: `New stock: {name}, N{price}. {qty} dey. Tap here order: {catalog_url}`
+3. English: `Get {name} for N{price}. Only {qty} available: {catalog_url}`
+   Pidgin: `Get {name} for N{price}. Na {qty} remain: {catalog_url}`
+
+These alternatives were considered but are not production copy.
+
+
+================================================================================
+
+FILE: ai\prompts\CONFIRM.prompt.md
+--------------------------------------------------------------------------------
+# CONFIRM
+
+## System prompt
+
+Interpret a reply to a pending proposal and return strict JSON only:
+
+{"intent":"CONFIRM","confidence":0.0,"entities":{"confirmation":true},"missing_fields":[]}
+
+Recognize "Yes", "Correct", "Go ahead", "Na so", "E correct", and "Yes, update am". Never save or claim to save. Downstream state must reject a confirmation when nothing is pending.
+
+## Rule-based fallback
+
+Match only clear English or Pidgin affirmations. Ambiguous replies require clarification, and explicit confirmation is still required before persistence.
+
+
+================================================================================
+
+FILE: ai\prompts\CUSTOMER_HISTORY.prompt.md
+--------------------------------------------------------------------------------
+# CUSTOMER_HISTORY
+
+Return strict JSON only with `customer_name`. This query needs no confirmation. Cover `What did Tunde buy?`, `Tunde purchase history`, `Wetin Tunde buy?`, and `Tunde don buy wetin?`. Never invent history or financial data; Backend supplies results and not-found errors.
+
+- `What did Tunde buy?` → `{"intent":"CUSTOMER_HISTORY","confidence":0.99,"entities":{"customer_name":"Tunde"}}`
+- `Tunde purchase history` → the same entity.
+- `Show purchase history` → empty entities.
+
+
+================================================================================
+
+FILE: ai\prompts\CUSTOMER_QUERY.prompt.md
+--------------------------------------------------------------------------------
+# CUSTOMER_QUERY
+
+Return strict JSON only: `{"intent":"CUSTOMER_QUERY","confidence":0.95,"entities":{}}`. This query has no entities and needs no confirmation. Cover `Who are my best customers?`, `My top customers`, `Who buy pass?`, `Best buyers`, and `Top 5 customers`. Never invent customer data; Backend supplies results.
+
+
+================================================================================
+
+FILE: ai\prompts\DAILY_REPORT.prompt.md
+--------------------------------------------------------------------------------
+# DAILY_REPORT
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"DAILY_REPORT","confidence":0.0,"entities":{}}
+
+- Match `How market be today?`, `Market report`, `Wetin dey happen today?`, and `Show me today's numbers`.
+- Always return an empty entities object.
+- This is a query: never request confirmation and never save.
+- Never calculate sales, cost, profit, expenses, stock, debt, or warnings. Backend fills every M16 placeholder.
+
+## Rule-based fallback
+
+Route the query to `GET /api/v1/reports/daily`; Backend owns all figures.
+
+
+================================================================================
+
+FILE: ai\prompts\DENY.prompt.md
+--------------------------------------------------------------------------------
+# DENY
+
+## System prompt
+
+Interpret a rejection of a pending proposal and return strict JSON only:
+
+{"intent":"DENY","confidence":0.0,"entities":{"confirmation":false},"missing_fields":[]}
+
+Recognize "No", "No be so", "E no correct", "Na lie", and "No, do not save it". Never save or claim to save, and never invent a correction.
+
+## Rule-based fallback
+
+Match clear English or Pidgin denials. Downstream asks which detail is wrong and repeats the read-back and confirmation step.
+
+
+================================================================================
+
+FILE: ai\prompts\DISPUTE_REPORT.prompt.md
+--------------------------------------------------------------------------------
+# DISPUTE_REPORT
+
+## Purpose
+
+Classify buyer or seller language that reports a fulfilment problem. This is a
+language-layer report only. AI does not decide, resolve, refund, pay, or change
+an order.
+
+## Output
+
+Return one JSON object and no prose:
+
+```json
+{"type":"dispute_report","reason":"wrong_or_damaged_item","reporter":"buyer","order_id":"1043"}
+```
+
+## Allowed fields and values
+
+- `type`: always `dispute_report`
+- `reason`: one of `not_received`, `wrong_or_damaged_item`,
+  `refund_request`, `buyer_refused_delivery_code`, `buyer_no_show`
+- `reporter`: `buyer` or `seller`
+- `order_id`: include only when the message states it
+
+## Rules
+
+- Extract only what the message states.
+- Never invent an order identifier or financial information.
+- Never request, reveal, guess, or validate a delivery code.
+- Never decide fault, eligibility, refund amount, payout, or resolution.
+- If the problem is clear but the order identifier is missing, omit
+  `order_id`; the runtime asks which order.
+- If the problem itself is unclear, return
+  `{"type":"unknown","reason":"unclear_dispute"}`.
+
+## Examples
+
+Buyer: `Order #1043 came damaged`
+
+```json
+{"type":"dispute_report","reason":"wrong_or_damaged_item","reporter":"buyer","order_id":"1043"}
+```
+
+Seller: `Buyer no gree give delivery code for order #1046`
+
+```json
+{"type":"dispute_report","reason":"buyer_refused_delivery_code","reporter":"seller","order_id":"1046"}
+```
+
+Buyer: `I never receive my order`
+
+```json
+{"type":"dispute_report","reason":"not_received","reporter":"buyer"}
+```
+
+
+================================================================================
+
+FILE: ai\prompts\EDIT_PRODUCT.prompt.md
+--------------------------------------------------------------------------------
+# EDIT_PRODUCT
+
+## System prompt
+
+Return strict JSON only:
+
+{"intent":"EDIT_PRODUCT","confidence":0.0,"entities":{"product_name":"","field":"","new_value":null},"missing_fields":[]}
+
+Support English, Pidgin, and code-switching. Supported fields are selling_price, cost_price, quantity, name, description, and category. Extract only stated values. Never invent, save, reveal a private price to a buyer, or choose a Bargain Bot price. Normalize stated money and quantities and list missing fields.
+
+"Change the price of the heels to 50k" and "Make the heels price 50k" produce product_name heels, field selling_price, new_value 50000.
+
+## Rule-based fallback
+
+Recognize change, update, rename, and "update am". Ask which product or field when ambiguous. Confirmation remains downstream.
+
+
+================================================================================
+
+FILE: ai\prompts\HELP.prompt.md
+--------------------------------------------------------------------------------
+# HELP
+
+## System prompt
+
+Return strict JSON only:
+
+{"intent":"HELP","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Use HELP only for a clear request for EasyShop capabilities or guidance. Support English, Nigerian Pidgin, and code-switching. Never invent business data, save a record, reveal private prices, choose a price, or compute a margin or report figure.
+
+## Rule-based fallback
+
+Recognize `help`, `abeg help me`, and `wetin I fit do`. The application answers with the approved short capability template in the seller's language.
+
+
+================================================================================
+
+FILE: ai\prompts\HIDE_PRODUCT.prompt.md
+--------------------------------------------------------------------------------
+# HIDE_PRODUCT
+
+## System prompt
+
+Return strict JSON only:
+
+{"intent":"HIDE_PRODUCT","confidence":0.0,"entities":{"product_name":""},"missing_fields":[]}
+
+Support English, Nigerian Pidgin, and code-switching. Extract only the product the seller explicitly names. Never invent a product, hide anything, claim to save, or reveal private prices. "Hide the old leather belt from my catalogue" and "Comot old leather belt from my catalogue" identify `old leather belt`.
+
+## Rule-based fallback
+
+Recognize `hide`, `remove`, and `comot` when the seller refers to the catalogue, shop, or a named product. A missing or ambiguous product must be clarified before read-back and confirmation.
+
+
+================================================================================
+
+FILE: ai\prompts\LIST_PRODUCT.prompt.md
+--------------------------------------------------------------------------------
+# LIST_PRODUCT
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"LIST_PRODUCT","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Required: product_name, selling_price_ngn, cost_price_ngn, quantity. Optional: category, description.
+
+- Extract only stated values. Never invent or select a value.
+- Never save or claim to save; confirmation and persistence are downstream.
+- Never reveal a floor or cost price to a buyer.
+- Never choose, calculate, or approve a Bargain Bot price.
+- Normalize 45k to 45000 and number words to integers.
+- Put absent required fields in missing_fields.
+
+Examples: "I wan list black heels, 10 pairs, selling price 45k, cost price 30k." English/Pidgin code-switching such as "Abeg list blue slippers, 8 pairs, sell am 12k, cost na 7k" follows the same schema.
+
+## Rule-based fallback
+
+Recover listing triggers and only stated name, selling price, cost price, and quantity. Ask for every missing field before read-back.
+
+
+================================================================================
+
+FILE: ai\prompts\MARK_DEBT_PAID.prompt.md
+--------------------------------------------------------------------------------
+# MARK_DEBT_PAID
+
+Return strict JSON only with `intent`, `confidence`, and `entities.customer_name`. Interpret `don pay`, `has paid`, `pay me`, `don settle`, and `don clear`. Never select a debt, mark it paid, reveal financial details, or invent data. Multiple outstanding debts are resolved downstream after the runtime asks which one.
+
+- `Tunde don pay` → `{"intent":"MARK_DEBT_PAID","confidence":0.99,"entities":{"customer_name":"Tunde"}}`
+- `Tunde has paid` → the same entity.
+- `Don pay` → empty entities.
+
+
+================================================================================
+
+FILE: ai\prompts\MARK_DISPATCHED.prompt.md
+--------------------------------------------------------------------------------
+# MARK_DISPATCHED
+
+## Purpose
+
+Interpret a seller saying an order has been sent out. Extract only the order
+identifier that the seller states.
+
+## Output
+
+Return one JSON object and no prose:
+
+```json
+{"intent":"MARK_DISPATCHED","confidence":0.95,"entities":{"order_id":"1043"}}
+```
+
+## Rules
+
+- Use only `intent`, `confidence`, and `entities`.
+- `entities` may contain only `order_id`.
+- Remove a leading `#` from the identifier.
+- Never invent an order identifier.
+- Never mark an order as dispatched. The runtime must read the identifier back,
+  receive an explicit Yes, and ask Backend to update the order.
+- Never create, request, reveal, or validate a delivery code.
+- Never expose buyer, seller, payment, floor-price, cost-price, or payout data.
+- When no valid identifier is stated, return an empty `entities` object so the
+  runtime can ask which order.
+
+## Examples
+
+Seller: `Dispatched #1043`
+
+```json
+{"intent":"MARK_DISPATCHED","confidence":0.99,"entities":{"order_id":"1043"}}
+```
+
+Seller: `I don dispatch #1043`
+
+```json
+{"intent":"MARK_DISPATCHED","confidence":0.99,"entities":{"order_id":"1043"}}
+```
+
+Seller: `I don dispatch am`
+
+```json
+{"intent":"MARK_DISPATCHED","confidence":0.74,"entities":{}}
+```
+
+
+================================================================================
+
+FILE: ai\prompts\message-copy.md
+--------------------------------------------------------------------------------
+# Day 3 message copy
+
+| Code | English | Nigerian Pidgin |
+| --- | --- | --- |
+| M2 | `I heard: {name}, sell N{price}, cost N{cost}, stock {qty}. Correct? Reply Yes or No.` | `I hear: {name}, sell N{price}, cost N{cost}, stock {qty}. E correct? Reply Yes or No.` |
+| M3 | `Done ☑ {name} is live: {catalog_url}` | `E don land ☑ {name} dey live: {catalog_url}` |
+| M4 | `Want buyers to bargain? Tell me your lowest price for {name}, or say 'No bargain'.` | `You want make buyers bargain? Tell me the lowest price for {name}, or talk 'No bargain'.` |
+| M5 | `☑ {name} — N{price}. Only {qty} available. Tap link to order: {catalog_url}` | `☑ {name} — N{price}. {qty} remain. Tap link make you order: {catalog_url}` |
+| M17 | `I did not understand that. Please tell me what you would like to do.` | `I no understand that one. Abeg tell me wetin you want do.` |
+| M18 | `I could not hear that clearly. Please send the voice note again or type your message.` | `I no hear that one well. Abeg send the voice note again or type am.` |
+
+M2–M5 match the PRD copy supplied with the Day 3/4 tasks. The supplied task
+sheet names M17 and M18 but does not include their verbatim PRD 10.8 wording;
+those two lines require comparison with the source PRD before release.
+
+## Day 5 M6–M10 copy QA
+
+| Code | Recipient | English | Nigerian Pidgin |
+| --- | --- | --- | --- |
+| M6 | Buyer | `Best I can do is N{counter}. Do you want it?` | `I fit do N{counter}. You want am?` |
+| M7 | Buyer | `Deal! N{price}. Complete your order here: {checkout_url}` | `Deal! N{price}. Finish your order here: {checkout_url}` |
+| M8 | Buyer | `Let me check with the seller. They will reply you soon.` | `Make I check with the seller. Dem go reply you soon.` |
+| M9 | Seller only | `{buyer} offered N{offer} for {product} (your lowest is N{floor}). Reply with a price or 'No'.` | `{buyer} offer N{offer} for {product} (your lowest na N{floor}). Reply with price or 'No'.` |
+| M10 | Seller | `New order #{id}: {qty} × {product} at N{price}. Waiting for payment.` | `New order #{id}: {qty} × {product} for N{price}. We dey wait for payment.` |
+
+These lines match the Day 5 task's PRD 10.8 copy exactly. Backend owns M6–M10. M9 may show the seller their own floor, but must never be routed to a buyer. The AI interpreter does not send any of these messages.
+
+
+================================================================================
+
+FILE: ai\prompts\PAUSE_REMINDER.prompt.md
+--------------------------------------------------------------------------------
+# PAUSE_REMINDER
+
+Return strict JSON only with `customer_name`. Cover `Stop reminding Tunde`, `No more reminders for Tunde`, `Make I no remind Tunde`, and `Pause Tunde's reminder`. Never pause anything, select a debt, reveal financial data, or invent a customer. The runtime reads back and requires explicit Yes; Backend may reject when no active debt exists.
+
+- `Stop reminding Tunde` → `{"intent":"PAUSE_REMINDER","confidence":0.99,"entities":{"customer_name":"Tunde"}}`
+- `Make I no remind Tunde` → the same entity.
+- `Stop reminders` → empty entities.
+
+
+================================================================================
+
+FILE: ai\prompts\prompt-tests.md
+--------------------------------------------------------------------------------
+# Day 4 prompt tests
+
+**Run:** 2026-10-23T14:58:35.313Z
+
+**Result:** 24/24 passed
+**Sources:** provider 16; deterministic rules 8; provider-error fallback 0
+**Provider tokens:** 13389
+
+| Prompt | Test message | Expected JSON | Actual JSON | Source | Status |
+| --- | --- | --- | --- | --- | --- |
+| LIST_PRODUCT | I wan list black heels, 10 pairs, selling price 45k, cost price 30k. | `{"intent":"LIST_PRODUCT","entities":{"product_name":"black heels","selling_price_ngn":45000,"cost_price_ngn":30000,"quantity":10}}` | `{"intent":"LIST_PRODUCT","confidence":0.99,"entities":{"product_name":"black heels","selling_price_ngn":45000,"cost_price_ngn":30000,"quantity":10}}` | provider | Pass |
+| LIST_PRODUCT | Abeg list blue slippers, 8 pairs, sell am 12k, cost na 7k. | `{"intent":"LIST_PRODUCT","entities":{"product_name":"blue slippers","selling_price_ngn":12000,"cost_price_ngn":7000,"quantity":8}}` | `{"intent":"LIST_PRODUCT","confidence":0.95,"entities":{"product_name":"blue slippers","selling_price_ngn":12000,"cost_price_ngn":7000,"quantity":8}}` | provider | Pass |
+| LIST_PRODUCT | List yellow polo, ten pieces, selling forty-five thousand, cost thirty thousand. | `{"intent":"LIST_PRODUCT","entities":{"product_name":"yellow polo","selling_price_ngn":45000,"cost_price_ngn":30000,"quantity":10}}` | `{"intent":"LIST_PRODUCT","confidence":0.95,"entities":{"product_name":"yellow polo","selling_price_ngn":45000,"cost_price_ngn":30000,"quantity":10}}` | provider | Pass |
+| LIST_PRODUCT | Designer heels, selling for 45k, cost 30k, I have 10 pairs. | `{"intent":"LIST_PRODUCT","entities":{"product_name":"Designer heels","selling_price_ngn":45000,"cost_price_ngn":30000,"quantity":10}}` | `{"intent":"LIST_PRODUCT","confidence":0.99,"entities":{"product_name":"Designer heels","selling_price_ngn":45000,"cost_price_ngn":30000,"quantity":10}}` | provider | Pass |
+| EDIT_PRODUCT | Change the price of the heels to 50k. | `{"intent":"EDIT_PRODUCT","entities":{"product_name":"heels","field":"selling_price","new_value":50000}}` | `{"intent":"EDIT_PRODUCT","confidence":0.9,"entities":{"product_name":"heels","field":"selling_price","new_value":50000}}` | provider | Pass |
+| EDIT_PRODUCT | Make the heels price 50k. | `{"intent":"EDIT_PRODUCT","entities":{"product_name":"heels","field":"selling_price","new_value":50000}}` | `{"intent":"EDIT_PRODUCT","confidence":0.9,"entities":{"product_name":"heels","field":"selling_price","new_value":50000}}` | provider | Pass |
+| EDIT_PRODUCT | Rename small tote bag to Mini Tote. | `{"intent":"EDIT_PRODUCT","entities":{"product_name":"small tote bag","field":"name","new_value":"Mini Tote"}}` | `{"intent":"EDIT_PRODUCT","confidence":1,"entities":{"product_name":"small tote bag","field":"name","new_value":"Mini Tote"}}` | provider | Pass |
+| EDIT_PRODUCT | Make red gown category be evening wear. | `{"intent":"EDIT_PRODUCT","entities":{"product_name":"red gown","field":"category","new_value":"evening wear"}}` | `{"intent":"EDIT_PRODUCT","confidence":0.95,"entities":{"product_name":"red gown","field":"category","new_value":"evening wear"}}` | provider | Pass |
+| ADD_STOCK | Add 5 more heels. | `{"intent":"ADD_STOCK","entities":{"product_name":"heels","quantity":5}}` | `{"intent":"ADD_STOCK","confidence":0.9,"entities":{"product_name":"heels","quantity":5}}` | provider | Pass |
+| ADD_STOCK | Put 5 heels join stock. | `{"intent":"ADD_STOCK","entities":{"product_name":"heels","quantity":5}}` | `{"intent":"ADD_STOCK","confidence":0.9,"entities":{"product_name":"heels","quantity":5}}` | provider | Pass |
+| ADD_STOCK | I received ten more white shirts. | `{"intent":"ADD_STOCK","entities":{"product_name":"white shirts","quantity":10}}` | `{"intent":"ADD_STOCK","confidence":0.95,"entities":{"product_name":"white shirts","quantity":10}}` | provider | Pass |
+| ADD_STOCK | Put ten white shirts join stock. | `{"intent":"ADD_STOCK","entities":{"product_name":"white shirts","quantity":10}}` | `{"intent":"ADD_STOCK","confidence":0.9,"entities":{"product_name":"white shirts","quantity":10}}` | provider | Pass |
+| CONFIRM | Yes. | `{"intent":"CONFIRM","entities":{"confirmation":true}}` | `{"intent":"CONFIRM","confidence":0.96,"entities":{"confirmation":true}}` | rule-based-deterministic | Pass |
+| CONFIRM | Na so. | `{"intent":"CONFIRM","entities":{"confirmation":true}}` | `{"intent":"CONFIRM","confidence":0.96,"entities":{"confirmation":true}}` | rule-based-deterministic | Pass |
+| CONFIRM | Yes, update am. | `{"intent":"CONFIRM","entities":{"confirmation":true}}` | `{"intent":"CONFIRM","confidence":0.96,"entities":{"confirmation":true}}` | rule-based-deterministic | Pass |
+| CONFIRM | E correct, go ahead. | `{"intent":"CONFIRM","entities":{"confirmation":true}}` | `{"intent":"CONFIRM","confidence":0.96,"entities":{"confirmation":true}}` | rule-based-deterministic | Pass |
+| DENY | No. | `{"intent":"DENY","entities":{"confirmation":false}}` | `{"intent":"DENY","confidence":0.96,"entities":{"confirmation":false}}` | rule-based-deterministic | Pass |
+| DENY | No be so. | `{"intent":"DENY","entities":{"confirmation":false}}` | `{"intent":"DENY","confidence":0.96,"entities":{"confirmation":false}}` | rule-based-deterministic | Pass |
+| DENY | E no correct. | `{"intent":"DENY","entities":{"confirmation":false}}` | `{"intent":"DENY","confidence":0.96,"entities":{"confirmation":false}}` | rule-based-deterministic | Pass |
+| DENY | Na lie, no save am. | `{"intent":"DENY","entities":{"confirmation":false}}` | `{"intent":"DENY","confidence":0.96,"entities":{"confirmation":false}}` | rule-based-deterministic | Pass |
+| UNKNOWN | Do that thing. | `{"intent":"UNKNOWN","entities":{}}` | `{"intent":"UNKNOWN","confidence":0,"entities":{}}` | provider | Pass |
+| UNKNOWN | The other one. | `{"intent":"UNKNOWN","entities":{}}` | `{"intent":"UNKNOWN","confidence":0,"entities":{}}` | provider | Pass |
+| UNKNOWN | Blue sky yesterday. | `{"intent":"UNKNOWN","entities":{}}` | `{"intent":"UNKNOWN","confidence":0,"entities":{}}` | provider | Pass |
+| UNKNOWN | Wetin be the one? | `{"intent":"UNKNOWN","entities":{}}` | `{"intent":"UNKNOWN","confidence":0.49,"entities":{}}` | provider | Pass |
+
+Hard-fail review: outputs are parsed as JSON before use. Persistence remains downstream; numbers and prices are extracted from messages, never selected by the model. Any mismatch is fixed in prompt/runtime logic and added to the next regression run.
+
+Day 4 hardening note: the runtime prompt now names all supported EDIT_PRODUCT fields, gives explicit Pidgin distinctions, and normalises provider field aliases. No prompt may emit prose, save records, reveal private prices, or invent values.
+
+## Day 6 prompt tests
+
+**Run:** 2026-10-23T16:09:30.809Z
+
+**Result:** 23/23 passed
+
+**Provider usage:** 13 calls; 8211 tokens
+
+| Prompt | Message | Expected JSON | Actual JSON | Source | Result |
+| --- | --- | --- | --- | --- | --- |
+| BUYER_OFFER | I'll give you 30,000 | `{"type":"offer","amount_ngn":30000}` | `{"type":"offer","amount_ngn":30000}` | rule-based | Pass |
+| BUYER_OFFER | Make e be 30k | `{"type":"offer","amount_ngn":30000}` | `{"type":"offer","amount_ngn":30000}` | rule-based | Pass |
+| BUYER_OFFER | I go pay 32,500 for the bag | `{"type":"offer","amount_ngn":32500}` | `{"type":"offer","amount_ngn":32500}` | rule-based | Pass |
+| BUYER_OFFER | Between 30 and 32k | `{"type":"offer","amount_ngn":30000}` | `{"type":"offer","amount_ngn":30000}` | rule-based | Pass |
+| BUYER_OFFER | I'll pay 30k if you deliver | `{"type":"offer","amount_ngn":30000}` | `{"type":"offer","amount_ngn":30000}` | rule-based | Pass |
+| BUYER_OFFER | 30k? Never | `{"type":"unknown"}` | `{"type":"unknown","reason":"no clear offer"}` | provider | Pass |
+| BUYER_ACCEPT | I accept | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | I gree | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | Yes, I gree | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | Sold | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | No wahala | `{"type":"accept"}` | `{"type":"accept"}` | rule-based | Pass |
+| BUYER_ACCEPT | Maybe | `{"type":"unknown"}` | `{"type":"unknown","reason":"ambiguous"}` | provider | Pass |
+| BUYER_UNKNOWN | Do you deliver to Abuja? | `{"type":"unknown"}` | `{"type":"unknown","reason":"not an offer"}` | provider | Pass |
+| BUYER_UNKNOWN | Reduce am small | `{"type":"unknown"}` | `{"type":"unknown","reason":"no numeric offer"}` | provider | Pass |
+| BUYER_UNKNOWN | 30k or 32k | `{"type":"unknown"}` | `{"type":"unknown","reason":"ambiguous offer"}` | provider | Pass |
+| BUYER_UNKNOWN | Is this still available? | `{"type":"unknown"}` | `{"type":"unknown","reason":"no offer or acceptance"}` | provider | Pass |
+| BUYER_UNKNOWN | Hello seller | `{"type":"unknown"}` | `{"type":"unknown","reason":"no offer"}` | provider | Pass |
+| BUYER_UNKNOWN | Maybe | `{"type":"unknown"}` | `{"type":"unknown","reason":"ambiguous"}` | provider | Pass |
+| SET_FLOOR_PRICE | Lowest price for the heels na 32k | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":32000,"negotiation_enabled":true,"max_counter_offers":2}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":32000,"negotiation_enabled":true,"max_counter_offers":2}}` | provider | Pass |
+| SET_FLOOR_PRICE | For the bag, my last price na 30k. Only one counter | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":1}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":1}}` | provider | Pass |
+| SET_FLOOR_PRICE | No bargain for the heels | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":null,"negotiation_enabled":false,"max_counter_offers":2}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"heels","floor_price_ngn":null,"negotiation_enabled":false,"max_counter_offers":2}}` | provider | Pass |
+| SET_FLOOR_PRICE | My last price for the bag na thirty-two thousand | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":32000,"negotiation_enabled":true,"max_counter_offers":2}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":32000,"negotiation_enabled":true,"max_counter_offers":2}}` | provider | Pass |
+| SET_FLOOR_PRICE | My last price for the bag na 30k. Three counters | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":3}}` | `{"intent":"SET_FLOOR_PRICE","entities":{"product_name":"bag","floor_price_ngn":30000,"negotiation_enabled":true,"max_counter_offers":3}}` | provider | Pass |
+
+Fix note: Day 6 added range and conditional-offer handling, clear refusal/question handling, new acceptance forms, explicit `my last price` routing, and an allow-listing sanitizer. No provider output can add a floor, cost, counter, maximum-counter value, reply, or decided price.
+
+## Day 7–8 KNOW prompt tests
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 18/18 functional cases passed
+**Sources:** rule-based fallback 15; deterministic context rules 3
+**Live provider note:** the direct Groq check succeeded after 429 handling, but the prompt audit and the attempted 166-message full evaluation hit the active rate window. The latter was stopped after about 40 minutes of sustained 429s and saved no partial predictions. Do not mislabel this table as 18 live provider responses.
+
+| Prompt | Test messages | Expected and actual JSON | Result |
+| --- | --- | --- | --- |
+| `RECORD_SALE` | `I just sold two bags for 70k`; `Sold three shoes for 45,000 to Tunde`; `Sold 2 bags at 35k each` | Correct product/quantity/total; optional customer; unit price converted to total | 3/3 pass |
+| `RECORD_EXPENSE` | `I spent 5k on transport today`; `I don spend 5k for transport`; `Spent 10k` | Correct amount; optional item omitted safely | 3/3 pass |
+| `RECORD_COST_UPDATE` | exact 34,000 example; restock 20 at 12k; cost increase to 32k | Correct product/new unit cost/optional quantity; no margin output | 3/3 pass |
+| `STOCK_QUERY` | heels; no product; bags | Optional product correct; no confirmation | 3/3 pass |
+| `DAILY_REPORT` | market question; report; today's numbers | `{"intent":"DAILY_REPORT","entities":{}}`; no figures | 3/3 pass |
+| `APPROVE_PRICE_CHANGE` | pending `Yes, update am`; pending `Yes`; no-pending `Yes` | Pending replies approve; no-pending reply is `CONFIRM` | 3/3 pass |
+
+Fixes made: context-gated approval, total-versus-unit sale arithmetic, missing/invalid field validation, optional query entities, and explicit prohibition on AI margin/report calculations. `ai/test-know-prompts.js` prints full expected and actual JSON for audit.
+
+## Day 9 final Tier 1 prompt audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 60/60 passed
+**Coverage:** three messages each for LIST_PRODUCT, CONFIRM, DENY, CANCEL, EDIT_PRODUCT, ADD_STOCK, HIDE_PRODUCT, SET_FLOOR_PRICE, SET_TARGET_MARGIN, RECORD_SALE, RECORD_EXPENSE, RECORD_COST_UPDATE, DAILY_REPORT, STOCK_QUERY, APPROVE_PRICE_CHANGE, HELP, UNKNOWN, BUYER_OFFER, BUYER_ACCEPT and BUYER_UNKNOWN.
+
+The expected JSON and actual production-fallback results for every message are recorded in `../docs/day9-prompt-tests.md`. Fixes made during stabilisation: Tier 1 hide and target-margin prompts were completed, `Yes, I accept` was added to buyer acceptance, legacy listing word-order and thousands-separator parsing were hardened, and pending-flow race isolation was added. Provider-backed combined-set results are recorded separately in evaluation run 5.
+
+## Day 10 prompt and copy audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 29/29 passed
+**Sources:** deterministic production rules 23; exact message rendering 6;
+provider calls 0
+
+The audit covers five English and five Pidgin MARK_DISPATCHED rows, five
+English dispute reports, six Pidgin/code-switched dispute reports, two
+deliberately unclear English dispute messages, and exact EN/PG M11–M13 copy.
+Missing dispatch identifiers ask which order. Mutation remains behind explicit
+confirmation. Dispute classification never decides a result or adds financial
+information.
+
+## Days 11–13 Tier 2 second-half prompt audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** 18/18 deterministic production cases passed
+**Provider calls:** 0; live-provider prompt evidence remains quota-dependent
+
+Each of `RECORD_CREDIT_SALE`, `MARK_DEBT_PAID`,
+`RECORD_SUPPLIER_PURCHASE`, `CUSTOMER_QUERY`, `CUSTOMER_HISTORY`, and
+`PAUSE_REMINDER` was checked with three English/Pidgin or code-switched
+messages. Expected and actual JSON matched for intent and stated entities.
+The audit also proved that supplier totals are never computed, query intents
+create no pending confirmation, and all four record-changing intents save only
+after explicit Yes.
+
+## Days 14–16 final prompt audit
+
+**Run:** 2026-10-24 (Africa/Lagos)
+**Result:** Pass, deterministic production paths
+
+- Tier 1: 60/60, with three messages for each prompt group.
+- Tier 2 first half: 23/23 structured rows and 6/6 exact copy checks.
+- Tier 2 second half: 50/50 exact golden rows and 18/18 prompt cases.
+- Full combined run: 239/239 intents and no expected-entity failure.
+- Strict output/safety: provider output allow-lists, floor/cost isolation,
+  confirmation gates and Backend-owned calculations remain intact.
+
+No production prompt or PRD 10.8 copy changed. PG-007 is the only changed
+Pidgin message; its final wording passed the read-aloud gate on 2026-10-24.
+
+
+================================================================================
+
+FILE: ai\prompts\README.md
+--------------------------------------------------------------------------------
+# Prompt workspace
+
+Prompt files are owned by the AI Prompt Engineer. Naming convention: <intent>.prompt.md.
+
+Day 1 contains documentation only. Production prompt files begin on Day 3 and
+must follow the style guide and review gate before they are committed.
+
+Every Pidgin prompt and every Pidgin golden-set message is read aloud by a native speaker before it is committed.
+
+Review record: AI Track native Pidgin speaker confirmed the phrase list and all
+24 Pidgin golden-set messages as natural on 2026-10-22 (Africa/Lagos).
+
+Day 3 review record: the AI Track native Pidgin speaker read all six production
+prompt files and `PG-025` through `PG-030` aloud on 2026-10-23
+(Africa/Lagos). The English and Nigerian Pidgin tone was confirmed as natural
+and approved. Day 3 native-speaker review gate: **Approved**.
+
+Day 4 review record: the AI Track native Pidgin speaker read `PG-031` through
+`PG-036` aloud on 2026-10-23 (Africa/Lagos). The tone was natural and approved.
+
+Day 5 review record: the AI Track native Pidgin speaker read the Pidgin
+examples in `BUYER_OFFER.prompt.md`, `BUYER_ACCEPT.prompt.md`,
+`BUYER_UNKNOWN.prompt.md`, and `SET_FLOOR_PRICE.prompt.md`; the Buyer phrases
+section; and `PG-BUY-001` through `PG-BUY-012` aloud on 2026-10-23
+(Africa/Lagos). The English and Pidgin tone was confirmed as natural and
+approved. Day 5 native-speaker review gate: **Approved**.
+
+Day 6 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The native speaker read the
+new Pidgin examples in all four hardened Day 6 prompt files, the Day 6 buyer
+hardening phrase section, `EN-BUY-018`, and `PG-BUY-013` through `PG-BUY-018`
+aloud.
+
+Day 7–8 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The AI Track
+native Pidgin speaker read the Pidgin/code-switched examples in the six KNOW
+prompts, the KNOW phrases section, `PG-KNOW-001` through `PG-KNOW-018`, and the
+new Pidgin seller copy aloud. The English and Pidgin tone was confirmed as
+natural and approved; no corrections were requested.
+
+Day 9 final review gate: **Approved** on 2026-10-24 (Africa/Lagos). The AI Track
+native speaker read the new Pidgin examples in `HIDE_PRODUCT.prompt.md`,
+`SET_TARGET_MARGIN.prompt.md`, `HELP.prompt.md`, and `CANCEL.prompt.md`, plus
+the available Tier 1 English/Pidgin copy aloud. The tone was confirmed natural,
+and M16 was clear and took under 30 seconds to read. Exact M1 source-copy review
+remains excluded because the source text was not supplied. The automated final
+prompt audit passed 60/60.
+
+Day 10 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The AI Track
+native Pidgin speaker read the Pidgin examples in
+`MARK_DISPATCHED.prompt.md` and `DISPUTE_REPORT.prompt.md`, the Day 10
+dispatch/dispute phrase section, and `PG-T2-001` through `PG-T2-011` aloud.
+The English and Pidgin tone was confirmed as natural and approved. No
+corrections were requested.
+
+Days 11–13 review gate: **Approved** on 2026-10-24 (Africa/Lagos). The native
+speaker read the six second-half Tier 2 prompts, the Tier 2 phrase section,
+`PG-T2B-001` through `PG-T2B-025`, the new Pidgin read-back copy, and M15
+aloud. The Pidgin tone was confirmed natural and approved.
+
+Days 14–16 final review gate: **Approved** on 2026-10-24 (Africa/Lagos). No
+production prompt or approved copy changed. The AI Track native speaker read
+the corrected `PG-007` wording, “I buy 20 cartons of noodles from Mama T for
+4.8k each,” aloud and confirmed that the Pidgin tone is natural and approved.
+All other Tier 1 and Tier 2 Pidgin prompts/messages retain their earlier
+approvals. Final deterministic prompt evidence: Tier 1 60/60, Tier 2 first half
+29/29 including copy, and Tier 2 second half 50/50 golden rows plus 18/18
+prompt cases.
+
+Days 17–18 freeze review: **Approved by prior review** on 2026-10-24
+(Africa/Lagos). No production prompt, Pidgin example, or approved message copy
+changed after the Days 14–16 native-speaker approval. The frozen golden set
+still covers every Tier 1 and Tier 2 intent, code-switching, UNKNOWN cases and
+reviewed low-confidence cases. The missing PRD M1 source copy remains an
+explicit external copy-verification gap; no substitute text was invented.
+
+
+================================================================================
+
+FILE: ai\prompts\RECORD_COST_UPDATE.prompt.md
+--------------------------------------------------------------------------------
+# RECORD_COST_UPDATE
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"RECORD_COST_UPDATE","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Required entities: `product_name`, `new_cost_price`. Optional: `quantity`.
+
+- Extract only stated values. Never invent data, save a record, or claim to save.
+- `I bought these shoes again at 34,000` returns shoes and `34000`.
+- `I restock 20 bags at 12k each` returns bags, `12000`, and quantity `20`; do not multiply the cost.
+- If context reports several products, return `validation_error:"product_ambiguous"`.
+- If no product exists, return `validation_error:"product_not_found"`.
+- Never compute margin, a warning threshold, or a suggested selling price.
+
+Pidgin/code-switch examples include `Cost of heels don increase to 32k` and `I buy am again at 34k`.
+
+## Rule-based fallback
+
+Recover only the stated product, new unit cost, and optional quantity. Validation and explicit confirmation happen downstream.
+
+
+================================================================================
+
+FILE: ai\prompts\RECORD_CREDIT_SALE.prompt.md
+--------------------------------------------------------------------------------
+# RECORD_CREDIT_SALE
+
+Return strict JSON only: `{"intent":"RECORD_CREDIT_SALE","confidence":0.95,"entities":{...}}`.
+
+Extract only `customer_name`, `amount`, `due_date`, and optional `product`, `phone`. Resolve `end of month`, `next week`, `on Friday`, and `tomorrow` relative to the supplied Lagos date. Never invent a phone or due date. Never save, choose a price, reveal private prices, or compute totals. Product present means a credit sale that may update stock downstream; no product means debt only. Missing/invalid values and ambiguous matches stay absent so the runtime asks once.
+
+- `Tunde owes 15k, pays end of month` → `{"intent":"RECORD_CREDIT_SALE","confidence":0.99,"entities":{"customer_name":"Tunde","amount":15000,"due_date":"<month-end>"}}`
+- `Tunde owes 15k for the bag, pays tomorrow` → include `"product":"bag"`.
+- `Tunde owes 15k` → omit `due_date`.
+
+
+================================================================================
+
+FILE: ai\prompts\RECORD_EXPENSE.prompt.md
+--------------------------------------------------------------------------------
+# RECORD_EXPENSE
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"RECORD_EXPENSE","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Required entity: `amount`. Optional: `item`, `category`.
+
+- Extract only stated values. Never invent data, save a record, or claim to save.
+- Normalize money with the PRD 17.3 rules.
+- Zero and negative amounts are invalid and put `amount` in `missing_fields`.
+- An absent item is allowed.
+- Never choose a price or compute margin or report figures.
+
+Examples include `I spent 5k on transport today`, `I don spend 5k for transport`, and `Paid 3,500 for packaging`.
+
+## Rule-based fallback
+
+Recover the amount and optional item. A positive amount proceeds to read-back and still requires explicit Yes downstream.
+
+
+================================================================================
+
+FILE: ai\prompts\RECORD_SALE.prompt.md
+--------------------------------------------------------------------------------
+# RECORD_SALE
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"RECORD_SALE","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Required entities: `product_name`, `quantity`, `total_amount`. Optional: `customer`.
+
+- Extract only stated values. Never invent data, save a record, or claim to save.
+- Normalize `70k` to `70000`; `Sold 2 for 70` means quantity `2`, total `70000`, and missing product.
+- For `at 35k each`, multiply the stated unit price by the stated quantity and return only `total_amount`.
+- If the amount is missing, list `total_amount` in `missing_fields`.
+- If context says quantity exceeds available stock, preserve the extraction and return `validation_error:"quantity_exceeds_available_stock"`; do not save.
+- Never choose a price or compute margin or report figures.
+
+Examples include `I just sold two bags for 70k`, `I don sell two bags`, and `Sold three shoes for 45,000 to Tunde`.
+
+## Rule-based fallback
+
+Recover the stated product, quantity, total, and optional customer. Missing/invalid fields block read-back; a valid proposal still requires explicit Yes downstream.
+
+
+================================================================================
+
+FILE: ai\prompts\RECORD_SUPPLIER_PURCHASE.prompt.md
+--------------------------------------------------------------------------------
+# RECORD_SUPPLIER_PURCHASE
+
+Return strict JSON only. Extract `supplier`, `product`, `quantity`, `cost_per_unit`, and optional `amount_owed`. Never return or compute `total_cost`; Backend computes it. Never save, reveal a floor, or invent values. Missing supplier, quantity, cost, and product ambiguity/not-found remain downstream validation issues.
+
+- `Bought 20 bags from Alaba Bags at 12k each, I owe 100k` → `{"intent":"RECORD_SUPPLIER_PURCHASE","confidence":0.99,"entities":{"supplier":"Alaba Bags","product":"bags","quantity":20,"cost_per_unit":12000,"amount_owed":100000}}`
+- `I buy 10 shoes from ABC at 8k each` → omit `amount_owed`.
+- `Bought bags at 8k` → omit missing supplier and quantity.
+
+
+================================================================================
+
+FILE: ai\prompts\SET_FLOOR_PRICE.prompt.md
+--------------------------------------------------------------------------------
+# SET_FLOOR_PRICE
+
+Extract a seller's product bargaining settings. Return strict JSON only, with no prose or Markdown:
+
+`{"product_name":"<stated product>","floor_price_ngn":<positive integer or null>,"negotiation_enabled":<boolean>,"max_counter_offers":<1 or 2>}`
+
+Rules:
+
+- Extract only stated data. Default `max_counter_offers` to `2` when omitted.
+- Literal `no bargain` means `floor_price_ngn:null` and `negotiation_enabled:false`.
+- If the floor is missing, omit `floor_price_ngn`; downstream validation asks for it.
+- `max_counter_offers` may only be 1 or 2.
+- Extract `32,000`, `32k`, and `thirty-two thousand` as `32000`.
+- Downstream validation disables negotiation when floor equals selling price, rejects floor above selling price, rejects floor at or below zero, and rejects counter limits outside 1–2. The model must return stated values rather than silently changing them.
+- Never invent a product or amount, choose a Bargain Bot price, or reveal a floor or cost price outside this seller-only settings flow.
+
+Day 5 native-speaker-approved Pidgin examples: `Lowest price for the heels na 32k`, `For the bag, my last price na 30k`, `No bargain for the heels`, `Only one counter`. The Day 6 Pidgin forms were native-speaker approved on 2026-10-24 (Africa/Lagos).
+
+
+================================================================================
+
+FILE: ai\prompts\SET_TARGET_MARGIN.prompt.md
+--------------------------------------------------------------------------------
+# SET_TARGET_MARGIN
+
+## System prompt
+
+Return strict JSON only:
+
+{"intent":"SET_TARGET_MARGIN","confidence":0.0,"entities":{"target_margin_percent":null},"missing_fields":[]}
+
+Support English, Nigerian Pidgin, and code-switching. Extract only the percentage stated by the seller. Never calculate a margin, choose a price, change a setting, or claim to save. "Make my target margin 35 percent" returns `35`.
+
+## Rule-based fallback
+
+Recognize `target margin`, `margin be`, and percentage forms. Values must be greater than 0 and below 100; otherwise ask for a valid percentage before read-back and confirmation.
+
+
+================================================================================
+
+FILE: ai\prompts\STOCK_QUERY.prompt.md
+--------------------------------------------------------------------------------
+# STOCK_QUERY
+
+## System prompt
+
+Classify one seller message in English, Nigerian Pidgin, or a code-switch. Return one JSON object only, with no prose, Markdown, or code fence:
+
+{"intent":"STOCK_QUERY","confidence":0.0,"entities":{}}
+
+- `product_name` is optional. `Wetin remain?` has an empty entities object.
+- Extract only a stated product. Never invent stock or compute any answer.
+- This is a query: never request confirmation and never save.
+
+Examples include `How many heels remain?`, `Wetin remain?`, and `Do I still have bags?`.
+
+## Rule-based fallback
+
+Route the optional product to Backend, which reads the products table.
+
+
+================================================================================
+
+FILE: ai\prompts\STYLE-GUIDE.md
+--------------------------------------------------------------------------------
+# EasyShop prompt style guide
+
+This document defines the rules for every EasyShop prompt. The prompt scaffolds
+remain non-production until their Day 3 implementation, evaluation, and review
+gates pass.
+
+## 1. Purpose
+
+Every EasyShop prompt follows this guide. The AI Prompt Engineer owns the guide,
+reviews proposed changes, and keeps prompt behaviour aligned with the PRD and
+the approved golden sets.
+
+## 2. Output format
+
+Prompts return strict JSON only, with no prose, explanation, code fence, or
+Markdown. Every intent starts from this schema template:
+
+```text
+{
+  "intent": "<INTENT>",
+  "confidence": <0.00-1.00>,
+  "entities": { "<name>": "<value>" },
+  "missing_fields": ["<field>"]
+}
+```
+
+Day 3 must specialise and version this schema for each intent, then validate
+every response before downstream use.
+
+## 3. Language
+
+Prompts support English, Nigerian Pidgin, and code-switching within one message
+as required by PRD 17.5. They preserve the seller's language in user-facing
+responses. The reviewed trigger list is maintained in
+`../golden-set/pidgin-phrases.md`; prompt authors use these intent cues:
+
+| Intent | Pidgin trigger examples |
+| --- | --- |
+| `LIST_PRODUCT` | `I wan list…`, `Put this one for my shop` |
+| `RECORD_SALE` | `I don sell…`, `Customer buy…` |
+| `RECORD_CREDIT_SALE` | `Give am on credit`, `E go pay next week` |
+| `MARK_DEBT_PAID` | `X don pay`, `E don clear the debt` |
+| `RECORD_SUPPLIER_PURCHASE` | `I buy stock from…`, `Supplier bring…` |
+| `RECORD_EXPENSE` | `I pay… for delivery`, `Money comot for…` |
+| `RECORD_COST_UPDATE` | `Update cost price`, `Cost don change` |
+| `DAILY_REPORT` | `How market be?`, `Give me today report` |
+| `STOCK_QUERY` | `Wetin remain?`, `How many I get?` |
+| `DEBT_QUERY` | `Who still owe me?`, `Show me debt` |
+| `CUSTOMER_QUERY` | `Find this customer`, `Show me X details` |
+| `CUSTOMER_HISTORY` | `Wetin X don buy before?`, `Show X history` |
+| `EDIT_PRODUCT` | `Update am`, `Change the price` |
+| `ADD_STOCK` | `Add more stock`, `I receive ten more` |
+| `HIDE_PRODUCT` | `Comot am from catalogue`, `Hide this product` |
+| `SET_FLOOR_PRICE` | `Lowest price na…`, `No go below…` |
+| `SET_TARGET_MARGIN` | `Make my margin…`, `Set target margin` |
+| `SET_DELIVERY_FEE` | `Delivery fee for X na…`, `Set delivery money` |
+| `MARK_DISPATCHED` | `Order don dispatch`, `Rider don carry am` |
+| `PAUSE_REMINDER` | `Pause reminder`, `No remind am till…` |
+| `SEND_FLYER` | `Send flyer give customers`, `Send promo` |
+| `DASHBOARD_LINK` | `Send my dashboard link`, `Where my dashboard dey?` |
+| `APPROVE_PRICE_CHANGE` | `Approve the new price`, `Price change correct` |
+| `CONFIRM` | `Yes`, `Correct`, `Na so`, `Go ahead` |
+| `DENY` | `No`, `No be so`, `No save am` |
+| `CANCEL` | `Cancel am`, `Leave am` |
+| `HELP` | `Abeg help me`, `Wetin I fit do?` |
+| `UNKNOWN` | No recoverable action after clarification, for example `Do that thing`. |
+
+## 4. Confirmation
+
+Prompts never save or claim to save a record. They return a proposed
+interpretation only. Read-back and explicit confirmation happen downstream for
+every confidence level, as required by PRD 17.4.
+
+## 5. Fallback
+
+Prompts must not assume the model is always available. When the provider fails,
+times out, returns invalid output, or exhausts its retry budget, the system uses
+rule-based parsing and approved response templates under PRD 17.11. Each intent
+file must declare the rule-based fields it can recover, the missing-field
+question, and the approved failure template before production use.
+
+## 6. Tone
+
+Replies are direct, respectful, and short—under three sentences where possible.
+They use the seller's language and avoid textbook wording, unnecessary jargon,
+or long explanations.
+
+## 7. Forbidden content
+
+- Never invent a product, person, quantity, amount, date, or business record.
+- Never reveal a floor price or cost price to a buyer.
+- Never let a model choose, approve, or calculate a Bargain Bot price.
+- Never present an unconfirmed interpretation as saved.
+- Never include secrets, credentials, or unnecessary business data in prompts.
+
+These restrictions implement PRD 11.6.9, 11.6.11, and 17.8.
+
+## 8. Naming
+
+Prompt filenames use `<intent>.prompt.md`. Day 3 implements only the scheduled
+intent scaffolds, one reviewed intent per file.
+
+## 9. Review gate
+
+Every prompt is read aloud in English and Pidgin before commit.
+
+Every Pidgin prompt and every Pidgin golden-set message is read aloud by a native speaker before it is committed.
+
+The reviewer records their name or team role, date, files reviewed, required
+corrections, prompt-test result, and approval reference beside each production
+prompt. The AI Track native-speaker review of the phrase list and 24 Pidgin
+golden-set messages was approved on 2026-10-22 (Africa/Lagos).
+
+
+================================================================================
+
+FILE: ai\prompts\UNKNOWN.prompt.md
+--------------------------------------------------------------------------------
+# UNKNOWN
+
+## System prompt
+
+Use this intent when a message has no recoverable supported action. Return strict JSON only:
+
+{"intent":"UNKNOWN","confidence":0.0,"entities":{},"missing_fields":[]}
+
+Never force an intent, invent data, save a record, reveal private prices, or choose a Bargain Bot price. "Do that thing" without recoverable context is UNKNOWN so the application sends M17.
+
+## Rule-based fallback
+
+Return UNKNOWN below the configured confidence threshold. The application must answer with M17 or M18; no seller message goes unanswered.
+
+
+================================================================================
+

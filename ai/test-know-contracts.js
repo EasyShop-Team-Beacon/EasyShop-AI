@@ -26,7 +26,7 @@ assert.equal(reportIntent.intent, 'DAILY_REPORT');
 assert.deepEqual(reportIntent.entities, {});
 const reportPayload = { date: '24 Oct 2026', sales: 145000, count: 4, profit: 45000, items: 'heels (2)', debts: 'Tunde N10,000 overdue', warnings: 'Price review pending for shoes.' };
 assert.equal(renderMessage('M16', reportPayload, 'English'), 'Market report — 24 Oct 2026. Sales: N145,000 (4). Profit after cost: N45,000. Low stock: heels (2). Owing you: Tunde N10,000 overdue. Price review pending for shoes.');
-assert.equal(renderMessage('M16', reportPayload, 'Nigerian Pidgin'), 'Market report — 24 Oct 2026. Sales: N145,000 (4). Profit after cost: N45,000. We tin dey finish: heels (2). Who owe you: Tunde N10,000 overdue. Price review pending for shoes.');
+assert.equal(renderMessage('M16', reportPayload, 'Nigerian Pidgin'), 'Market report — 24 Oct 2026. Sales: N145,000 (4). Profit after cost: N45,000. Wetin dey finish: heels (2). Who owe you: Tunde N10,000 overdue. Price review pending for shoes.');
 
 console.log('[know-contracts] PRD 17.9 AI input/approval and test-only arithmetic oracle passed exactly');
 console.log('[know-contracts] PRD 17.10 DAILY_REPORT classification and Backend-filled M16 fixture passed exactly');

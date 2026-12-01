@@ -1,6 +1,11 @@
 'use strict';
 
-const SMALL = Object.freeze({ zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 });
+const SMALL = Object.freeze({
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+});
 
 function wordsToNumber(value) {
   const tokens = String(value).toLowerCase().replace(/-/g, ' ').split(/\s+/).filter(Boolean);
@@ -40,7 +45,9 @@ function parseQuantity(value) {
 }
 
 function lagosDateParts(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date);
   const lookup = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return { year: Number(lookup.year), month: Number(lookup.month), day: Number(lookup.day) };
 }
@@ -55,10 +62,15 @@ function parseDueDate(phrase, now = new Date()) {
   const base = new Date(Date.UTC(year, month - 1, day));
   if (text.includes('tomorrow')) { base.setUTCDate(base.getUTCDate() + 1); return isoDate(base); }
   if (text.includes('next week')) { base.setUTCDate(base.getUTCDate() + 7); return isoDate(base); }
-  if (text.includes('end of month')) return isoDate(new Date(Date.UTC(year, month, 0)));
-  if (text.includes('on friday')) {
+  if (/\bend of (?:the )?month\b/.test(text)) return isoDate(new Date(Date.UTC(year, month, 0)));
+  if (/\b(?:on |this |next )?friday\b/.test(text)) {
     const days = ((5 - base.getUTCDay() + 7) % 7) || 7;
     base.setUTCDate(base.getUTCDate() + days);
+    return isoDate(base);
+  }
+  const inDays = text.match(/\bin\s+(\d+)\s+days?\b/);
+  if (inDays) {
+    base.setUTCDate(base.getUTCDate() + Number(inDays[1]));
     return isoDate(base);
   }
   return null;

@@ -6,8 +6,9 @@ function formatNaira(value) {
 
 const COPY = Object.freeze({
   en: Object.freeze({
-    M17: "I did not understand that. Please tell me what you would like to do.",
-    M18: "I could not hear that clearly. Please send the voice note again or type your message.",
+    M1: 'Welcome to EasyShop! I help you list products, sell and see your profit. Just send a voice note or text. What is your business name?',
+    M17: 'I did not understand that. Please tell me what you would like to do.',
+    M18: 'I could not hear that clearly. Please send the voice note again or type your message.',
     LONG_VOICE: 'Please keep voice notes under one minute.',
     STALE_CONFIRM: 'There is nothing waiting. What would you like to do?',
     EXPIRED_CONFIRM: 'That request expired. Please send it again.',
@@ -56,6 +57,7 @@ const COPY = Object.freeze({
     M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. Low stock: {items}. Owing you: {debts}. {warnings}',
   }),
   pg: Object.freeze({
+    M1: 'Welcome to EasyShop! I fit help you list goods, sell and show you your profit. Just send voice note or text. Wetin be your business name?',
     M17: 'I no understand that one. Abeg tell me wetin you want do.',
     M18: 'I no hear that one well. Abeg send the voice note again or type am.',
     LONG_VOICE: 'Please keep voice notes under one minute.',
@@ -103,7 +105,7 @@ const COPY = Object.freeze({
     M13: 'Order #{id} don reach ☑ Payout of N{net} don release (test mode).',
     M14: 'Your selling price now na {price}. Your margin don drop from {old}% to {new}%. You want make I change price to {suggested}?',
     M15: 'Hello {customer}, na friendly reminder from {shop}. Your N{amount} don reach due date today. Abeg send am when you fit. Thank you!',
-    M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. We tin dey finish: {items}. Who owe you: {debts}. {warnings}',
+    M16: 'Market report — {date}. Sales: N{sales} ({count}). Profit after cost: N{profit}. Wetin dey finish: {items}. Who owe you: {debts}. {warnings}',
   }),
 });
 

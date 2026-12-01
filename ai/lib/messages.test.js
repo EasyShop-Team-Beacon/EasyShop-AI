@@ -13,7 +13,7 @@ test('M14 exact English and Pidgin copy is preserved', () => {
 test('M16 exact order is preserved and optional warning leaves no trailing space', () => {
   const data = { date: '24 Oct 2026', sales: 70000, count: 2, profit: 22000, items: 'heels (2)', debts: 'none', warnings: '' };
   assert.equal(renderMessage('M16', data, 'English'), 'Market report — 24 Oct 2026. Sales: N70,000 (2). Profit after cost: N22,000. Low stock: heels (2). Owing you: none.');
-  assert.equal(renderMessage('M16', data, 'Nigerian Pidgin'), 'Market report — 24 Oct 2026. Sales: N70,000 (2). Profit after cost: N22,000. We tin dey finish: heels (2). Who owe you: none.');
+  assert.equal(renderMessage('M16', data, 'Nigerian Pidgin'), 'Market report — 24 Oct 2026. Sales: N70,000 (2). Profit after cost: N22,000. Wetin dey finish: heels (2). Who owe you: none.');
 });
 
 test('M17 and M18 fallback copy is present in both languages', () => {

@@ -31,5 +31,5 @@ test('queries need no confirmation and report figures come only from Backend dat
   assert.equal(result.query, true);
   assert.equal(result.backendAction, 'GET /api/v1/reports/daily');
   assert.match(result.message, /Sales: N70,000 \(2\)/);
-  assert.match(result.message, /We tin dey finish: heels \(2\)/);
+  assert.match(result.message, /Wetin dey finish: heels \(2\)/);
 });
